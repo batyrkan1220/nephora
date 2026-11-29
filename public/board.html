@@ -779,11 +779,78 @@ html.neo .slst.many .scd+.scd::before{will-change:transform}
 html.lite #neoBg,html.lite #neoWave,html.lite #neoGlobe{display:none!important}
 html.lite .slst.many .scd+.scd::before,html.lite .pdbeam,html.lite .pdav,html.lite .li.first::after{animation:none!important}
 html.lite .li,html.lite .scd,html.lite .col{box-shadow:none!important}
+
+/* ===================== NEO v2: ярче и современнее ===================== */
+#aurora{display:none}
+html.neo body{background:linear-gradient(135deg,#0A0F3C 0%,#16106B 38%,#0B2C8F 70%,#052A6B 100%)}
+html.neo #aurora{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#aurora i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
+#aurora .a1{width:55vw;height:55vw;left:-12vw;top:-18vw;background:#7C3AED;animation:au1 26s ease-in-out infinite alternate}
+#aurora .a2{width:50vw;height:50vw;right:-14vw;top:-10vw;background:#06B6D4;animation:au2 30s ease-in-out infinite alternate}
+#aurora .a3{width:45vw;height:45vw;left:25vw;bottom:-25vw;background:#2563EB;animation:au3 34s ease-in-out infinite alternate}
+#aurora .a4{width:30vw;height:30vw;right:8vw;bottom:-10vw;background:#DB2777;opacity:.35;animation:au1 38s ease-in-out infinite alternate-reverse}
+@keyframes au1{to{transform:translate(12vw,8vh) scale(1.15)}}@keyframes au2{to{transform:translate(-10vw,12vh) scale(1.1)}}@keyframes au3{to{transform:translate(-8vw,-10vh) scale(1.2)}}
+html.lite #aurora i{animation:none}
+html.neo #neoGlobe{opacity:.3}
+/* шапка */
+html.neo .ttl h1,html.neo .ttl h1 b{background:linear-gradient(90deg,#22D3EE,#A78BFA 55%,#F472B6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(167,139,250,.55));font-size:2.9em}
+html.neo .ttl .dtl{color:#C7D2FE;font-weight:600}
+html.neo .stat.kp,html.neo .hd .stat:not(.kb){background:linear-gradient(135deg,#0EA5E9,#2563EB 55%,#4F46E5);border:1px solid rgba(255,255,255,.35);box-shadow:0 12px 30px -10px rgba(14,165,233,.7)}
+html.neo .stat.kb{background:linear-gradient(135deg,#7C3AED,#4F46E5 50%,#2563EB);border:1px solid rgba(255,255,255,.35);box-shadow:0 12px 30px -10px rgba(124,58,237,.75)}
+html.neo .stat b{font-size:2em;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+html.neo .stat small{color:rgba(255,255,255,.88);font-weight:600}
+html.neo .stat .pb .tr{background:rgba(255,255,255,.25)}html.neo .stat .pb .tr i{background:linear-gradient(90deg,#A3E635,#22D3EE);box-shadow:0 0 10px rgba(163,230,53,.8)}
+html.neo .stat .pb .pc{color:#fff;font-weight:700}
+html.neo .clock{background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.06));color:#fff;border:1px solid rgba(255,255,255,.35);font-size:1.5em}
+/* колонки: стекло с цветной рамкой */
+html.neo .col,html.neo .col.cd,html.neo .col.cp{background:linear-gradient(165deg,rgba(255,255,255,.12),rgba(255,255,255,.04) 40%,rgba(10,16,60,.55));border:1.5px solid transparent;
+  background-clip:padding-box;box-shadow:0 0 0 1.5px rgba(167,139,250,.45),0 24px 60px -24px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+html.neo .col.cs{box-shadow:0 0 0 1.5px rgba(34,211,238,.5),0 24px 60px -24px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+html.neo .col.cp{box-shadow:0 0 0 1.5px rgba(244,114,182,.45),0 24px 60px -24px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+html.neo .ch b{font-size:1.45em;font-weight:800;letter-spacing:-.01em}
+html.neo .cs .ch .ci{background:linear-gradient(135deg,#22D3EE,#0EA5E9);box-shadow:0 0 16px rgba(34,211,238,.8)}
+html.neo .cd .ch .ci{background:linear-gradient(135deg,#A78BFA,#7C3AED);box-shadow:0 0 16px rgba(167,139,250,.8)}
+html.neo .cp .ch .ci{background:linear-gradient(135deg,#F472B6,#DB2777);box-shadow:0 0 16px rgba(244,114,182,.8)}
+/* секторы — сочные градиенты цвета сектора */
+html.neo .scd,html.neo .slst.many .scd,html.neo .slst.many .scd.lead{background:linear-gradient(100deg,color-mix(in srgb,var(--c) 70%,#0B1048) 0%,color-mix(in srgb,var(--c) 28%,#0B1048) 70%);border:1px solid color-mix(in srgb,var(--c) 70%,#fff 10%);border-left:.42em solid color-mix(in srgb,var(--c) 85%,#fff);box-shadow:0 10px 24px -12px color-mix(in srgb,var(--c) 80%,#000)}
+html.neo .slst.many .scd.lead{box-shadow:0 0 0 2px #FDE047,0 0 28px -4px rgba(253,224,71,.7)}
+html.neo .scd .sdat>b{font-size:1.75em;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.3)}
+html.neo .scd .sline{color:rgba(255,255,255,.82)}html.neo .scd .sh1 small{color:rgba(255,255,255,.75)}
+html.neo .ring,html.neo .ring.ok{background:radial-gradient(closest-side,rgba(10,14,60,.92) 72%,transparent 74% 100%),conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.18) 0)}
+html.neo .ring.ok{background:radial-gradient(closest-side,rgba(10,14,60,.92) 72%,transparent 74% 100%),conic-gradient(#A3E635 calc(var(--p)*1%),rgba(255,255,255,.18) 0)}
+html.neo .ring span{font-weight:800}
+/* строки топов */
+html.neo .li{background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16)}
+html.neo .li .v{color:#67E8F9;font-size:1.25em;font-weight:800;text-shadow:0 0 14px rgba(34,211,238,.55)}
+html.neo .cp .li .v{color:#F9A8D4;text-shadow:0 0 14px rgba(244,114,182,.5)}
+html.neo .li .nm{font-weight:700;font-size:1.05em}
+html.neo .li.first,html.neo .li.m1.first{background:linear-gradient(100deg,#7C3AED,#4F46E5 45%,#0EA5E9);border:1px solid rgba(255,255,255,.5);box-shadow:0 0 30px -4px rgba(124,58,237,.85)}
+html.neo .li.first .v{color:#fff;font-size:1.45em}
+html.neo .li.m1:not(.first){background:linear-gradient(90deg,rgba(253,224,71,.35),rgba(255,255,255,.05) 60%);border-color:rgba(253,224,71,.7)}
+html.neo .li.m2{background:linear-gradient(90deg,rgba(226,232,240,.3),rgba(255,255,255,.05) 60%);border-color:rgba(226,232,240,.6)}
+html.neo .li.m3{background:linear-gradient(90deg,rgba(251,146,60,.33),rgba(255,255,255,.05) 60%);border-color:rgba(251,146,60,.65)}
+html.neo .li .lb{background:linear-gradient(90deg,#22D3EE,#A78BFA)!important;box-shadow:0 0 8px rgba(167,139,250,.9)}
+html.neo .cp .li .lb{background:linear-gradient(90deg,#F472B6,#A78BFA)!important}
+/* подиум крупнее и ярче */
+html.neo .podium{height:19em}
+html.neo .pdt text{fill:#FDE047;filter:drop-shadow(0 0 10px rgba(253,224,71,.8))}
+html.neo .pdav{background:linear-gradient(135deg,#22D3EE,#A78BFA,#F472B6);box-shadow:0 0 26px rgba(167,139,250,.9)}
+html.neo .pdav .av{width:5em;height:5em}html.neo .p1 .pdav .av{width:6.6em;height:6.6em}
+html.neo .pdn{font-size:1.2em}html.neo .pdv{font-size:1.1em;color:#67E8F9}
+html.neo .pdst{background:linear-gradient(90deg,#4C1D95,#7C3AED 40%,#A78BFA 55%,#4C1D95)}
+html.neo .pdst::before{background:radial-gradient(ellipse at 50% 40%,#F5F3FF,#A78BFA 55%,#6D28D9);box-shadow:0 0 18px rgba(167,139,250,.95)}
+html.neo .p1 .pdst{height:4.2em;background:linear-gradient(90deg,#92400E,#F59E0B 40%,#FDE047 55%,#92400E)}
+html.neo .p1 .pdst::before{background:radial-gradient(ellipse at 50% 40%,#FFFBEB,#FDE047 55%,#D97706);box-shadow:0 0 20px rgba(253,224,71,.95)}
+html.neo .p2 .pdst{height:3em}html.neo .p3 .pdst{height:2.3em}
+html.neo .pdbeam{background:conic-gradient(from 180deg at 50% 0%,transparent 160deg,rgba(253,224,71,.22) 175deg,rgba(255,255,255,.35) 180deg,rgba(253,224,71,.22) 185deg,transparent 200deg)}
+/* бегущая строка */
+html.neo .tickr{background:linear-gradient(90deg,rgba(124,58,237,.35),rgba(14,165,233,.3));border:1px solid rgba(255,255,255,.25)}
+html.neo .ti em{color:#A3E635;font-weight:800}
 </style>
 </head>
 <body>
 <div class="aura"><i></i><i></i><i></i><i></i></div>
-<canvas id="neoBg"></canvas><div id="neoGlobe"></div><svg id="neoWave" viewBox="0 0 1920 300" preserveAspectRatio="none"><path class="w1" d="M0,200 C300,120 600,280 960,180 C1320,80 1620,240 1920,160"/><path class="w2" d="M0,230 C360,170 700,300 1000,210 C1300,120 1600,260 1920,200"/></svg>
+<div id="aurora"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div><canvas id="neoBg"></canvas><div id="neoGlobe"></div><svg id="neoWave" viewBox="0 0 1920 300" preserveAspectRatio="none"><path class="w1" d="M0,200 C300,120 600,280 960,180 C1320,80 1620,240 1920,160"/><path class="w2" d="M0,230 C360,170 700,300 1000,210 C1300,120 1600,260 1920,200"/></svg>
 <div id="app"><div class="center">Загрузка…</div></div>
 
 <script>
