@@ -1088,7 +1088,7 @@ html.neo3 .scd.lead .ring.ok,html.neo3 .scd .ring.ok{background:radial-gradient(
 /* слой эффектов (не пересоздаётся при обновлении) */
 #fx3{position:fixed;inset:0;pointer-events:none;z-index:4}
 html:not(.neo3) #fx3{display:none}
-#fx3 .orb3{position:absolute;left:0;top:0;width:4.4vmin;height:4.4vmin;margin:-2.2vmin 0 0 -2.2vmin;border-radius:50%;mix-blend-mode:screen;transition:transform .8s cubic-bezier(.2,.8,.2,1);
+#fx3 .orb3{position:absolute;left:0;top:0;width:4.8vmin;height:4.8vmin;margin:-2.4vmin 0 0 -2.4vmin;border-radius:50%;mix-blend-mode:screen;transition:transform .8s cubic-bezier(.2,.8,.2,1);
   background:radial-gradient(circle at 34% 28%,#fff 0%,rgba(165,240,255,.95) 10%,rgba(42,155,255,.7) 38%,rgba(18,65,215,.45) 66%,transparent 74%);
   box-shadow:0 0 26px rgba(45,180,255,.9),0 0 56px rgba(25,110,255,.6),inset 0 0 18px rgba(190,245,255,.9)}
 #fx3 .orb3::before,#fx3 .orb3::after{content:"";position:absolute;inset:3px;border-radius:50%;border:2px solid rgba(155,238,255,.9);border-top-color:transparent;border-bottom-color:transparent;animation:swirl3 4s linear infinite}
@@ -1180,7 +1180,8 @@ function placeOrbs() {
   const C = [...l.querySelectorAll('.scd')];
   while (FX.orbs.length < C.length - 1) { const o = document.createElement('i'); o.className = 'orb3'; o.style.animationDelay = (FX.orbs.length * .7 % 3) + 's'; FX.L.appendChild(o); FX.orbs.push(o); }
   FX.orbs.forEach((o, k) => { const a = C[k], b = C[k + 1]; if (!a || !b) { o.style.display = 'none'; return; } const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-    o.style.display = ''; o.style.transform = `translate(${ra.left + ra.width * .58}px, ${(ra.bottom + rb.top) / 2}px)`; });
+    const rg = a.querySelector('.ring'), rr = rg ? rg.getBoundingClientRect() : null, x = rr ? rr.left + rr.width / 2 : ra.right - ra.width * .1;
+    o.style.display = ''; o.style.transform = `translate(${x}px, ${(ra.bottom + rb.top) / 2}px)`; });
   if (cp) { const r = cp.getBoundingClientRect(), S = Math.min(r.width * .62, 320); Object.assign(FX.g.style, { left: (r.right - S * .82) + 'px', top: (r.top + r.height * .08) + 'px', width: S + 'px', height: S + 'px' }); }
 }
 function render() { const r = render0(); prTick(); setTimeout(ribbons, 0); stripeVids(); placeOrbs(); requestAnimationFrame(placeOrbs); return r; }
