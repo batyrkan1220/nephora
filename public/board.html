@@ -1135,6 +1135,22 @@ html.neo3 .pw.p1{margin-bottom:3.4em}html.neo3 .pw.p2{margin-bottom:1.2em}html.n
 html.neo3 .beams3{height:100%}
 /* сектора: подпись короче и в 2 строки */
 html.neo3 .slst.many .sline{font-size:.85em}
+
+/* ===== плавность на ТВ: только дешёвые анимации (transform/opacity) ===== */
+#fx3 .orb3{animation:orbFloat3 4s ease-in-out infinite;mix-blend-mode:normal;will-change:transform}
+@keyframes orbFloat3{50%{scale:1.08}}
+#fx3 .orb3::before,#fx3 .orb3::after{will-change:transform}
+#fx3 .globe3{mix-blend-mode:normal}
+#fx3 .chain3::after{top:0;animation:chainRun3 2.6s linear infinite;will-change:transform}
+@keyframes chainRun3{from{transform:translateY(0)}to{transform:translateY(520%)}}
+html.neo3 .bb3,html.neo3 .beams3{will-change:transform}
+/* облегчённый режим (ТВ): без сетки частиц и глобуса, без тяжёлых теней; сферы и подиум остаются */
+html.lite #neoBg,html.lite #fx3 .globe3{display:none!important}
+html.lite.neo3 .li,html.lite.neo3 .scd,html.lite.neo3 .col,html.lite.neo3 .stat{box-shadow:none!important}
+html.lite.neo3 .beams3{animation:none;opacity:.8}
+html.lite.neo3 .sc3{filter:none}
+html.lite.neo3 .arch3 text,html.lite.neo3 .li .v,html.lite.neo3 .stat b{text-shadow:none;filter:none}
+html.lite #fx3 .orb3{box-shadow:0 0 18px rgba(45,180,255,.8)}
 </style>
 </head>
 <body>
@@ -1700,7 +1716,7 @@ load();
 <script>
 // фон NEO: лёгкая «сеть» светящихся частиц (мало точек, 30 fps — не грузит ТВ)
 (() => { const c = document.getElementById('neoBg'); if (!c) return; const x = c.getContext('2d'); let W, H, P = [];
-  const fit = () => { W = c.width = innerWidth; H = c.height = innerHeight; P = Array.from({ length: Math.min(40, Math.round(W * H / 52000)) }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, r: Math.random() * 1.6 + .4 })); };
+  const fit = () => { W = c.width = innerWidth; H = c.height = innerHeight; P = Array.from({ length: Math.min(30, Math.round(W * H / 70000)) }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, r: Math.random() * 1.6 + .4 })); };
   fit(); addEventListener('resize', fit); let last = 0;
   const step = t => { requestAnimationFrame(step); const h = document.documentElement; if (!h.classList.contains('neo') || h.classList.contains('lite') || document.hidden || t - last < 42) return; last = t; x.clearRect(0, 0, W, H);
     for (const p of P) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; }
@@ -1712,6 +1728,8 @@ load();
 <script>
 // авто-облегчение: первые 6 секунд меряем плавность; если меньше ~35 кадров/с — выключаем фоновые эффекты
 (() => { const h = document.documentElement; if (/[?&]lite=1/.test(location.search)) { h.classList.add('lite'); return; } if (/[?&]lite=0/.test(location.search)) return;
+  // браузер телевизора (Tizen, webOS, Android TV, Yasin/VIDAA и т.п.) или слабый процессор — сразу облегчённый режим
+  if (/smart-?tv|tizen|web0s|webos|netcast|hbbtv|vidaa|bravia|android tv|aft[a-z]|crkey|yasin|tv safari|\bTV\b/i.test(navigator.userAgent) || (navigator.hardwareConcurrency || 8) <= 4) { h.classList.add('lite'); return; }
   let n = 0, t0 = 0; const f = t => { if (!t0) t0 = t; n++; if (t - t0 < 6000) return requestAnimationFrame(f); const fps = n / ((t - t0) / 1000); if (fps < 24 && !document.hidden) { h.classList.add('lite'); console.log('lite mode, fps', fps.toFixed(1)); } };
   setTimeout(() => requestAnimationFrame(f), 9000); })();
 </script>
