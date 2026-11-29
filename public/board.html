@@ -1180,7 +1180,7 @@ setInterval(() => STV.forEach(v => { if (v.isConnected && v.paused) v.play().cat
 // при обновлении данных только плавно сдвигаются (не пересоздаются и не «прыгают»)
 const FX = (() => { const L = document.createElement('div'); L.id = 'fx3'; document.body.appendChild(L);
   const g = document.createElement('canvas'); g.id = 'globe3'; g.className = 'globe3'; L.appendChild(g);
-  const ln = document.createElement('i'); ln.className = 'chain3'; L.appendChild(ln); return { L, g, ln, orbs: [] }; })();
+  return { L, g, orbs: [] }; })();
 function placeOrbs() {
   const l = document.getElementById('l1'), cp = document.querySelector('.col.cp');
   if (!document.documentElement.classList.contains('neo3') || !l) { FX.L.style.display = 'none'; return; } FX.L.style.display = '';
@@ -1189,9 +1189,11 @@ function placeOrbs() {
   FX.orbs.forEach((o, k) => { const a = C[k], b = C[k + 1]; if (!a || !b) { o.style.display = 'none'; return; } const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
     const rg = a.querySelector('.ring'), rr = rg ? rg.getBoundingClientRect() : null, x = rr ? rr.left + rr.width / 2 : ra.right - ra.width * .1;
     o.style.display = ''; o.style.transform = `translate(${x}px, ${(ra.bottom + rb.top) / 2}px)`; });
-  { const R = C.map(c => c.querySelector('.ring')).filter(Boolean).map(r => r.getBoundingClientRect());
-    if (R.length > 1) { const x = R[0].left + R[0].width / 2, y1 = R[0].top + R[0].height / 2, y2 = R[R.length - 1].top + R[R.length - 1].height / 2;
-      Object.assign(FX.ln.style, { display: '', transform: `translate(${x}px, ${y1}px)`, height: (y2 - y1) + 'px' }); } else FX.ln.style.display = 'none'; }
+  { // светящиеся отрезки между кольцами (не пересекают проценты внутри колец)
+    const R = C.map(c => c.querySelector('.ring')).map(r => r && r.getBoundingClientRect());
+    FX.segs = FX.segs || []; while (FX.segs.length < C.length - 1) { const e = document.createElement('i'); e.className = 'chain3'; FX.L.insertBefore(e, FX.L.firstChild); FX.segs.push(e); }
+    FX.segs.forEach((e, k) => { const a = R[k], b = R[k + 1]; if (!a || !b) { e.style.display = 'none'; return; }
+      Object.assign(e.style, { display: '', transform: `translate(${a.left + a.width / 2}px, ${a.bottom + 2}px)`, height: Math.max(0, b.top - a.bottom - 4) + 'px' }); }); }
   if (cp) { const r = cp.getBoundingClientRect(), S = Math.min(r.width * .62, 320); Object.assign(FX.g.style, { left: (r.right - S * .82) + 'px', top: (r.top + r.height * .08) + 'px', width: S + 'px', height: S + 'px' }); }
 }
 function render() { const r = render0(); prTick(); setTimeout(ribbons, 0); stripeVids(); placeOrbs(); requestAnimationFrame(placeOrbs); return r; }
