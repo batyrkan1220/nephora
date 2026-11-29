@@ -1047,6 +1047,11 @@ html.neo3 .sc3 .pnum{fill:#fff;font-weight:900;font-size:16px}html.neo3 .sc3 .pn
 html.neo3 .globe3{display:block;position:absolute;top:2.6em;right:-1.4em;width:14em;height:14em;pointer-events:none;z-index:0;opacity:.9;mix-blend-mode:screen}
 html.neo3 .cp .ch,html.neo3 .cp .lst{position:relative;z-index:1}
 html.lite .orbs3 i,html.lite .bb3,html.lite .beams3{animation:none!important}
+
+html.neo3 .orbs3{top:0;bottom:0}
+html.neo3 .orbs3 i{left:auto;right:30%;width:2.3em;height:2.3em;margin-top:-1.15em}
+html.neo3 .orbs3 i::after{inset:6px}
+html.neo3 .ttl h1,html.neo3 .ttl h1 b{font-size:2.5em}
 </style>
 </head>
 <body>
@@ -1118,7 +1123,13 @@ function stripeVids() {
   });
 }
 setInterval(() => STV.forEach(v => { if (v.isConnected && v.paused) v.play().catch(() => {}); }), 15e3);
-function render() { const r = render0(); prTick(); setTimeout(ribbons, 0); stripeVids(); return r; }
+// сферы ровно в зазорах между карточками секторов — не закрывают цифры
+function placeOrbs() { const box = document.querySelector('.orbs3'), l = document.getElementById('l1'); if (!box || !l) return;
+  const C = [...l.querySelectorAll('.scd')], br = box.getBoundingClientRect(); const os = [...box.children];
+  os.forEach((o, k) => { const a = C[k], b = C[k + 1]; if (!a || !b) { o.style.display = 'none'; return; } const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    o.style.display = ''; o.style.top = ((ra.bottom + rb.top) / 2 - br.top) + 'px'; }); }
+function render() { const r = render0(); prTick(); setTimeout(ribbons, 0); stripeVids(); setTimeout(placeOrbs, 60); return r; }
+addEventListener('resize', () => setTimeout(placeOrbs, 100));
 function render0() {
   if (!D) return;
   setRotation();
