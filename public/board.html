@@ -846,6 +846,82 @@ html.neo .pdbeam{background:conic-gradient(from 180deg at 50% 0%,transparent 160
 /* бегущая строка */
 html.neo .tickr{background:linear-gradient(90deg,rgba(124,58,237,.35),rgba(14,165,233,.3));border:1px solid rgba(255,255,255,.25)}
 html.neo .ti em{color:#A3E635;font-weight:800}
+
+/* ===================== DEI: светлый дизайн с чёрной рамкой и пастелью ===================== */
+html.dei body{background:#DDF4F9}
+html.dei #app{background:#0B0B0D;border-radius:2.6vh;inset:1.4vh;box-shadow:0 40px 90px -40px rgba(0,0,0,.55);padding:2.2vh 1.6vw 1.6vh;gap:0;color:#111}
+/* шапка на чёрном */
+html.dei .hd{padding:0 .6em 1.6vh;align-items:center}
+html.dei .ttl h1,html.dei .ttl h1 b{color:#fff;font-weight:800;font-size:2.6em;letter-spacing:-.02em;background:none;-webkit-text-fill-color:#fff;filter:none}
+html.dei .ttl .dtl{color:#9CA3AF;font-weight:500}
+html.dei .stat,html.dei .stat.kb,html.dei .stat.kp,html.dei .hd .stat:not(.kb){background:#1A1A1E;border:1px solid #2A2A30;box-shadow:none;color:#fff;border-radius:1.2em}
+html.dei .stat small{color:#9CA3AF;font-weight:500}html.dei .stat b{color:#fff;font-weight:800;text-shadow:none}
+html.dei .stat .pb .tr{background:#2C2C33}html.dei .stat .pb .tr i{background:#C6F6D5;box-shadow:none}html.dei .stat.kb .pb .tr i{background:#F5D0FE}
+html.dei .stat .pb .pc{color:#fff}
+html.dei .clock{background:#fff;color:#0B0B0D;border:0;border-radius:99px;font-weight:800}
+/* светлая рабочая область с «вырезом» как у вкладки */
+html.dei .cols3{background:#F4F4F5;border-radius:2.2vh;padding:2.2vh 1.4vw 1.6vh;gap:1.4vw;position:relative;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1fr)}
+html.dei .cols3::before{content:"";position:absolute;left:50%;top:-1.2vh;width:7vh;height:2.4vh;margin-left:-3.5vh;background:#F4F4F5;border-radius:50% 50% 0 0/100% 100% 0 0}
+html.dei .col,html.dei .col.cd,html.dei .col.cp{background:transparent;border:0;box-shadow:none;padding:.2em .2em}
+html.dei .col.cp{background:#E9E9EC;border-radius:1.8em;padding:1em 1em}
+html.dei .ch{justify-content:flex-start;padding:.1em .2em .9em}
+html.dei .ch .ci{display:none}
+html.dei .ch b,html.dei .cs .ch b,html.dei .cd .ch b,html.dei .cp .ch b{color:#0B0B0D;font-size:2em;font-weight:800;letter-spacing:-.025em;text-transform:none}
+html.dei .cs .ch b::after{content:" ⚔️";font-size:.8em}html.dei .cd .ch b::after{content:" 🔥";font-size:.8em}html.dei .cp .ch b::after{content:" 🏆";font-size:.8em}
+/* карточки секторов: белые, пастельная плашка снизу */
+html.dei .scd,html.dei .slst.many .scd,html.dei .slst.many .scd.lead{background:#fff;border:0;border-left:0;border-radius:1.4em;box-shadow:0 10px 24px -18px rgba(0,0,0,.35);color:#0B0B0D;overflow:hidden;position:relative}
+html.dei .slst.many .scd::after{content:"";position:absolute;left:0;top:0;bottom:0;width:.45em;background:var(--c);opacity:.75}
+html.dei .slst.many .scd.lead{box-shadow:0 0 0 2px #0B0B0D,0 14px 28px -16px rgba(0,0,0,.45)}
+html.dei .slst.many .scd+.scd::before{display:none}
+html.dei .scd .sh1 b{color:#0B0B0D;font-weight:800}html.dei .scd .sh1 small{color:#9CA3AF}
+html.dei .scd .sdat>b{color:#0B0B0D;font-weight:800;text-shadow:none}
+html.dei .scd .sline{color:#6B7280}html.dei .scd .sline b{color:#0B0B0D}
+html.dei .scd .sr{background:color-mix(in srgb,var(--c) 22%,#fff);color:#0B0B0D;font-weight:800}
+html.dei .scd .tag{background:#0B0B0D;color:#fff;border:0}
+html.dei .ring,html.dei .ring.ok{background:radial-gradient(closest-side,#fff 74%,transparent 75% 100%),conic-gradient(var(--c) calc(var(--p)*1%),#EEF0F3 0);box-shadow:none}
+html.dei .ring.ok{background:radial-gradient(closest-side,#fff 74%,transparent 75% 100%),conic-gradient(#22C55E calc(var(--p)*1%),#EEF0F3 0)}
+html.dei .ring span{color:#0B0B0D;font-weight:800}html.dei .ring small{color:#9CA3AF}
+/* топы: строки как в Leaderboard — аватар, имя жирным, сумма, пастельный кружок с местом справа */
+html.dei .li{background:transparent;border:0;box-shadow:none;color:#0B0B0D;border-radius:1.2em;padding:0 1em}
+html.dei .li .nm{color:#0B0B0D;font-weight:700}html.dei .li .dp{color:#6B7280}
+html.dei .li .sp{background:transparent;color:#6B7280;padding:0}html.dei .li .el{background:#FEF3C7!important;color:#92400E!important}
+html.dei .li .v{color:#0B0B0D;font-weight:800;text-shadow:none;font-size:1.15em}
+html.dei .li .pl{order:5;margin-left:.4em;width:2.1em;height:2.1em;border:0;font-weight:800;color:#0B0B0D;background:#F5D0FE}
+html.dei .li:nth-child(6n+2) .pl{background:#FEF08A}html.dei .li:nth-child(6n+3) .pl{background:#E9D5FF}html.dei .li:nth-child(6n+4) .pl{background:#CFFAFE}
+html.dei .li:nth-child(6n+5) .pl{background:#BBF7D0}html.dei .li:nth-child(6n) .pl{background:#FECACA}
+html.dei .li .av{border-radius:50%;background:#F5D0FE}
+html.dei .li.first,html.dei .li.m1,html.dei .li.m1.first,html.dei .li.m2,html.dei .li.m3{background:transparent;border:0;box-shadow:none}
+html.dei .li.first{background:#fff;box-shadow:0 14px 30px -18px rgba(0,0,0,.45)}html.dei .li.first .v{color:#0B0B0D}
+html.dei .li.first::after{display:none}
+html.dei .li .lb{display:none}html.dei .li .crw{display:none}
+html.dei .cd .li:first-of-type{background:#fff;box-shadow:0 14px 30px -18px rgba(0,0,0,.45)}
+html.dei .li.none{border:1.5px dashed #D4D4D8;color:#9CA3AF}
+html.dei .mv{background:#0B0B0D;color:#fff}
+/* подиум: только №1 — аватар в розовом круге с короной, имя, чёрная «таблетка» с суммой */
+html.dei .podium{display:block;height:auto;margin:.2em 0 .8em;text-align:center}
+html.dei .pdt,html.dei .pdbeam,html.dei .pdbase,html.dei .pdst,html.dei .pdp.p2,html.dei .pdp.p3{display:none}
+html.dei .pdrow{position:static;display:flex;justify-content:center}
+html.dei .pdp.p1{width:auto;animation:pdin .8s cubic-bezier(.2,.8,.2,1.2) both}
+html.dei .pdav{background:#F5D0FE;padding:.5em;box-shadow:none;animation:none;border-radius:50%}
+html.dei .pdav .av,html.dei .p1 .pdav .av{width:6.4em;height:6.4em;border:0;border-radius:50%;background:#F5D0FE}
+html.dei .pdav::after{content:"1";position:absolute;left:50%;bottom:-.6em;transform:translateX(-50%);width:1.8em;height:1.8em;border-radius:50%;background:#FDE047;color:#0B0B0D;font-weight:800;display:grid;place-items:center;font-size:.95em;box-shadow:0 0 0 3px #F4F4F5}
+html.dei .pdcr{top:-1.6em;width:3.2em;transform:translateX(-50%) rotate(-6deg);filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+html.dei .pdn{display:block;margin-top:.9em;color:#0B0B0D;font-size:1.7em;font-weight:800;letter-spacing:-.02em}
+html.dei .pdv{display:inline-block;margin-top:.5em;background:#0B0B0D;color:#fff;border-radius:99px;padding:.45em 1.4em;font-size:1.1em;font-weight:700;text-shadow:none;transform:rotate(-2deg)}
+html.dei .podium.empty .pdav.q{width:6.4em;height:6.4em;border:2px dashed #D4D4D8;background:#fff;color:#9CA3AF;box-shadow:none}
+html.dei .podium.empty .pdav.q::after{display:none}html.dei .podium.empty .pdn{font-size:1.1em;color:#6B7280}
+html.dei .podium.empty .pdn::before{content:"Ждём первую продажу дня"}html.dei .podium.empty .pdn{font-size:0}html.dei .podium.empty .pdn::before{font-size:18px}
+/* бегущая строка и окно заказа */
+html.dei .tickr{background:#0B0B0D;border:0;color:#fff;margin-top:1.2vh}html.dei .ti b{color:#fff}html.dei .ti em{color:#BBF7D0}
+html.dei .pop{background:rgba(220,244,249,.75)}
+html.dei .pop .card{background:#fff;color:#0B0B0D;border:0;box-shadow:0 40px 90px -30px rgba(0,0,0,.45)}
+html.dei .pop .card::before{display:none}
+html.dei .pop .psec,html.dei .pop .tag{background:#0B0B0D;color:#fff;box-shadow:none}
+html.dei .pop .av{background:#F5D0FE;box-shadow:0 0 0 6px #FDF4FF}
+html.dei .pop .pav::before,html.dei .pop .pav::after{border-color:rgba(217,70,239,.45)}
+html.dei .pop .nm{color:#0B0B0D;font-weight:800}html.dei .pop .sm{color:#0B0B0D;font-weight:800;text-shadow:none}html.dei .pop .tt{color:#6B7280}
+html.dei .pop .pl{background:#FEF08A;color:#0B0B0D}
+html.dei .tbtn.tsale{background:#fff;color:#0B0B0D}
 </style>
 </head>
 <body>
@@ -942,7 +1018,8 @@ function render0() {
   const MED = ['m1', 'm2', 'm3'];
   const SCOL = SECCOL;
   const MEDAL = i => `<svg class="medal" viewBox="0 0 32 32"><path d="M9 2h5l2 7-4 2zM23 2h-5l-2 7 4 2z" fill="${['#1f6bff', '#c86df2', '#12b76a'][i]}"/><circle cx="16" cy="19" r="10" fill="${['#f5b400', '#a8b3c7', '#e07b39'][i]}"/><circle cx="16" cy="19" r="7.2" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/><text x="16" y="23.2" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Poppins,sans-serif">${i + 1}</text></svg>`;
-  const place = i => i < 3 ? MEDAL(i) : `<span class="pl num">${i + 1}</span>`;
+  const DEI = !document.documentElement.classList.contains('promo');
+  const place = i => i < 3 && !DEI ? MEDAL(i) : `<span class="pl num">${i + 1}</span>`;
 
   // сектор: карточка растягивается на свободную высоту; кольцо — выполнение плана периода
   const secCard = (x, i) => {
@@ -987,7 +1064,8 @@ function render0() {
   const oldTick = $('.tickr'); if (oldTick) oldTick.remove();
   const PR = D.board.screen.promo || {}, prOn = PR.on && (!PR.from || D.period.today >= PR.from) && (!PR.to || D.period.today <= PR.to);
   document.documentElement.classList.toggle('promo', !!prOn);
-  document.documentElement.classList.toggle('neo', !prOn);
+  document.documentElement.classList.toggle('neo', false);
+  document.documentElement.classList.toggle('dei', !prOn); // дизайн «Dei»: светлый, чёрная рамка, пастель
   if (prOn) document.documentElement.style.setProperty('--pr', PR.color || '#E53935');
   $('#app').innerHTML = `
     <div class="hd">
@@ -1010,7 +1088,7 @@ function render0() {
         <div class="slst ${SEC.length > (PT ? 2 : 3) ? 'many' : ''}" id="l1">${SEC.length ? SEC.map(secCard).join('') : '<div class="li none">Секторы появятся после синхронизации с Bitrix24</div>'}</div>
 </div>
       <div class="col cd"><div class="ch"><span class="ci">${ICO.day}</span><b>Топ-${N} сегодня</b></div>
-        <div class="lst" id="l2">${podium(TOPD)}${TOPD.slice(3).map((r, i) => mgrRow(r, i + 3, true, TOPD[0].daySum)).join('')}</div></div>
+        <div class="lst" id="l2">${podium(TOPD)}${TOPD.slice(DEI ? 1 : 3).map((r, i) => mgrRow(r, i + (DEI ? 1 : 3), true, TOPD[0].daySum)).join('')}</div></div>
       <div class="col cp"><div class="ch"><span class="ci">${ICO.per}</span><b>Топ-${N} месяца</b></div>
         <div class="lst" id="l3">${TOPP.length ? TOPP.map((r, i) => mgrRow(r, i, false, TOPP[0].sum)).join('') : '<div class="li none">Пока нет продаж за месяц</div>'}</div></div>
     </div>
