@@ -1108,6 +1108,23 @@ html.neo3 .cp .lst{position:relative;z-index:1}
 
 /* дорожка для сфер справа от карточек секторов */
 html.neo3 .slst.many{padding-right:6.2vh}
+
+/* ===== подиум «Топ сегодня»: крупнее места, имена и суммы ===== */
+html.neo3 .stage3{height:18.5em}
+html.neo3 .pws{gap:1.4em;margin-bottom:-1.2em}
+html.neo3 .pw.p1{margin-bottom:2.6em}html.neo3 .pw.p2{margin-bottom:.9em}html.neo3 .pw.p3{margin-bottom:.6em}
+html.neo3 .war .av{width:5.4em;height:5.4em}html.neo3 .war.first .av{width:7em;height:7em}
+html.neo3 .war .q{width:5.4em;height:5.4em}
+html.neo3 .wnp{padding:.2em 1em}html.neo3 .wnp b{font-size:1.25em}html.neo3 .wnp.first{padding:.25em 1.3em}html.neo3 .wnp.first b{font-size:1.5em}
+html.neo3 .wsum{margin-top:.3em;font-size:1.35em;font-weight:900;color:#7ad7ff;background:rgba(6,20,58,.85);border:1px solid rgba(92,198,255,.55);border-radius:999px;padding:.1em .8em;box-shadow:0 0 14px rgba(45,165,255,.45);position:relative;z-index:7}
+html.neo3 .pw.p1 .wsum{font-size:1.6em;color:#fff;background:linear-gradient(90deg,#1d7dfa,#3bc4ff);border-color:#bff0ff;box-shadow:0 0 22px rgba(59,196,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+html.neo3 .sc3{max-width:520px}
+html.neo3 .sc3 .pnum,html.neo3 .sc3 .pnum.one{fill:#fff;font-weight:900;font-size:24px;paint-order:stroke;stroke:#0b3a9e;stroke-width:3px;filter:drop-shadow(0 0 6px rgba(120,210,255,.95))}
+html.neo3 .sc3 .pnum.one{font-size:34px;fill:#FFE27A;stroke:#7a4a00}
+/* корона над 1-м местом */
+html.neo3 .pw.p1 .war{position:relative}
+html.neo3 .pw.p1 .war::before{content:"";position:absolute;left:50%;top:-1.55em;width:2.6em;height:1.7em;transform:translateX(-50%) rotate(-6deg);z-index:9;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cpath d='M2 14L1 3l6 5 5-7 5 7 6-5-1 11z' fill='%23fcd94a' stroke='%23d99a00' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 8px rgba(255,200,60,.9))}
 </style>
 </head>
 <body>
@@ -1267,8 +1284,8 @@ function render0() {
         <path d="M48,66L158,66L158,91L36,91Z" fill="url(#pS)" stroke="#52b0ff" stroke-width="1.5"/><ellipse cx="102" cy="66" rx="55" ry="10.5" fill="url(#pT)" stroke="#a6ecff" stroke-width="1.6"/><ellipse cx="102" cy="66" rx="38" ry="6.5" fill="none" stroke="rgba(210,248,255,.65)"/>
         <path d="M322,66L432,66L444,91L322,91Z" fill="url(#pS)" stroke="#52b0ff" stroke-width="1.5"/><ellipse cx="378" cy="66" rx="55" ry="10.5" fill="url(#pT)" stroke="#a6ecff" stroke-width="1.6"/><ellipse cx="378" cy="66" rx="38" ry="6.5" fill="none" stroke="rgba(210,248,255,.65)"/>
         <path d="M152,41L328,41L342,97L138,97Z" fill="url(#pS)" stroke="#7ad0ff" stroke-width="2"/><ellipse cx="240" cy="41" rx="88" ry="14" fill="url(#pT)" stroke="#d6f8ff" stroke-width="2.2"/><ellipse cx="240" cy="41" rx="64" ry="9" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.2"/>
-        <path d="M172,57L202,57L196,87L164,87Z" fill="rgba(96,205,255,.28)" stroke="#8ce6ff" stroke-width="1.3"/><path d="M278,57L308,57L316,87L284,87Z" fill="rgba(96,205,255,.28)" stroke="#8ce6ff" stroke-width="1.3"/><rect x="223" y="57" width="34" height="30" rx="5" fill="rgba(130,225,255,.38)" stroke="#ccf7ff" stroke-width="1.6"/><line x1="240" y1="62" x2="240" y2="82" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
-        <text x="102" y="84" text-anchor="middle" class="pnum">2</text><text x="240" y="80" text-anchor="middle" class="pnum one">1</text><text x="378" y="84" text-anchor="middle" class="pnum">3</text></svg></div></div>`;
+        <path d="M172,57L202,57L196,87L164,87Z" fill="rgba(96,205,255,.28)" stroke="#8ce6ff" stroke-width="1.3"/><path d="M278,57L308,57L316,87L284,87Z" fill="rgba(96,205,255,.28)" stroke="#8ce6ff" stroke-width="1.3"/>
+        <text x="102" y="88" text-anchor="middle" class="pnum">2</text><text x="240" y="92" text-anchor="middle" class="pnum one">1</text><text x="378" y="88" text-anchor="middle" class="pnum">3</text></svg></div></div>`;
   };
   const slot = i => `<div class="li slot" style="--i:${i}">${`<span class="pl num">${i + 1}</span>`}<div class="w"><div class="nm">Свободное место</div><div class="dp">ждём первую продажу</div></div></div>`;
   const ICO = {
