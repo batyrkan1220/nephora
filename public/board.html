@@ -1060,6 +1060,10 @@ html.neo3 .ch .ci,html.neo3 .cs .ch .ci,html.neo3 .cd .ch .ci,html.neo3 .cp .ch 
 html.neo3 .stat small{font-size:.9em}html.neo3 .stat b{font-size:2.3em;letter-spacing:-.02em}
 html.neo3 .clock{font-size:1.7em}
 html.neo3 .ttl .dtl{font-size:1em}
+/* логотип Safa Group (перекрашен в неоново-синий) */
+.slogo{display:none}
+html.neo3 .slogo{display:block;flex:none;align-self:center;height:4.2em;width:auto;filter:drop-shadow(0 0 10px rgba(61,165,255,.55))}
+html.lite.neo3 .slogo{filter:none}
 /* секторы */
 html.neo3 .slst.many .sh1 b{font-size:1.35em}
 html.neo3 .slst.many .sh1 small{font-size:.85em}
@@ -1335,6 +1339,7 @@ function render0() {
   if (prOn) document.documentElement.style.setProperty('--pr', PR.color || '#E53935');
   $('#app').innerHTML = `
     <div class="hd">
+      <img class="slogo" src="/logo.png?v=1" alt="Safa Group" decoding="async">
       <div class="ttl"><h1>${esc(D.board.name.split(' ').slice(0, -1).join(' '))} <b>${esc(D.board.name.split(' ').slice(-1)[0])}</b></h1><div class="dtl">${new Date(D.period.today + 'T12:00:00Z').toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}</div>${D.error ? `<div class="per num"><span class="err">Bitrix24: ${esc(D.error)}</span></div>` : ''}</div>
       ${prOn ? `<div class="prb"><span class="prs s1">✦</span><span class="prs s2">✦</span><span class="prs s3">✦</span>
         <div class="prt">${esc(PR.title || '')}</div><div class="prbig num">${esc(PR.big || '')}</div>

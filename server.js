@@ -497,6 +497,10 @@ async function handle(req, res) {
     return res.end(fs.readFileSync(f));
   }
   // фото из Bitrix24: уменьшаем до 192×192 webp (было до сотен КБ на фото), кэш в памяти и в браузере
+  if (p === '/logo.png') {
+    res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=31536000, immutable' });
+    return res.end(fs.readFileSync(path.join(PUB, 'logo.png')));
+  }
   if (p === '/img') return imgProxy(url.searchParams.get('u') || '', res);
   if (p === '/sale.mp3' || p === '/overtake.mp3') {
     res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=86400' });
