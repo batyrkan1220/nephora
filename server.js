@@ -14,7 +14,7 @@ const AN = require('./lib/analytics');
 const att = require('./lib/attendance');
 const cai = require('./lib/callai');
 const recs = require('./lib/recs');
-setTimeout(() => setInterval(() => { try { const t = C.todayKey(cfg.settings.tz); recs.archive(wh.all('call'), t, C.addDays(t, -((+process.env.REC_DAYS || 30) - 1))).catch(e => console.error('rec archive', e.message)); } catch {} }, 2 * 6e4), 60e3);
+// фоновый архив записей отключён: в базу попадают только записи звонков, которые идут на ИИ-оценку (от 2 минут)
 const ACT = require('./lib/activity');
 const EF = require('./lib/efficiency');
 const wz = require('./lib/wazzup');
@@ -745,7 +745,9 @@ async function handle(req, res) {
   if (p === '/api/admin/calls/list') {
     const q = url.searchParams, today = C.todayKey(cfg.settings.tz);
     const f = { from: q.get('from') || today, to: q.get('to') || today, sector: q.get('sector') || '', uid: q.get('uid') || '' };
-    const out = AN.callList(ctx(), scope, f, { q: q.get('q') || '', rec: q.get('all') !== '1', limit: q.get('limit') });
+    // показываем только оценённые ИИ разговоры (с записью, от 2 минут); ?all=1 — все звонки
+    const done = c => { const x = cai.get(c.id); return c.dur >= 120 && x && !x.pending && !x.skip && x.score != null; };
+    const out = AN.callList(ctx(), scope, f, { q: q.get('q') || '', rec: q.get('all') !== '1', limit: q.get('limit'), only: q.get('all') === '1' ? null : done });
     out.rows.forEach(r => { const x = cai.get(r.id); if (x && x.pending) r.ai = { pending: true }; else if (x) r.ai = x.skip ? { skip: true } : { score: x.score, outcome: x.outcome, sum: String(x.summary || '').slice(0, 160) }; });
     out.callai = { on: cai.status().settings.on, ready: cai.status().ready };
     return send(res, 200, out);

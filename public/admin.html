@@ -1446,7 +1446,7 @@ pages.calls = async () => {
     </div>
     <div class="card"><h3>Звонки по часам</h3><div class="hrs">${R.hours.map((v, h) => `<div style="height:${(v / mh * 100).toFixed(1)}%" title="${h}:00 — ${v}"></div>`).join('')}</div><div class="hrl">${R.hours.map((v, h) => `<span>${h % 2 ? '' : h}</span>`).join('')}</div></div>
     <div class="card" id="aiSum"><h3>AI-оценка разговоров</h3><div id="aiSumB" class="empty">Загрузка…</div></div>
-    <div class="card" id="recs"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><h3 style="flex:1;margin:0">Записи разговоров</h3>
+    <div class="card" id="recs"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><h3 style="flex:1;margin:0">Оценённые разговоры</h3>
       <input class="in" id="recQ" placeholder="Поиск по номеру" value="${esc(REC.q)}" style="max-width:220px"><label class="ck"><input type="checkbox" id="recAll" ${REC.all ? 'checked' : ''}> все звонки</label></div>
       <div id="recBody" class="empty">Загрузка…</div></div>
     <div class="card"><h3>По менеджерам</h3><div class="tw"><table><thead><tr><th>Менеджер</th><th class="r">Всего</th><th class="r">Исход.</th><th class="r">Дозвон</th><th class="r">Вход.</th><th class="r">Пропущ.</th><th class="r">Минут</th><th class="r">Заказы</th><th class="r">Звонков/заказ</th><th class="r">Первый звонок по ${LW}</th><th class="r">${DM ? 'Сделок' : 'Лидов'} без звонка</th></tr></thead><tbody>
@@ -1516,13 +1516,13 @@ async function loadRecs() {
   $('#recAll').onchange = e => { REC.all = e.target.checked; loadRecs(); };
   let R; try { R = await api('/api/admin/calls/list?' + qs() + '&q=' + encodeURIComponent(REC.q) + (REC.all ? '&all=1' : '')); } catch (e) { box.textContent = 'Ошибка: ' + e.message; return; }
   box.className = '';
-  box.innerHTML = `<p class="hint" style="margin:0 0 10px">${REC.all ? 'Звонков' : 'Звонков с записью'} за период: <b>${R.total}</b>${R.total > R.rows.length ? ` · показаны последние ${R.rows.length}` : ''}. Запись загружается из Bitrix24 при нажатии ▶.</p>
+  box.innerHTML = `<p class="hint" style="margin:0 0 10px">${REC.all ? 'Всех звонков' : 'Оценённых разговоров (от 2 минут)'} за период: <b>${R.total}</b>${R.total > R.rows.length ? ` · показаны последние ${R.rows.length}` : ''}.</p>
     <div class="tw"><table><thead><tr><th>Время</th><th>Менеджер</th><th>Номер</th><th>Тип</th><th class="r">Длит.</th><th style="min-width:380px">Запись и ИИ-оценка</th></tr></thead><tbody>
     ${R.rows.map(c => `<tr><td class="num">${esc(String(c.at).slice(0, 16).replace('T', ' '))}</td><td><div class="who plink" data-prof="${esc(c.uid)}">${av(c.name, uPhoto(c.uid))}<div>${esc(c.name)}<small>${esc(c.sector)}</small></div></div></td>
       <td class="num">${esc(c.phone)}</td><td>${c.dir === 'out' ? '↗ исходящий' : c.dir === 'in' ? '↙ входящий' : '—'}${c.ok ? '' : ' <span class="pill no">не состоялся</span>'}</td><td class="r num">${dur(c.dur)}</td>
       <td data-rc="${esc(c.id)}">${!c.rec ? '<span style="color:var(--muted)">нет записи</span>' : c.ai && !c.ai.pending && !c.ai.skip
         ? `<div class="rai"><button class="sc ${scCls(c.ai.score)}" data-air="${esc(c.id)}" title="Прослушать и открыть оценку">${c.ai.score}</button><div class="rai-t">${esc(c.ai.sum || OUT[c.ai.outcome] || '')}</div><button class="btn l s" data-air="${esc(c.id)}">▶ Слушать + оценка</button></div>`
-        : `<button class="btn l s" data-play="${esc(c.id)}">▶ Слушать</button> <a class="btn l s" href="/api/admin/call-rec/${encodeURIComponent(c.id)}?dl=1">⬇</a>${c.ai && c.ai.pending ? ` <button class="btn l s" data-air="${esc(c.id)}">📝 Текст</button>` : c.ai && c.ai.skip ? ' <span class="hint">короткий разговор</span>' : ''}`}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Нет звонков с записью за период</td></tr>'}
+        : `<button class="btn l s" data-play="${esc(c.id)}">▶ Слушать</button> <a class="btn l s" href="/api/admin/call-rec/${encodeURIComponent(c.id)}?dl=1">⬇</a>${c.ai && c.ai.pending ? ` <button class="btn l s" data-air="${esc(c.id)}">📝 Текст</button>` : c.ai && c.ai.skip ? ' <span class="hint">короткий разговор</span>' : ''}`}</td></tr>`).join('') || `<tr><td colspan="6" class="empty">${REC.all ? 'Нет звонков за период' : 'За период оценённых разговоров нет'}</td></tr>`}
     </tbody></table></div>`;
   box.querySelectorAll('[data-air]').forEach(b => b.onclick = () => openReview(b.dataset.air));
   box.querySelectorAll('[data-ain]').forEach(b => b.onclick = async () => {
