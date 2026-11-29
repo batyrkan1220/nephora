@@ -935,6 +935,35 @@ html.dei .cd .lst .li .av{width:2.2em;height:2.2em}
 /* DEI: «Топ сегодня» — все строки одинаковые, без выделения 1-го места */
 html.dei .cd .li,html.dei .cd .li.first,html.dei .cd .li:first-of-type{background:#fff;box-shadow:0 6px 16px -14px rgba(0,0,0,.4)}
 html.dei .cd .li.first .v{font-size:1.15em}
+
+/* ===== DEI v2: крупнее, чище, ярче акценты ===== */
+html.dei .cols3::before{display:none}
+html.dei .cols3{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr)}
+/* секторы: пастельная подложка цвета сектора, текст в 2 строки без обрезки */
+html.dei .slst.many .scd,html.dei .slst.many .scd.lead{background:linear-gradient(100deg,#fff 55%,color-mix(in srgb,var(--c) 16%,#fff) 100%)}
+html.dei .slst.many .scd::after{width:.55em;opacity:1}
+html.dei .slst.many .sline{white-space:normal;line-height:1.25;font-size:.8em}
+html.dei .slst.many .sdat{flex-wrap:wrap;row-gap:.1em}
+html.dei .slst.many .sdat>b{font-size:1.85em}
+html.dei .slst.many .sh1 b{font-size:1.2em}
+html.dei .slst.many .ring{width:4.6em;height:4.6em}html.dei .slst.many .ring span{font-size:1.1em}
+/* топы: крупнее и воздушнее */
+html.dei .cd .lst,html.dei .cp .lst{gap:.45em}
+html.dei .cd .lst .li,html.dei .cp .lst .li{height:auto;flex:1 1 0;min-height:0;max-height:5em;padding:0 1.1em 0 .8em}
+html.dei .li .av,html.dei .cd .lst .li .av{width:2.7em;height:2.7em;font-size:.85em}
+html.dei .li .nm{font-size:1.15em;font-weight:800;letter-spacing:-.01em}
+html.dei .li .dp{font-size:.8em}
+html.dei .li .v{font-size:1.35em;letter-spacing:-.02em}
+html.dei .li .pl{width:2.3em;height:2.3em;font-size:.95em}
+html.dei .cp .li{background:rgba(255,255,255,.55)}
+html.dei .cp .li.first{background:#fff}
+html.dei .ch b,html.dei .cs .ch b,html.dei .cd .ch b,html.dei .cp .ch b{font-size:2.15em}
+/* шапка: прогресс в пастели, ярче */
+html.dei .stat b{font-size:2.1em}
+html.dei .stat .pb .tr{height:.5em}
+html.dei .stat:not(.kb) .pb .tr i{background:linear-gradient(90deg,#A7F3D0,#5EEAD4)}
+html.dei .stat.kb .pb .tr i{background:linear-gradient(90deg,#F5D0FE,#C4B5FD)}
+html.dei .ttl h1{font-size:3em}
 </style>
 </head>
 <body>
