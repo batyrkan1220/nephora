@@ -13,6 +13,7 @@ const wh = require('./lib/warehouse');
 const AN = require('./lib/analytics');
 const att = require('./lib/attendance');
 const cai = require('./lib/callai');
+const W = require('./lib/wins');
 const recs = require('./lib/recs');
 // фоновый архив записей отключён: в базу попадают только записи звонков, которые идут на ИИ-оценку (от 2 минут)
 const ACT = require('./lib/activity');
@@ -748,7 +749,7 @@ async function handle(req, res) {
     // показываем только оценённые ИИ разговоры (с записью, от 2 минут); ?all=1 — все звонки
     const done = c => { const x = cai.get(c.id); return c.dur >= 120 && x && !x.pending && !x.skip && x.score != null; };
     const out = AN.callList(ctx(), scope, f, { q: q.get('q') || '', rec: q.get('all') !== '1', limit: q.get('limit'), only: q.get('all') === '1' ? null : done });
-    out.rows.forEach(r => { const x = cai.get(r.id); if (x && x.pending) r.ai = { pending: true }; else if (x) r.ai = x.skip ? { skip: true } : { score: x.score, outcome: x.outcome, sum: String(x.summary || '').slice(0, 160) }; });
+    out.rows.forEach(r => { const x = cai.get(r.id); if (x && x.pending) r.ai = { pending: true }; else if (x) r.ai = x.skip ? { skip: true } : { score: x.score, outcome: x.outcome, sum: String(x.summary || '').slice(0, 160) }; if (r.ai && r.ai.score != null) { const c = wh.byId('call', r.id); if (c) { const oc = W.outcomeOf(c, today); r.sale = oc.o; r.saleSum = oc.sum || 0; } } });
     out.callai = { on: cai.status().settings.on, ready: cai.status().ready };
     return send(res, 200, out);
   }
@@ -885,6 +886,15 @@ async function handle(req, res) {
   if (p === '/api/admin/callai/settings') {
     if (req.method === 'POST') { await cai.setKeys(JSON.parse(await readBody(req, 1e4))); }
     return send(res, 200, cai.status());
+  }
+  // «Что продаёт»: связь оценки с продажей + плейбук
+  if (p === '/api/admin/callai/wins') {
+    const today = C.todayKey(cfg.settings.tz), A = AN.allowedUids(ctx(), scope, { sector: url.searchParams.get('sector') || '' });
+    return send(res, 200, { ...W.stats(cai.all(), today, id => A.has(id)), ...W.status(), window: W.WINDOW });
+  }
+  if (p === '/api/admin/callai/wins/learn' && req.method === 'POST') {
+    if (!isOwner) return send(res, 403, { error: 'Доступно только владельцу' });
+    try { const pb = await W.learn(cai.all(), true); return send(res, 200, { ok: true, playbook: pb, ...W.status() }); } catch (e) { return send(res, 400, { error: e.message }); }
   }
   // пауза / запуск ИИ-оценки: на паузе ElevenLabs и Claude не вызываются вовсе
   if (p === '/api/admin/callai/toggle' && req.method === 'POST') {
@@ -1066,5 +1076,5 @@ async function handle(req, res) {
   wh.start(cfg).then(warm);
   bots.init({ wh, cai, wz, C, cache, ctx, cfg: () => cfg, dupePairs,
     waLost: () => { const t = C.todayKey(cfg.settings.tz), f = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
-      return waLeads(new URLSearchParams({ from: f, to: t }), { role: 'owner', sectors: null }, true).rows.filter(r => r.lost); }, deal: id => { const b = bx.portal(); return b ? `${b}/crm/deal/details/${id}/` : ''; } }); cai.start(cfg); wz.init().then(() => wz.autoConnect(process.env.RENDER_EXTERNAL_URL || process.env.PUBLIC_URL || '')).catch(e => console.error('wazzup init', e.message));
+      return waLeads(new URLSearchParams({ from: f, to: t }), { role: 'owner', sectors: null }, true).rows.filter(r => r.lost); }, deal: id => { const b = bx.portal(); return b ? `${b}/crm/deal/details/${id}/` : ''; } }); cai.start(cfg); W.setCtx(() => ctx(), { transcript: cai.transcript }); wz.init().then(() => wz.autoConnect(process.env.RENDER_EXTERNAL_URL || process.env.PUBLIC_URL || '')).catch(e => console.error('wazzup init', e.message));
 })();

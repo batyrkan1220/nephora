@@ -1446,6 +1446,7 @@ pages.calls = async () => {
     </div>
     <div class="card"><h3>Звонки по часам</h3><div class="hrs">${R.hours.map((v, h) => `<div style="height:${(v / mh * 100).toFixed(1)}%" title="${h}:00 — ${v}"></div>`).join('')}</div><div class="hrl">${R.hours.map((v, h) => `<span>${h % 2 ? '' : h}</span>`).join('')}</div></div>
     <div class="card" id="aiSum"><h3>AI-оценка разговоров</h3><div id="aiSumB" class="empty">Загрузка…</div></div>
+    <div class="card" id="wins"><h3>💰 Что продаёт — оценка и продажи</h3><div id="winsB" class="empty">Загрузка…</div></div>
     <div class="card" id="recs"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><h3 style="flex:1;margin:0">Оценённые разговоры</h3>
       <input class="in" id="recQ" placeholder="Поиск по номеру" value="${esc(REC.q)}" style="max-width:220px"><label class="ck"><input type="checkbox" id="recAll" ${REC.all ? 'checked' : ''}> все звонки</label></div>
       <div id="recBody" class="empty">Загрузка…</div></div>
@@ -1454,7 +1455,7 @@ pages.calls = async () => {
     ${L.noCallList.length ? `<div class="card"><h3>${DM ? 'Новые сделки' : 'Лиды'} без звонка</h3><p class="hint">${DM ? 'Сделки' : 'Лиды'} периода, по которым нет ни одного звонка в Bitrix24.</p><div class="tw"><table><thead><tr><th>${DM ? 'Сделка' : 'Лид'}</th><th>Менеджер</th><th>Создан(а)</th></tr></thead><tbody>
       ${L.noCallList.map(l => `<tr><td>#${esc(l.id)} ${esc(l.title)}</td><td>${esc(l.manager)}</td><td class="num">${esc(String(l.created).slice(0, 16).replace('T', ' '))}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
 `;
-  bindFilters(); loadRecs(); loadAiSum();
+  bindFilters(); loadRecs(); loadAiSum(); loadWins();
 };
 const REC = { q: '', all: false, play: '' };
 const scCls = v => v >= 80 ? 'g' : v >= 60 ? 'm' : 'b';
@@ -1476,6 +1477,27 @@ async function loadAiSum() {
     const on = !st.on; if (!on && !confirm('Остановить ИИ-оценку? Новые звонки не будут оцениваться, пока не включите снова.')) return;
     tg.disabled = true; try { await api('/api/admin/callai/toggle', { method: 'POST', body: JSON.stringify({ on }) }); toast(on ? 'ИИ-оценка включена — оцениваются звонки с этого момента' : 'ИИ-оценка остановлена'); loadAiSum(); } catch (e) { toast(e.message); tg.disabled = false; }
   };
+}
+async function loadWins() {
+  const b = $('#winsB'); if (!b) return;
+  let R; try { R = await api('/api/admin/callai/wins'); } catch (e) { b.textContent = 'Ошибка: ' + e.message; return; }
+  const own = S.me.role === 'owner', pb = R.playbook, p = pb && pb.all;
+  const ul = a => (a || []).length ? `<ul style="margin:4px 0 0;padding-left:18px;line-height:1.5">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="hint">—</p>';
+  b.className = '';
+  b.innerHTML = `<p class="hint" style="margin:0 0 10px">Оценённый звонок считается продающим, если по его сделке оформлен заказ в течение ${R.window} дней. Раз в неделю ИИ сравнивает продающие и непродающие разговоры, и рекомендации в оценках строятся на том, что реально продаёт у ваших менеджеров.</p>
+    <div class="grid"><div class="kpi"><small>Оценённых разговоров (60 дней)</small><b class="num">${R.total}</b><span>ждут итога: ${R.wait}</span></div>
+      <div class="kpi"><small>Закончились продажей</small><b class="num">${R.sales}</b><span>из ${R.done} · конверсия ${R.conv == null ? '—' : R.conv + '%'}</span></div>
+      ${R.buckets.map(x => `<div class="kpi"><small>Оценка ${x.name}</small><b class="num">${x.conv == null ? '—' : x.conv + '%'}</b><span>продаж ${x.sales} из ${x.n}</span></div>`).join('')}</div>
+    ${R.criteria.some(c => c.gap != null) ? `<h3 style="margin-top:16px">Какие навыки отличают продающие разговоры</h3><div class="tw"><table><thead><tr><th>Критерий</th><th class="r">С продажей</th><th class="r">Без продажи</th><th class="r">Разница</th></tr></thead><tbody>
+      ${R.criteria.filter(c => c.gap != null).map(c => `<tr><td>${esc(c.name)}</td><td class="r num">${c.sale}</td><td class="r num">${c.no}</td><td class="r num ${c.gap >= 1 ? 'good' : ''}"><b>${c.gap > 0 ? '+' : ''}${c.gap}</b></td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${p ? `<h3 style="margin-top:16px">Что работает у ваших менеджеров <span class="hint" style="font-weight:500">· обновлено ${new Date(pb.at).toLocaleDateString('ru-RU')} · по ${p.sales} продажам</span></h3>
+      <p style="margin:4px 0 12px"><b>${esc(p.insight)}</b></p>
+      <div class="rv3"><div><h3>✅ Сататын фразалар</h3>${ul(p.winning_phrases)}</div><div><h3>🎯 Жабу</h3>${ul(p.closing)}</div><div><h3>⛔ Болдырмау</h3>${ul(p.avoid)}</div></div>
+      ${(p.objections || []).length ? `<h3 style="margin-top:14px">Қарсылыққа жауап</h3>${ul(p.objections.map(o => '«' + o.objection + '» → ' + o.answer))}` : ''}
+      ${Object.keys(pb.sectors || {}).length ? `<p class="hint" style="margin-top:10px">Для секторов ${Object.values(pb.sectors).map(x => esc(x.name)).join(', ')} выводы считаются отдельно и используются в их оценках.</p>` : ''}`
+    : `<div class="warn" style="margin-top:14px">Выводы появятся, когда наберётся ${R.minSales} разговоров, закончившихся продажей (сейчас ${R.sales}).${R.lastError && !/Мало/.test(R.lastError) ? ' ' + esc(R.lastError) : ''}</div>`}
+    ${own ? `<div style="margin-top:12px"><button class="btn l s" id="winsGo" ${R.sales < R.minSales || R.running ? 'disabled' : ''}>${R.running ? 'Анализирую…' : '↻ Обновить выводы сейчас'}</button></div>` : ''}`;
+  const g = $('#winsGo'); if (g) g.onclick = async () => { g.disabled = true; g.textContent = 'Анализирую… ~1 мин'; try { await api('/api/admin/callai/wins/learn', { method: 'POST' }); toast('Выводы обновлены'); loadWins(); } catch (e) { toast(e.message); g.disabled = false; g.textContent = '↻ Обновить выводы сейчас'; } };
 }
 async function openReview(id) {
   const o = document.createElement('div'); o.className = 'ovl'; o.innerHTML = '<div class="pane"><div class="empty">Загрузка…</div></div>';
@@ -1521,7 +1543,7 @@ async function loadRecs() {
     ${R.rows.map(c => `<tr><td class="num">${esc(String(c.at).slice(0, 16).replace('T', ' '))}</td><td><div class="who plink" data-prof="${esc(c.uid)}">${av(c.name, uPhoto(c.uid))}<div>${esc(c.name)}<small>${esc(c.sector)}</small></div></div></td>
       <td class="num">${esc(c.phone)}</td><td>${c.dir === 'out' ? '↗ исходящий' : c.dir === 'in' ? '↙ входящий' : '—'}${c.ok ? '' : ' <span class="pill no">не состоялся</span>'}</td><td class="r num">${dur(c.dur)}</td>
       <td data-rc="${esc(c.id)}">${!c.rec ? '<span style="color:var(--muted)">нет записи</span>' : c.ai && !c.ai.pending && !c.ai.skip
-        ? `<div class="rai"><button class="sc ${scCls(c.ai.score)}" data-air="${esc(c.id)}" title="Прослушать и открыть оценку">${c.ai.score}</button><div class="rai-t">${esc(c.ai.sum || OUT[c.ai.outcome] || '')}</div><button class="btn l s" data-air="${esc(c.id)}">▶ Слушать + оценка</button></div>`
+        ? `<div class="rai"><button class="sc ${scCls(c.ai.score)}" data-air="${esc(c.id)}" title="Прослушать и открыть оценку">${c.ai.score}</button><div class="rai-t">${c.sale === 'sale' ? `<span class="pill ok">💰 продажа${c.saleSum ? ' ' + Math.round(c.saleSum).toLocaleString('ru-RU') + ' ₸' : ''}</span> ` : c.sale === 'no' ? '<span class="pill no">без продажи</span> ' : ''}${esc(c.ai.sum || OUT[c.ai.outcome] || '')}</div><button class="btn l s" data-air="${esc(c.id)}">▶ Слушать + оценка</button></div>`
         : `<button class="btn l s" data-play="${esc(c.id)}">▶ Слушать</button> <a class="btn l s" href="/api/admin/call-rec/${encodeURIComponent(c.id)}?dl=1">⬇</a>${c.ai && c.ai.pending ? ` <button class="btn l s" data-air="${esc(c.id)}">📝 Текст</button>` : c.ai && c.ai.skip ? ' <span class="hint">короткий разговор</span>' : ''}`}</td></tr>`).join('') || `<tr><td colspan="6" class="empty">${REC.all ? 'Нет звонков за период' : 'За период оценённых разговоров нет'}</td></tr>`}
     </tbody></table></div>`;
   box.querySelectorAll('[data-air]').forEach(b => b.onclick = () => openReview(b.dataset.air));
