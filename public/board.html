@@ -1137,8 +1137,8 @@ html.neo3 .beams3{height:100%}
 html.neo3 .slst.many .sline{font-size:.85em}
 
 /* ===== плавность на ТВ: только дешёвые анимации (transform/opacity) ===== */
-#fx3 .orb3{animation:orbFloat3 4s ease-in-out infinite;mix-blend-mode:normal;will-change:transform}
-@keyframes orbFloat3{50%{scale:1.08}}
+#fx3 .orb3{animation:orbFloat3 3.2s ease-in-out infinite;mix-blend-mode:normal;will-change:transform,opacity;transition:transform .6s ease-out}
+@keyframes orbFloat3{50%{opacity:.78}}
 #fx3 .orb3::before,#fx3 .orb3::after{will-change:transform}
 #fx3 .globe3{mix-blend-mode:normal}
 #fx3 .chain3::after{top:0;animation:chainRun3 2.6s linear infinite;will-change:transform}
@@ -1234,7 +1234,7 @@ function placeOrbs() {
   while (FX.orbs.length < C.length) { const o = document.createElement('i'); o.className = 'orb3'; o.style.animationDelay = (FX.orbs.length * .7 % 3) + 's'; FX.L.appendChild(o); FX.orbs.push(o); }
   // шар — рядом с каждым сектором (по центру карточки, на дорожке справа)
   FX.orbs.forEach((o, k) => { const a = C[k]; if (!a) { o.style.display = 'none'; return; } const ra = a.getBoundingClientRect(), lane = innerHeight * .062;
-    o.style.display = ''; o.style.transform = `translate(${ra.right + lane / 2 + 2}px, ${ra.top + ra.height / 2}px)`; });
+    const t = `translate(${Math.round(ra.right + lane / 2 + 2)}px, ${Math.round(ra.top + ra.height / 2)}px)`; o.style.display = ''; if (o._t !== t) { o._t = t; o.style.transform = t; } });
   { // светящаяся «рельса» по дорожке справа от карточек, сверху донизу
     FX.segs = FX.segs || []; if (!FX.segs.length) { const e = document.createElement('i'); e.className = 'chain3'; FX.L.insertBefore(e, FX.L.firstChild); FX.segs.push(e); }
     const f = C[0] && C[0].getBoundingClientRect(), z = C[C.length - 1] && C[C.length - 1].getBoundingClientRect(), e = FX.segs[0];
@@ -1243,6 +1243,11 @@ function placeOrbs() {
 }
 function render() { const r = render0(); prTick(); setTimeout(ribbons, 0); stripeVids(); placeOrbs(); requestAnimationFrame(placeOrbs); return r; }
 addEventListener('resize', () => setTimeout(placeOrbs, 100));
+// табло теперь перерисовывается только при новых данных — поэтому шары сами следят за карточками
+// (после загрузки шрифтов/фото раскладка сдвигается); стиль пишется только если позиция изменилась
+setInterval(placeOrbs, 1000);
+try { document.fonts && document.fonts.ready.then(placeOrbs); } catch {}
+addEventListener('load', placeOrbs);
 function render0() {
   if (!D) return;
   setRotation();
