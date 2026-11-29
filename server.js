@@ -14,7 +14,7 @@ const AN = require('./lib/analytics');
 const att = require('./lib/attendance');
 const cai = require('./lib/callai');
 const recs = require('./lib/recs');
-setTimeout(() => setInterval(() => { try { const t = C.todayKey(cfg.settings.tz); recs.archive(wh.all('call'), t, C.addDays(t, -1)).catch(e => console.error('rec archive', e.message)); } catch {} }, 2 * 6e4), 60e3);
+setTimeout(() => setInterval(() => { try { const t = C.todayKey(cfg.settings.tz); recs.archive(wh.all('call'), t, C.addDays(t, -((+process.env.REC_DAYS || 30) - 1))).catch(e => console.error('rec archive', e.message)); } catch {} }, 2 * 6e4), 60e3);
 const ACT = require('./lib/activity');
 const EF = require('./lib/efficiency');
 const wz = require('./lib/wazzup');
@@ -950,6 +950,7 @@ async function handle(req, res) {
     const pool = store.pool(); const out = { kind: store.kind() };
     try { if (pool) { const r = await pool.query(`select pg_database_size(current_database()) db, (select coalesce(sum(size),0) from call_audio) audio, (select count(*) from call_audio) n, current_database() name, inet_server_addr()::text host`); out.db = r.rows[0]; out.types = (await pool.query(`select type, count(*) n, round(avg(size)/1024) kb, max(created_at) last from call_audio group by type`)).rows; } } catch (e) { out.err = e.message; }
     try { out.ffmpeg = require('child_process').execSync('ffmpeg -version 2>&1 | head -1').toString().trim(); } catch { out.ffmpeg = null; }
+    try { out.recs = await recs.stat(); } catch {}
     out.supaHost = String(process.env.SUPABASE_DB_URL || process.env.DATABASE_URL || '').replace(/^.*@/, '').replace(/[:/].*$/, '');
     return send(res, 200, out);
   }
