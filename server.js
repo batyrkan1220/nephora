@@ -884,6 +884,15 @@ async function handle(req, res) {
     if (req.method === 'POST') { await cai.setKeys(JSON.parse(await readBody(req, 1e4))); }
     return send(res, 200, cai.status());
   }
+  // пауза / запуск ИИ-оценки: на паузе ElevenLabs и Claude не вызываются вовсе
+  if (p === '/api/admin/callai/toggle' && req.method === 'POST') {
+    if (!isOwner) return send(res, 403, { error: 'Доступно только владельцу' });
+    const on = !!JSON.parse(await readBody(req, 1e3) || '{}').on;
+    cfg.settings.callai = { ...(cfg.settings.callai || {}), on };
+    if (on) await store.set('cai:since', new Date().toISOString()); // после паузы — только новые звонки, пропущенные не догоняем
+    await store.set('config', cfg); cai.setCfg(cfg); MEMO.clear();
+    return send(res, 200, { ok: true, on });
+  }
   if ((m = p.match(/^\/api\/admin\/callai\/([\w.-]+)\/mgr$/)) && req.method === 'POST') {
     const c = wh.byId('call', m[1]); if (!c || !AN.allowedUids(ctx(), scope, {}).has(c.uid)) return send(res, 404, { error: 'Звонок не найден' });
     try { const b = JSON.parse(await readBody(req, 1e3) || '{}'); await cai.setMgr(c.id, b.mgr); return send(res, 200, { ok: true }); } catch (e) { return send(res, 400, { error: e.message }); }

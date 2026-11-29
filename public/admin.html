@@ -1465,12 +1465,17 @@ async function loadAiSum() {
   const st = R.status, own = S.me.role === 'owner';
   if (!st.ready.stt || !st.ready.claude) { b.className = ''; b.innerHTML = `<div class="warn">AI-разбор не подключён: ${!st.ready.stt ? 'нужен ключ расшифровки (ElevenLabs или OpenAI)' : 'нужен ANTHROPIC_API_KEY'}. ${own ? '<a href="#/settings/system">Настройки → Система → AI-разбор звонков</a>' : 'Обратитесь к владельцу.'}</div>`; return; }
   b.className = '';
-  b.innerHTML = `<p class="hint" style="margin:0 0 10px">${st.on ? `Автоматически разбираются новые звонки с записью · сегодня: ${st.doneToday}` : `Авторазбор выключен${own ? ' (<a href="#/settings/system">включить</a>)' : ''} — разбор по кнопке «AI разбор» в записях`} · всего разборов: ${st.total}</p>
+  b.innerHTML = `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px"><p class="hint" style="margin:0;flex:1">${st.on ? `🟢 ИИ-оценка работает: новые звонки с записью оцениваются автоматически · сегодня: ${st.doneToday}` : `⏸ ИИ-оценка на паузе — ElevenLabs и Claude не работают, расходов нет`} · всего оценок: ${st.total}</p>
+    ${own ? `<button class="btn ${st.on ? 'l' : ''} s" id="aiTgl">${st.on ? '⏸ Остановить оценку' : '▶ Включить оценку'}</button>` : ''}</div>
     ${R.total.n ? `<div class="grid"><div class="kpi"><small>Средняя оценка</small><b class="num">${R.total.avg}<span style="font-size:15px;color:var(--muted)"> / 100</span></b><span>${R.total.n} разговоров за период</span></div>
       ${R.criteria.slice().sort((a, b) => a.avg - b.avg).filter(c => c.avg < 8).slice(0, 3).map(c => `<div class="kpi"><small>Слабое место</small><b class="num ${c.avg < 6 ? 'bad' : ''}" style="font-size:24px">${c.avg}/10</b><span>${esc(c.name)}</span></div>`).join('')}</div>
     <div class="tw"><table><thead><tr><th>Менеджер</th><th class="r">Разборов</th><th class="r">Средняя оценка</th><th class="r">Заказов</th><th>Сильнее всего</th><th>Слабее всего</th></tr></thead><tbody>
     ${R.managers.map(m => `<tr><td><div class="who">${av(m.name, uPhoto(m.uid))}${esc(m.name)}</div></td><td class="r num">${m.reviews}</td><td class="r"><span class="sc ${scCls(m.avg)}">${m.avg}</span></td><td class="r num">${m.orders}</td>
       <td style="font-size:13px">${m.strongest ? esc(m.strongest.name) + ' · ' + m.strongest.avg : '—'}</td><td style="font-size:13px;color:var(--red)">${m.weakest ? esc(m.weakest.name) + ' · ' + m.weakest.avg : '—'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">За период разборов ещё нет</div>'}`;
+  const tg = $('#aiTgl'); if (tg) tg.onclick = async () => {
+    const on = !st.on; if (!on && !confirm('Остановить ИИ-оценку? Новые звонки не будут оцениваться, пока не включите снова.')) return;
+    tg.disabled = true; try { await api('/api/admin/callai/toggle', { method: 'POST', body: JSON.stringify({ on }) }); toast(on ? 'ИИ-оценка включена — оцениваются звонки с этого момента' : 'ИИ-оценка остановлена'); loadAiSum(); } catch (e) { toast(e.message); tg.disabled = false; }
+  };
 }
 async function openReview(id) {
   const o = document.createElement('div'); o.className = 'ovl'; o.innerHTML = '<div class="pane"><div class="empty">Загрузка…</div></div>';
