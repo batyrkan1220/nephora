@@ -1212,7 +1212,7 @@ setInterval(tick, 1000);
 /* бегущие полосы на прогрессе кассы — настоящее видео (не CSS): ТВ видит на экране несколько играющих видео и не засыпает.
    Видео-элементы создаются один раз и переносятся в новые полоски после каждого обновления. */
 const STV = [];
-function stripeVids() {
+function stripeVids() { return; // отключено: 7 видео-декодеров тормозили ТВ (оставлено одно фоновое видео против сна)
   document.querySelectorAll('.pb .tr i').forEach((el, i) => {
     let v = STV[i];
     if (!v) { v = document.createElement('video'); v.className = 'stv'; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
@@ -1699,7 +1699,7 @@ async function load() {
     if (j.now) skew = j.now - Date.now();
     const first = !D; D = j;
     // перерисовываем только при реальных изменениях — иначе анимации и бегущая строка «прыгают»
-    const key = JSON.stringify({ ...j, syncedAt: 0, events: 0, seq: 0 });
+    const key = JSON.stringify({ ...j, syncedAt: 0, events: 0, seq: 0, now: 0, build: 0, updatedAt: 0 }); // поле now меняется каждый запрос — без этого табло перерисовывалось каждые 5 с
     if (key !== lastKey) { lastKey = key; render(); }
     else { const u = $('#upd'); if (u) u.textContent = updText(); }
     if (!first && D.board.screen.popup) j.events.forEach(popup);
