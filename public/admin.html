@@ -932,21 +932,10 @@ pages.home = async () => {
       <div class="card" style="margin:0"><div class="chd"><div><h3>Секторы</h3><p>выполнение плана за ${monName}</p></div></div>
         <div class="rad">${rings}<div class="rc"><b class="num">${mPct == null ? '—' : Math.round(mPct) + '%'}</b><span>плана компании<br>${short2(T.sum)} из ${short2(T.plan)}</span>${mPct == null ? '' : `<span class="bdg ${mPct >= pace ? 'up' : 'dn'}">${mPct >= pace ? 'в графике' : 'отстаём'} · норма ${Math.round(pace)}%</span>`}</div></div>
         ${secs.map((x, k) => { const p = pctOf(x.sum, x.plan); return `<div class="rl"><span class="sq"><i style="background:${COL[k]}"></i></span><b>${esc(x.name)}</b><span class="num">${short2(x.sum)}</span>${p == null ? '' : `<span class="bdg ${p >= pace ? 'up' : 'dn'}">${Math.round(p)}%</span>`}</div>`; }).join('') || '<div class="empty">Задайте план секторов в настройках</div>'}</div>
-      <div class="card" style="margin:0"><div class="chd"><div><h3>Источники заказов</h3><p>${monName}, по количеству заказов</p></div></div>
-        ${SRC.length ? `<div class="bub"><div class="bz">${bubbles}</div><ul>${SRC.map((x, k) => `<li><b>${esc(srcName(x.source))}</b><div class="pr"><i style="width:${(x.orders / tot * 100).toFixed(1)}%;background:${BC[k]}"></i></div></li>`).join('')}</ul></div>` : '<div class="empty">Нет данных</div>'}</div>
     </div></div>
-    ${pipesHtml}
-    <div class="hg3">
-      <div class="card"><div class="chd"><div><h3>Требует внимания</h3><p>на что обратить внимание сегодня</p></div></div>${AL.join('') || '<div class="empty">Всё в порядке 👍</div>'}</div>
-      <div class="card"><div class="chd"><div><h3>Лидеры месяца</h3><p>по кассе</p></div></div>${R.leaders.map((r, k) => person(r, short2(r.sum), r.cnt + ' прод.', k + 1)).join('') || '<div class="empty">Нет продаж</div>'}</div>
-      <div class="card"><div class="chd"><div><h3>Эффективность команды</h3><p>средний индекс ${E && E.team != null ? E.team : '—'} из 100</p></div></div>
-        ${E ? E.top.map(r => person(r, `<span class="sc ${scCls(r.index)}">${r.index}</span>`, 'лучший')).join('') + E.low.map(r => person(r, `<span class="sc ${scCls(r.index)}">${r.index}</span>`, GN[r.weak] || '')).join('') : '<div class="empty">Нет данных</div>'}</div>
-    </div>
     ${mgHtml}
     ${own ? `<div class="card" id="tvToday"><div class="chd"><div><h3>📺 Заказы сегодня на табло</h3><p>если на ТВ пропустили — нажмите «Показать на экране снова»</p></div></div><div class="empty">Загрузка…</div></div>` : ''}
-    ${R.today.length || R.recent.length ? `<div class="hg3" style="grid-template-columns:1fr 1fr">
-      <div class="card"><div class="chd"><div><h3>Лидеры сегодня</h3></div></div>${R.today.map((r, k) => person(r, money(r.daySum), r.dayCnt + ' прод.', k + 1)).join('') || '<div class="empty">Сегодня продаж ещё нет</div>'}</div>
-      <div class="card"><div class="chd"><div><h3>Последние продажи</h3></div></div>${R.recent.map(d => `<div class="lr">${av(d.name, uPhoto(d.uid))}<div class="n"><b>${esc(d.title || 'Сделка #' + d.id)}</b><small>${esc(d.name)}</small></div><div class="v">${money(d.sum)}</div></div>`).join('')}</div></div>` : ''}`;
+    `;
   homeTimer = setTimeout(() => { if ((location.hash || '#/').replace(/^#\/?/, '') === '' && !dirty && !document.querySelector('.ovl')) route(); }, 60000);  tvToday();
 };
 async function tvToday() {
