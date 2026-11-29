@@ -1084,6 +1084,21 @@ html.neo3 .ti{font-size:1.1em}
 
 html.neo3 .scd.lead .ring,html.neo3 .scd .ring{background:radial-gradient(closest-side,rgba(6,16,42,.95) 76%,transparent 77% 100%),conic-gradient(var(--c) calc(var(--p)*1%),color-mix(in srgb,var(--c) 18%,transparent) 0)}
 html.neo3 .scd.lead .ring.ok,html.neo3 .scd .ring.ok{background:radial-gradient(closest-side,rgba(6,16,42,.95) 76%,transparent 77% 100%),conic-gradient(#3ef08b calc(var(--p)*1%),rgba(62,240,139,.16) 0)}
+
+/* слой эффектов (не пересоздаётся при обновлении) */
+#fx3{position:fixed;inset:0;pointer-events:none;z-index:4}
+html:not(.neo3) #fx3{display:none}
+#fx3 .orb3{position:absolute;left:0;top:0;width:4.4vmin;height:4.4vmin;margin:-2.2vmin 0 0 -2.2vmin;border-radius:50%;mix-blend-mode:screen;transition:transform .8s cubic-bezier(.2,.8,.2,1);
+  background:radial-gradient(circle at 34% 28%,#fff 0%,rgba(165,240,255,.95) 10%,rgba(42,155,255,.7) 38%,rgba(18,65,215,.45) 66%,transparent 74%);
+  box-shadow:0 0 26px rgba(45,180,255,.9),0 0 56px rgba(25,110,255,.6),inset 0 0 18px rgba(190,245,255,.9)}
+#fx3 .orb3::before,#fx3 .orb3::after{content:"";position:absolute;inset:3px;border-radius:50%;border:2px solid rgba(155,238,255,.9);border-top-color:transparent;border-bottom-color:transparent;animation:swirl3 4s linear infinite}
+#fx3 .orb3::after{inset:9px;border-color:rgba(100,200,255,.95);border-left-color:transparent;animation:swirl3r 2.8s linear infinite}
+#fx3 .orb3{animation:orbPulse3 3.2s ease-in-out infinite}
+@keyframes orbPulse3{50%{box-shadow:0 0 36px rgba(80,200,255,1),0 0 70px rgba(25,110,255,.75),inset 0 0 20px rgba(220,250,255,1)}}
+#fx3 .globe3{position:absolute;display:block;opacity:.4;mix-blend-mode:screen}
+html.neo3 .orbs3,html.neo3 .col .globe3{display:none}
+html.neo3 .cp .lst{position:relative;z-index:1}
+html.lite #fx3 .orb3,html.lite #fx3 .orb3::before,html.lite #fx3 .orb3::after{animation:none}
 </style>
 </head>
 <body>
@@ -1155,12 +1170,20 @@ function stripeVids() {
   });
 }
 setInterval(() => STV.forEach(v => { if (v.isConnected && v.paused) v.play().catch(() => {}); }), 15e3);
-// сферы ровно в зазорах между карточками секторов — не закрывают цифры
-function placeOrbs() { const box = document.querySelector('.orbs3'), l = document.getElementById('l1'); if (!box || !l) return;
-  const C = [...l.querySelectorAll('.scd')], br = box.getBoundingClientRect(); const os = [...box.children];
-  os.forEach((o, k) => { const a = C[k], b = C[k + 1]; if (!a || !b) { o.style.display = 'none'; return; } const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-    o.style.display = ''; o.style.top = ((ra.bottom + rb.top) / 2 - br.top) + 'px'; }); }
-function render() { const r = render0(); prTick(); setTimeout(ribbons, 0); stripeVids(); setTimeout(placeOrbs, 60); return r; }
+// постоянный слой поверх табло: сферы между карточками секторов и глобус — создаются один раз,
+// при обновлении данных только плавно сдвигаются (не пересоздаются и не «прыгают»)
+const FX = (() => { const L = document.createElement('div'); L.id = 'fx3'; document.body.appendChild(L);
+  const g = document.createElement('canvas'); g.id = 'globe3'; g.className = 'globe3'; L.appendChild(g); return { L, g, orbs: [] }; })();
+function placeOrbs() {
+  const l = document.getElementById('l1'), cp = document.querySelector('.col.cp');
+  if (!document.documentElement.classList.contains('neo3') || !l) { FX.L.style.display = 'none'; return; } FX.L.style.display = '';
+  const C = [...l.querySelectorAll('.scd')];
+  while (FX.orbs.length < C.length - 1) { const o = document.createElement('i'); o.className = 'orb3'; o.style.animationDelay = (FX.orbs.length * .7 % 3) + 's'; FX.L.appendChild(o); FX.orbs.push(o); }
+  FX.orbs.forEach((o, k) => { const a = C[k], b = C[k + 1]; if (!a || !b) { o.style.display = 'none'; return; } const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    o.style.display = ''; o.style.transform = `translate(${ra.left + ra.width * .58}px, ${(ra.bottom + rb.top) / 2}px)`; });
+  if (cp) { const r = cp.getBoundingClientRect(), S = Math.min(r.width * .62, 320); Object.assign(FX.g.style, { left: (r.right - S * .82) + 'px', top: (r.top + r.height * .08) + 'px', width: S + 'px', height: S + 'px' }); }
+}
+function render() { const r = render0(); prTick(); setTimeout(ribbons, 0); stripeVids(); placeOrbs(); requestAnimationFrame(placeOrbs); return r; }
 addEventListener('resize', () => setTimeout(placeOrbs, 100));
 function render0() {
   if (!D) return;
@@ -1266,11 +1289,10 @@ function render0() {
     <div class="cols3">
       <div class="col cs"><div class="ch"><span class="ci">${ICO.sec}</span><b>Битва секторов</b></div>
         <div class="slst ${SEC.length > (PT ? 2 : 3) ? 'many' : ''}" id="l1">${SEC.length ? SEC.map(secCard).join('') : '<div class="li none">Секторы появятся после синхронизации с Bitrix24</div>'}</div>
-        <div class="orbs3">${SEC.slice(1).map((_, k) => `<i style="top:${(k + 1) / SEC.length * 100}%;animation-delay:${(k * .7) % 3}s"></i>`).join('')}</div>
 </div>
       <div class="col cd"><div class="ch"><span class="ci">${ICO.day}</span><b>Топ-${N} сегодня</b></div>
         <div class="lst" id="l2">${DEI ? (TOPD.length ? '' : '<div class="li none">Ждём первую продажу дня</div>') : podium(TOPD)}${TOPD.slice(DEI ? 0 : 3).map((r, i) => mgrRow(r, i + (DEI ? 0 : 3), true, TOPD[0].daySum)).join('')}</div></div>
-      <div class="col cp"><canvas class="globe3" id="globe3"></canvas><div class="ch"><span class="ci">${ICO.per}</span><b>Топ-${N} месяца</b></div>
+      <div class="col cp"><div class="ch"><span class="ci">${ICO.per}</span><b>Топ-${N} месяца</b></div>
         <div class="lst" id="l3">${TOPP.length ? TOPP.map((r, i) => mgrRow(r, i, false, TOPP[0].sum)).join('') : '<div class="li none">Пока нет продаж за месяц</div>'}</div></div>
     </div>
     ${REC.length && !PH ? `<div class="tickr" data-k="${esc(REC.map(x => x.name + x.sum).join('|'))}"><div class="tw2"><div class="tm" style="--d:${Math.max(25, REC.length * 6)}s">${[...REC, ...REC].map(x => `<span class="ti"><b>${esc(x.name)}</b>${x.dep ? ` <small>${esc(x.dep)}</small>` : ''} <em class="num">+${money(x.sum)}</em></span>`).join('')}</div></div></div>` : ''}`;
