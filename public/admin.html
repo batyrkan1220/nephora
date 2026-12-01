@@ -993,7 +993,11 @@ pages.board = (id, tab = 'main') => {
       <div class="card"><h3>План по секторам</h3><p class="hint">Сектор — отдел первого уровня в Bitrix24. План компании = сумма планов секторов. Дневной план = план ÷ рабочие дни периода. Личных планов у менеджеров нет.</p>
         ${sectors().length ? `<div class="tw"><table><thead><tr><th>Сектор</th><th style="width:260px">План за период (₸)</th></tr></thead><tbody>
           ${sectors().map(d => `<tr><td><b>${esc(d.name)}</b></td><td><input class="in sm" type="number" step="any" data-sp="${d.id}" value="${esc((b.sectorPlans || {})[d.id] ?? '')}" placeholder="0"></td></tr>`).join('')}</tbody>
-          <tfoot><tr><td>План компании</td><td class="num" id="cpTot">${money(companyPlan(b))}</td></tr></tfoot></table></div>` : '<div class="warn">Bitrix24 не вернул отделы — секторы появятся после синхронизации.</div>'}</div>
+          <tfoot><tr><td>План компании</td><td class="num" id="cpTot">${money(companyPlan(b))}</td></tr></tfoot></table></div>
+        <div class="row" style="align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap"><label style="font-weight:600">Рабочих дней в месяце</label>
+          <input class="in sm" type="number" min="1" max="31" step="1" id="wdN" value="${esc(b.workDaysN || '')}" placeholder="по графику" style="width:140px">
+          <span class="hint" id="wdHint"></span></div>
+        <p class="hint" style="margin-top:6px">Дневной план на лидерборде = план ÷ рабочие дни. Пусто — дни считаются по графику работы (выходные и праздники в «Системе»).</p>` : '<div class="warn">Bitrix24 не вернул отделы — секторы появятся после синхронизации.</div>'}</div>
       <div class="card"><h3>Сетка заработной платы</h3><p class="hint">Процент зависит от кассы менеджера. Пустое «До» = без верхней границы. «Премия уровня» — фиксированная доплата за ступень (элит).</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px"><button class="btn g s" id="preset">★ Заполнить по «Условиям менеджера отдела продаж»</button></div>
         <div class="chips" style="margin-bottom:14px">${[['total', '% от всей кассы за период'], ['deal', '% от каждой сделки']].map(([v, n]) => `<button class="chip ${(b.commissionMode || 'total') === v ? 'on' : ''}" data-set="${K}.commissionMode" data-v="${v}">${n}</button>`).join('')}</div>
@@ -1074,7 +1078,10 @@ pages.board = (id, tab = 'main') => {
   on('#copy', () => { navigator.clipboard.writeText(location.origin + '/b/' + b.key); toast('Ссылка скопирована'); });
   on('#rekey', () => { if (confirm('Старая ссылка перестанет работать на всех телевизорах. Сменить?')) { b.key = ''; setDirty(); toast('Нажмите «Сохранить» — появится новая ссылка'); route(); } });
   on('#test', async () => { if (dirty) return toast('Сначала сохраните изменения'); await api(`/api/admin/board/${b.id}/test-sale`, { method: 'POST' }); toast('Тестовая продажа появится на табло в течение 5 секунд'); });
-  document.querySelectorAll('[data-sp]').forEach(el => el.oninput = () => { b.sectorPlans = b.sectorPlans || {}; if (el.value === '') delete b.sectorPlans[el.dataset.sp]; else b.sectorPlans[el.dataset.sp] = +el.value; setDirty(); const t = $('#cpTot'); if (t) t.textContent = money(companyPlan(b)); });
+  const wdHint = () => { const h = $('#wdHint'); if (!h) return; const n = +b.workDaysN || 0, t = companyPlan(b);
+    h.innerHTML = n > 0 ? `дневной план компании: <b>${money(Math.round(t / n))}</b>` + sectors().filter(d => +(b.sectorPlans || {})[d.id]).map(d => ` · ${esc(d.name)} ${money(Math.round(b.sectorPlans[d.id] / n))}`).join('') : 'считается по графику работы'; };
+  wdHint(); const wdI = $('#wdN'); if (wdI) wdI.oninput = () => { const v = Math.round(+wdI.value); if (v > 0 && v <= 31) b.workDaysN = v; else delete b.workDaysN; setDirty(); wdHint(); };
+  document.querySelectorAll('[data-sp]').forEach(el => el.oninput = () => { b.sectorPlans = b.sectorPlans || {}; if (el.value === '') delete b.sectorPlans[el.dataset.sp]; else b.sectorPlans[el.dataset.sp] = +el.value; setDirty(); wdHint(); const t = $('#cpTot'); if (t) t.textContent = money(companyPlan(b)); });
   on('#preset', () => {
     if ((b.commission.length || b.bonuses.length) && !confirm('Заменить сетку и бонусы этой доски условиями отдела продаж?')) return;
     Object.assign(b, JSON.parse(JSON.stringify(PRESET)));
