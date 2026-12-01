@@ -166,7 +166,7 @@ function render() {
     <div class="kpi"><small>Касса за период</small><b>${short(tot.sum)}</b>${pct != null ? `<div class="pbar ${pct >= 100 ? 'ok' : ''}"><i style="width:${Math.min(100, pct)}%"></i></div><span>план ${short(plan)} · ${Math.floor(pct)}%${fc ? ' · прогноз ' + Math.round(fc / plan * 100) + '%' : ''}</span>` : `<span>${money(tot.sum)}</span>`}</div>
     <div class="kpi"><small>Касса сегодня</small><b>${short(td[0])}</b><span>${td[1]} заказ.</span></div>
     <div class="kpi"><small>Заказов</small><b>${tot.cnt}</b><span>ср. чек ${short(tot.avg)} · ${(tot.cnt / Math.max(1, R.days.length)).toFixed(1)}/день</span></div>
-    <div class="kpi"><small>Выкуп</small><b>${tot.vykup == null ? '—' : tot.vykup + '%'}</b><span>выкуплено ${tot.won} · отказ ${tot.lost}</span></div>
+    <div class="kpi"><small>Выкуп</small><b>${tot.vykup == null ? '—' : tot.vykup + '%'}</b><span>оплачено ${tot.won} из ${tot.ord || 0} · в пути ${tot.wait || 0} · отказ ${tot.lost}</span></div>
     <div class="kpi"><small>Звонки · дозвоны</small><b>${tot.dials} · ${tot.calls}</b><span>${tot.talk} мин разговора${tot.dials ? ' · дозвон ' + Math.round(tot.calls / tot.dials * 100) + '%' : ''}</span></div>
     <div class="kpi"><small>Менеджеры</small><b>${withS} / ${M.length}</b><span>с заказами · без заказов ${M.length - withS}</span></div>`;
   // секторы колонками; под каждым — все его менеджеры (с заказами сверху, без заказов ниже отдельно)

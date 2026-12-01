@@ -309,8 +309,10 @@ function groupApi(res, url, scope) {
   // поэтому считать выкуп только по кассе нельзя — получалось 100%)
   for (const w of wh.all('deal')) {
     if (!w.od || w.od < from || w.od > to || !byU[w.uid]) continue;
-    const v = C.vykupOf(w, c.settings); if (v === 'open') continue;
-    for (const r of [byU[w.uid], byS[sec(w.uid)] || (byS[sec(w.uid)] = row()), tot]) { if (v === 'won') { r.won++; r.wonSum += w.sum; } else { r.lost++; r.lostSum = (r.lostSum || 0) + w.sum; } }
+    const v = C.vykupOf(w, c.settings);
+    for (const r of [byU[w.uid], byS[sec(w.uid)] || (byS[sec(w.uid)] = row()), tot]) {
+      r.ord = (r.ord || 0) + 1; if (v === 'won') { r.won++; r.wonSum += w.sum; } else if (v === 'lost') { r.lost++; r.lostSum = (r.lostSum || 0) + w.sum; } else r.wait = (r.wait || 0) + 1;
+      if (r === tot) { const k = w.st; tot.byStage = tot.byStage || {}; tot.byStage[k] = (tot.byStage[k] || 0) + 1; } }
   }
   // звонки за период — фактически, как на странице «Звонки»: все звонки (наборы и входящие), дозвоны (ответили) и минуты разговора
   for (const cl of wh.all('call')) {
@@ -318,7 +320,7 @@ function groupApi(res, url, scope) {
     const okc = cl.code === '200' && cl.dur > 0;
     for (const r of [byU[cl.uid], byS[sec(cl.uid)] || (byS[sec(cl.uid)] = row()), tot]) { r.dials = (r.dials || 0) + 1; if (okc) { r.calls++; r.talk += cl.dur; } }
   }
-  const fin = r => ({ ...r, avg: r.cnt ? Math.round(r.sum / r.cnt) : 0, vykup: r.won + r.lost ? Math.round(r.won / (r.won + r.lost) * 100) : null, talk: Math.round(r.talk / 60), conv: r.calls ? Math.round(r.cnt / r.calls * 1000) / 10 : null });
+  const fin = r => ({ ...r, avg: r.cnt ? Math.round(r.sum / r.cnt) : 0, vykup: r.ord ? Math.round(r.won / r.ord * 100) : null /* выкуп = «Доставлено/Оплачено» ÷ все заказы периода */, talk: Math.round(r.talk / 60), conv: r.calls ? Math.round(r.cnt / r.calls * 1000) / 10 : null });
   const managers = Object.entries(byU).map(([uid, r]) => { const i = C.userInfo(uid, c), s_ = sec(uid);
     return { uid, name: i.name, photo: i.photo, sector: s_, sectorName: secName[s_] || '', ...fin(r), active: Object.keys(r.days).length }; })
     .filter(m => !(cfg.managers[m.uid] || {}).hidden) // все участники табло, в том числе без заказов
