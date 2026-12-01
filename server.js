@@ -298,13 +298,20 @@ function groupApi(res, url, scope) {
   const row = () => ({ sum: 0, cnt: 0, days: {}, tSum: 0, tCnt: 0, won: 0, lost: 0, wonSum: 0, dials: 0, calls: 0, talk: 0, big: 0 });
   const add = (r, d) => { r.sum += d.sum; r.cnt++; if (d.sum > r.big) r.big = d.sum; const x = r.days[d.dk] || (r.days[d.dk] = [0, 0]); x[0] += d.sum; x[1]++;
     if (d.dk === today) { r.tSum += d.sum; r.tCnt++; }
-    const w = wh.byId('deal', d.id), v = w ? C.vykupOf(w, c.settings) : ''; if (v === 'won') { r.won++; r.wonSum += d.sum; } else if (v === 'lost') r.lost++; };
+  };
   const byU = {}, byS = {}, tot = row(), sec = uid => A.secOf[uid] || '';
   // все сотрудники продающих секторов (активные, не скрытые, не исключённые с табло) — в том числе без заказов
   const excl = new Set((b.exclude || []).map(String)), off = new Set((b.offSectors || []).map(String));
   c.users.filter(u => u.active && A.has(u.id) && sec(u.id) && !off.has(sec(u.id)) && !excl.has(String(u.id))).forEach(u => { byU[u.id] = row(); });
   [...mem].filter(id => A.has(id)).forEach(id => { byU[id] = byU[id] || row(); });
   for (const d of deals) { add(byU[d.uid] || (byU[d.uid] = row()), d); add(byS[sec(d.uid)] || (byS[sec(d.uid)] = row()), d); add(tot, d); }
+  // выкуп: все заказы периода по дате заказа — и те, что потом ушли в отказ/возврат (из кассы они пропадают,
+  // поэтому считать выкуп только по кассе нельзя — получалось 100%)
+  for (const w of wh.all('deal')) {
+    if (!w.od || w.od < from || w.od > to || !byU[w.uid]) continue;
+    const v = C.vykupOf(w, c.settings); if (v === 'open') continue;
+    for (const r of [byU[w.uid], byS[sec(w.uid)] || (byS[sec(w.uid)] = row()), tot]) { if (v === 'won') { r.won++; r.wonSum += w.sum; } else { r.lost++; r.lostSum = (r.lostSum || 0) + w.sum; } }
+  }
   // звонки за период — фактически, как на странице «Звонки»: все звонки (наборы и входящие), дозвоны (ответили) и минуты разговора
   for (const cl of wh.all('call')) {
     if (cl.d < from || cl.d > to || !byU[cl.uid]) continue;
