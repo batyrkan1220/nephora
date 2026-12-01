@@ -283,30 +283,38 @@ function livePush(kind) {
   const msg = `event: ${kind}\ndata: ${Date.now()}\n\n`;
   for (const r of liveClients) { try { r.write(msg); } catch { liveClients.delete(r); } }
 }
-// табло по ссылке из /tv. Каждая ссылка привязывается к первому открывшему её браузеру (cookie) —
-// пересланная ссылка в другом браузере не откроется. Новая ссылка из /tv отключает старые,
-// КРОМЕ тех, что прямо сейчас работают (табло опрашивает сервер каждые 5 с); закрытое табло — ссылка умирает навсегда.
-const TV_ALIVE = 10 * 60e3; // «работает» = был запрос за последние 10 минут (с запасом на перезапуск сервера при деплое)
-let TV = null, TVT = null, tvDirty = 0;
-function tvLoad() { if (!TV) { TV = store.get('tv:toks') || { newest: '', list: {} }; TVT = TV.list; } }
-function tvPrune() { tvLoad(); const now = Date.now(); for (const [k, x] of Object.entries(TVT)) if (k !== TV.newest && now - (x.seen || x.at) > TV_ALIVE) delete TVT[k]; }
-async function tvSave(force) { if (force || (tvDirty && Date.now() - tvDirty > 60e3)) { tvDirty = 0; await store.set('tv:toks', TV); } }
-const tvCookie = (req, tok) => { const m = String(req.headers.cookie || '').match(new RegExp('(?:^|; )tvc_' + tok.slice(0, 16) + '=([a-f0-9]+)')); return m ? m[1] : ''; };
-// открытие страницы табло: первый браузер «забирает» ссылку
-function tvClaim(req, res, tok) {
-  tvLoad(); const x = TVT[tok]; if (!x || x.cid) return null;
-  if (tok !== TV.newest) return null;
-  x.cid = require('crypto').randomBytes(16).toString('hex'); x.seen = Date.now(); tvSave(true).catch(() => {});
-  return `tvc_${tok.slice(0, 16)}=${x.cid}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax`;
+/* ===== вход на ТВ-табло: QR + пароль =====
+   Телевизор открывает /tv → видит QR-код. Сотрудник сканирует его телефоном, вводит пароль — телевизор открывает табло
+   и запоминает вход (cookie на 5 лет). Ссылки /b/… больше не работают. «Отключить все телевизоры» — в кабинете. */
+const TV_PASS_H = 'f08f22eb3394976f92de71458cc2d9ba0e11afb6f9c7bd05898bea5644a4026c'; // sha256('nephora-tv:' + пароль); сменить — env TV_PASSWORD
+const tvPassOk = v => { const h = require('crypto').createHash('sha256').update('nephora-tv:' + String(v || '').trim()).digest('hex');
+  return process.env.TV_PASSWORD ? String(v || '').trim() === process.env.TV_PASSWORD : h === TV_PASS_H; };
+let TVS = null; const tvS = () => TVS || (TVS = store.get('tv:sess') || { s: {} });
+const PAIR = new Map(); let tvFails = { n: 0, at: 0 };
+const getCookie = (req, n) => { const m = String(req.headers.cookie || '').match(new RegExp('(?:^|; )' + n + '=([A-Za-z0-9_-]+)')); return m ? m[1] : ''; };
+function tvSession(req) { const sid = getCookie(req, 'tvs'); const x = sid && tvS().s[sid]; if (!x) return ''; if (Date.now() - (x.seen || 0) > 36e5) { x.seen = Date.now(); store.set('tv:sess', tvS()).catch(() => {}); } return sid; }
+const tvBoardOf = () => cfg.boards.find(x => x.active) || cfg.boards[0] || null;
+const rid = n => require('crypto').randomBytes(n).toString('hex');
+function tvPairPage(pid, qr) {
+  return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Safa · ТВ</title>
+<style>html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 30%,#10306e,#050b1e 70%);color:#eaf4ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.w{height:100%;display:flex;align-items:center;justify-content:center;gap:6vw;padding:4vw;box-sizing:border-box}
+.q{background:#fff;border-radius:3vh;padding:2.4vh;width:46vh;height:46vh;box-shadow:0 0 60px rgba(60,160,255,.45)}.q svg{width:100%;height:100%;display:block}
+h1{font-size:5.2vh;margin:0 0 2vh;font-weight:800}p{font-size:2.8vh;line-height:1.45;margin:0 0 1.6vh;color:#b9d6ff;max-width:46vw}
+.l{height:9vh;margin-bottom:3vh}.st{margin-top:3vh;font-size:2.4vh;color:#7fe3ff}</style></head><body><div class="w"><div class="q">${qr}</div>
+<div><img class="l" src="/logo.png?v=1" alt=""><h1>Отсканируйте QR-код</h1><p>Наведите камеру телефона на код и введите пароль — табло откроется на этом экране.</p><div class="st" id="st">Ожидание входа…</div></div></div>
+<script>(function poll(){fetch('/api/tvpair/${pid}/st',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.ok){location.replace('/tv');return}
+if(j.expired){location.reload();return}setTimeout(poll,2000)}).catch(function(){setTimeout(poll,4000)})})();setTimeout(function(){location.reload()},14*60e3);</script></body></html>`;
 }
-function tvBoard(key, req) {
-  tvLoad(); const x = key && TVT[key];
-  if (!x || !x.cid || tvCookie(req, key) !== x.cid) return null;
-  const now = Date.now();
-  if (key !== TV.newest && now - (x.seen || x.at) > TV_ALIVE) { delete TVT[key]; tvDirty = tvDirty || now; return null; }
-  x.seen = now; tvDirty = tvDirty || now; tvSave().catch(() => {});
-  return cfg.boards.find(b => b.id === x.board) || cfg.boards.find(b => b.active) || null;
-}
+const tvPhonePage = pid => `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Safa · вход на табло</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b1630;color:#eaf4ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+form{width:min(88vw,360px);text-align:center}img{height:56px;margin-bottom:18px}h1{font-size:22px;margin:0 0 18px}
+input{width:100%;box-sizing:border-box;font-size:22px;padding:14px;border-radius:12px;border:1px solid #2b4a86;background:#0f2148;color:#fff;text-align:center;letter-spacing:.2em}
+button{margin-top:14px;width:100%;font-size:18px;padding:14px;border:0;border-radius:12px;background:#2f7bff;color:#fff;font-weight:700}#m{margin-top:14px;min-height:22px;color:#ff8d8d}</style></head>
+<body><form id="f"><img src="/logo.png?v=1" alt=""><h1>Вход на ТВ-табло</h1><input id="p" type="password" inputmode="numeric" autocomplete="off" placeholder="Пароль" autofocus><button>Открыть табло</button><div id="m"></div></form>
+<script>document.getElementById('f').onsubmit=function(e){e.preventDefault();var m=document.getElementById('m');m.textContent='';
+fetch('/api/tvpair/${pid}',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pass:document.getElementById('p').value})}).then(function(r){return r.json()}).then(function(j){
+if(j.ok){document.body.innerHTML='<div style="text-align:center;font-size:22px">✅ Табло открыто на телевизоре</div>'}else{m.textContent=j.error||'Неверный пароль'}})};</script></body></html>`;
 function liveOpen(req, res) {
   res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
   res.write('retry: 3000\n\n'); liveClients.add(res);
@@ -445,26 +453,42 @@ async function handle(req, res) {
   // --- публичное: табло по ключу, фото ---
   let m;
   // короткая ссылка для ТВ: /tv → активное табло (удобно набрать на пульте)
-  // вход на табло — только через /tv: при каждом открытии выдаётся новая очень длинная одноразовая ссылка,
-  // предыдущая сразу перестаёт работать (чтобы разосланные ссылки не открывались). Постоянный ключ доски больше не действует.
+  // ТВ-табло: /tv — табло (если телевизор уже вошёл) или QR для входа
   if (/^\/tv\/?$/i.test(p)) {
-    const b = cfg.boards.find(x => x.active) || cfg.boards[0];
-    if (!b) return send(res, 404, 'Табло не настроено', 'text/plain; charset=utf-8');
-    const tok = require('crypto').randomBytes(96).toString('hex'); // 192 символа
-    tvPrune(); TVT[tok] = { board: b.id, at: Date.now(), seen: 0, cid: '' }; TV.newest = tok; await tvSave(true);
-    res.writeHead(302, { Location: '/b/' + tok + (url.search || ''), 'Cache-Control': 'no-store' }); return res.end();
+    if (!tvBoardOf()) return send(res, 404, 'Табло не настроено', 'text/plain; charset=utf-8');
+    if (tvSession(req)) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(PUB, 'board.html'))); }
+    for (const [k, x] of PAIR) if (Date.now() - x.at > 15 * 60e3) PAIR.delete(k);
+    const pid = rid(16); PAIR.set(pid, { at: Date.now(), ok: false, sid: '', tries: 0 });
+    const host = (req.headers['x-forwarded-proto'] || 'https') + '://' + req.headers.host;
+    const qr = await require('qrcode').toString(host + '/tvpair/' + pid, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(tvPairPage(pid, qr));
+  }
+  if ((m = p.match(/^\/tvpair\/([a-f0-9]{32})$/))) {
+    if (!PAIR.has(m[1])) return send(res, 410, '<meta name="viewport" content="width=device-width"><body style="font:20px system-ui;text-align:center;padding:40px">QR-код устарел. Отсканируйте код заново.</body>', 'text/html; charset=utf-8');
+    return send(res, 200, tvPhonePage(m[1]), 'text/html; charset=utf-8');
+  }
+  if ((m = p.match(/^\/api\/tvpair\/([a-f0-9]{32})$/)) && req.method === 'POST') {
+    const x = PAIR.get(m[1]); if (!x) return send(res, 410, { error: 'QR-код устарел — отсканируйте заново' });
+    const now = Date.now(); if (now - tvFails.at > 60e3) tvFails = { n: 0, at: now };
+    if (x.tries >= 5 || tvFails.n >= 20) return send(res, 429, { error: 'Слишком много попыток. Подождите минуту и отсканируйте код заново.' });
+    let body = {}; try { body = JSON.parse(await readBody(req, 1e3) || '{}'); } catch {}
+    if (!tvPassOk(body.pass)) { x.tries++; tvFails.n++; return send(res, 401, { error: 'Неверный пароль' }); }
+    const sid = rid(24); tvS().s[sid] = { at: now, seen: now }; await store.set('tv:sess', tvS());
+    x.ok = true; x.sid = sid; return send(res, 200, { ok: true });
+  }
+  if ((m = p.match(/^\/api\/tvpair\/([a-f0-9]{32})\/st$/))) {
+    const x = PAIR.get(m[1]); if (!x) return send(res, 200, { expired: true });
+    if (!x.ok) return send(res, 200, { ok: false });
+    PAIR.delete(m[1]);
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Set-Cookie': `tvs=${x.sid}; Path=/; Max-Age=157680000; HttpOnly; SameSite=Lax` });
+    return res.end(JSON.stringify({ ok: true }));
   }
   // ИИ завод — публичная ссылка без входа (только показ, данные выдуманные)
   if (p === '/office' || p === '/zavod' || p === '/ai') return file(res, 'office.html');
-  if ((m = p.match(/^\/b\/([\w-]+)\/?$/))) {
-    const ck = tvClaim(req, res, m[1]), extra = ck ? { 'Set-Cookie': ck } : {};
-    const buf = fs.readFileSync(path.join(PUB, 'board.html')), tag = '"' + require('crypto').createHash('md5').update(buf).digest('hex').slice(0, 16) + '"';
-    if (!ck && req.headers['if-none-match'] === tag) { res.writeHead(304, { ETag: tag, 'Cache-Control': 'no-cache' }); return res.end(); }
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', ETag: tag, 'Cache-Control': 'no-cache', ...extra }); return res.end(buf);
-  }
+  if (/^\/b\/[\w-]+\/?$/.test(p)) { res.writeHead(302, { Location: '/tv' }); return res.end(); } // старые ссылки — на вход по QR
   // сделки за суммой на табло: менеджер или сектор, за день / период / месяц → ссылки в CRM
   if ((m = p.match(/^\/api\/board\/([\w-]+)\/deals$/))) {
-    const b = tvBoard(m[1], req);
+    const b = tvSession(req) ? tvBoardOf() : null;
     if (!b || !b.active) return send(res, 404, { error: 'Лидерборд не найден' });
     const q = url.searchParams, scope = q.get('scope') || 'day', uid = q.get('uid') || '', sector = q.get('sector') || '';
     const c = ctx(), data = C.computeBoard(scope === 'month' ? { ...b, auto: true } : b, c), { from, to, today } = data.period;
@@ -496,8 +520,8 @@ async function handle(req, res) {
     return send(res, 200, { from: scope === 'day' ? today : from, to: scope === 'day' ? today : to, sum: list.reduce((a, d) => a + d.sum, 0), deals: list, skipped });
   }
   if ((m = p.match(/^\/api\/board\/([\w-]+)$/))) {
-    const b = tvBoard(m[1], req);
-    if (!b) return send(res, 404, { error: 'Ссылка устарела', expired: true });
+    const b = tvSession(req) ? tvBoardOf() : null;
+    if (!b) return send(res, 401, { error: 'Нужен вход', login: true });
     if (!b.active) return send(res, 200, { paused: true, name: b.name });
     if (!cache.syncedAt) await sync();
     const data = C.computeBoard(b, ctx());
@@ -925,6 +949,11 @@ async function handle(req, res) {
     if (!isOwner) return send(res, 403, { error: 'Доступно только владельцу' });
     try { const pb = await W.learn(cai.all(), true); return send(res, 200, { ok: true, playbook: pb, ...W.status() }); } catch (e) { return send(res, 400, { error: e.message }); }
   }
+  if (p === '/api/admin/tv/logout-all' && req.method === 'POST') {
+    if (!isOwner) return send(res, 403, { error: 'Доступно только владельцу' });
+    TVS = { s: {} }; await store.set('tv:sess', TVS); return send(res, 200, { ok: true });
+  }
+  if (p === '/api/admin/tv/sessions') return send(res, 200, { n: Object.keys(tvS().s).length });
   // пауза / запуск ИИ-оценки: на паузе ElevenLabs и Claude не вызываются вовсе
   if (p === '/api/admin/callai/toggle' && req.method === 'POST') {
     if (!isOwner) return send(res, 403, { error: 'Доступно только владельцу' });

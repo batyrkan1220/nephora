@@ -1184,7 +1184,7 @@ html.lite #fx3 .orb3{box-shadow:0 0 18px rgba(45,180,255,.8)}
 <div id="app"><div class="center">Загрузка…</div></div>
 
 <script>
-const KEY = location.pathname.split('/')[2];
+const KEY = location.pathname.split('/')[2] || 'tv';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => Math.round(n || 0).toLocaleString('ru-RU').replace(/\s/g, ' ') + ' ₸';
@@ -1723,7 +1723,8 @@ async function load() {
   try {
     const r = await fetch(`/api/board/${KEY}` + (D ? `?since=${seq}` : ''), { cache: 'no-store' });
     const j = await r.json();
-    if (!r.ok) { $('#app').innerHTML = `<div class="center"><div><b>Ссылка больше не действует</b></div></div>`; loading = false; loadT = setTimeout(load, 30000); return; }
+    if (r.status === 401) { location.replace('/tv'); return; } // вход сброшен — снова QR
+    if (!r.ok) { $('#app').innerHTML = `<div class="center"><div><b>Лидерборд не найден</b></div></div>`; loading = false; loadT = setTimeout(load, 30000); return; }
     if (j.paused) { $('#app').innerHTML = `<div class="center"><div><b>${esc(j.name)}</b>Лидерборд на паузе</div></div>`; D = null; loading = false; loadT = setTimeout(load, 15000); return; }
     // новая версия сайта (после деплоя) — перезагружаемся, чтобы на ТВ всегда был свежий код
     if (j.build) { if (!window.BUILD0) window.BUILD0 = j.build; else if (j.build !== window.BUILD0 && !showing) { location.reload(); return; } }
