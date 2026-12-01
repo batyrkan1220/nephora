@@ -1190,7 +1190,7 @@ html.lite #fx3 .orb3{box-shadow:0 0 18px rgba(45,180,255,.8)}
 .tk2 .tdot{width:.6em;height:.6em;border-radius:50%;background:#04133d;box-shadow:0 0 0 .18em rgba(4,19,61,.25);animation:tdot 1.6s ease-in-out infinite}
 @keyframes tdot{50%{opacity:.35}}
 .tk2 .tw2{mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
-.tk2 .tm{gap:1.1em;align-items:center;padding-left:1.4em;will-change:transform;transform:translate3d(0,0,0);animation-name:marq3}
+.tk2 .tm{gap:1.1em;align-items:center;padding-left:.6em;will-change:transform;transform:translate3d(0,0,0);animation-name:marq3}
 @keyframes marq3{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 .ti2{display:inline-flex;align-items:center;gap:.5em;white-space:nowrap;font-size:1.05em}
 .ti2 .tav{width:1.9em;height:1.9em;border-radius:50%;background:#1d4ed8 center/cover no-repeat;display:grid;place-items:center;font-size:.7em;font-weight:800;color:#fff;border:2px solid rgba(160,215,255,.7);flex:none}
@@ -1425,7 +1425,7 @@ function render0() {
     ${REC.length && !PH ? (() => { const tSum = (D.team && D.team.daySum) || REC.reduce((a, x) => a + (+x.sum || 0), 0), tCnt = (D.team && D.team.dayCnt) || REC.length, ini = n => esc(String(n || '?').split(' ').map(w => w[0]).slice(0, 2).join(''));
       const item = x => { const c = x.sector ? secColor(x.sector) : '#3bc4ff';
         return `<span class="ti2"><span class="tav" style="${x.photo ? `background-image:url('${esc(x.photo)}')` : `background:${c}`}">${x.photo ? '' : ini(x.name)}</span><b>${esc(x.name)}</b>${x.sectorName || x.dep ? `<i style="color:${c};border-color:${c}">${esc(x.sectorName || x.dep)}</i>` : ''}<em class="num">+${money(x.sum)}</em></span><span class="tsep">✦</span>`; };
-      return `<div class="tickr tk2" data-k="${esc(REC.map(x => x.name + x.sum).join('|'))}"><div class="tl2"><span class="tdot"></span><b>Заказы сегодня</b><span class="num">${tCnt} · ${short(tSum)}</span></div><div class="tw2"><div class="tm" style="--d:${Math.max(30, REC.length * 6)}s">${[...REC, ...REC].map(item).join('')}</div></div></div>`; })() : ''}`;
+      return `<div class="tickr tk2" data-k="${esc(REC.map(x => x.name + x.sum).join('|'))}"><div class="tw2"><div class="tm" style="--d:${Math.max(30, REC.length * 6)}s">${[...REC, ...REC].map(item).join('')}</div></div></div>`; })() : ''}`;
   tick();
   if (!introDone) { $('#app').classList.add('intro'); introDone = true; setTimeout(() => $('#app') && $('#app').classList.remove('intro'), 4000); }
   runCounters();
