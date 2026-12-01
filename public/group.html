@@ -35,12 +35,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120vh 
 /* менеджеры: все, колонками */
 .mg{flex:1;min-height:0;display:grid;column-gap:1.2vw;align-content:start;overflow:hidden}
 .mcol{min-width:0}
-.mr{display:grid;grid-template-columns:2em minmax(0,1fr) 4.6em 2.4em 4.6em 3em 4.4em 5.4em;align-items:center;gap:.45em;padding:0 .3em;border-bottom:1px solid rgba(80,160,255,.12);white-space:nowrap;overflow:hidden}
+.mr{display:grid;grid-template-columns:2em minmax(0,1fr) 4.4em 2.4em 4.4em 3em 6.2em 5.2em;align-items:center;gap:.45em;padding:0 .3em;border-bottom:1px solid rgba(80,160,255,.12);white-space:nowrap;overflow:hidden}
 .mr .pl{font-weight:800;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
 .mr .pl.g1{color:#ffd76a}.mr .pl.g2{color:#dbe6f3}.mr .pl.g3{color:#f0a877}
 .mr .nm{overflow:hidden;text-overflow:ellipsis}.mr .nm b{font-weight:700}.mr .nm i{font-style:normal;color:var(--mut);font-size:.82em;margin-left:.4em}
 .mr .c{color:var(--mut);font-size:.86em;font-variant-numeric:tabular-nums;text-align:right}.mr .c.t{color:#86efac}.mr .c.lo{color:#ff9b9b}
-.mh{display:grid;grid-template-columns:2em minmax(0,1fr) 4.6em 2.4em 4.6em 3em 4.4em 5.4em;gap:.45em;padding:0 .3em .4vh;color:var(--mut);font-size:.78em;text-transform:uppercase;letter-spacing:.02em;border-bottom:1px solid var(--line)}.mh span{text-align:right}.mh span:nth-child(-n+2){text-align:left}
+.mh{white-space:nowrap;display:grid;grid-template-columns:2em minmax(0,1fr) 4.4em 2.4em 4.4em 3em 6.2em 5.2em;gap:.45em;padding:0 .3em .4vh;color:var(--mut);font-size:.78em;text-transform:uppercase;letter-spacing:.02em;border-bottom:1px solid var(--line)}.mh span{text-align:right}.mh span:nth-child(-n+2){text-align:left}
 .mcols{display:grid;column-gap:1.2vw}
 .mr .v{font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;text-align:right}
 .mr.z .v,.mr.z .nm b{color:#7d95bd}.mr.z .v{font-weight:500}.mr.z{background:rgba(255,80,80,.035)}
@@ -131,12 +131,12 @@ function render() {
   // менеджеры — все; колонок столько, чтобы всё влезло по высоте
   $('#mh').textContent = M.length + ' чел.';
   const box = $('#mg');
-  const head = `<div class="mh"><span>#</span><span>Менеджер · сектор</span><span>Сегодня</span><span>Зак.</span><span>Ср. чек</span><span>Выкуп</span><span>Разг./мин</span><span>Касса</span></div>`;
+  const head = `<div class="mh"><span>#</span><span>Менеджер · сектор</span><span>Сегодня</span><span>Зак.</span><span>Ср. чек</span><span>Выкуп</span><span>Звонки</span><span>Касса</span></div>`;
   box.dataset.head = head;
   box.innerHTML = M.map((m, i) => `<div class="mr ${m.sum ? '' : 'z'}"><span class="pl ${m.sum && i < 3 ? 'g' + (i + 1) : ''}">${i + 1}</span>
     <span class="nm"><b>${esc(m.name)}</b><i>${esc(m.sectorName || '')}</i></span>
     <span class="c ${m.tSum ? 't' : ''}">${m.tSum ? short(m.tSum) : '—'}</span><span class="c">${m.cnt || '—'}</span><span class="c">${m.avg ? short(m.avg) : '—'}</span>
-    <span class="c ${m.vykup != null && m.vykup < 60 ? 'lo' : ''}">${m.vykup == null ? '—' : m.vykup + '%'}</span><span class="c ${!m.calls ? 'lo' : ''}">${m.calls}/${m.talk}</span>
+    <span class="c ${m.vykup != null && m.vykup < 60 ? 'lo' : ''}">${m.vykup == null ? '—' : m.vykup + '%'}</span><span class="c ${!m.calls ? 'lo' : ''}">${m.calls ? m.calls + ' · ' + m.talk + 'м' : '0'}</span>
     <span class="v">${m.sum ? short(m.sum) : '0'}</span></div>`).join('') || '<div class="empty">Нет данных</div>';
   fitManagers();
   // секторы

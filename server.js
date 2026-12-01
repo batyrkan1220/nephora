@@ -300,7 +300,10 @@ function groupApi(res, url, scope) {
     if (d.dk === today) { r.tSum += d.sum; r.tCnt++; }
     const w = wh.byId('deal', d.id), v = w ? C.vykupOf(w, c.settings) : ''; if (v === 'won') { r.won++; r.wonSum += d.sum; } else if (v === 'lost') r.lost++; };
   const byU = {}, byS = {}, tot = row(), sec = uid => A.secOf[uid] || '';
-  [...mem].filter(id => A.has(id)).forEach(id => { byU[id] = row(); });
+  // все сотрудники продающих секторов (активные, не скрытые, не исключённые с табло) — в том числе без заказов
+  const excl = new Set((b.exclude || []).map(String)), off = new Set((b.offSectors || []).map(String));
+  c.users.filter(u => u.active && A.has(u.id) && sec(u.id) && !off.has(sec(u.id)) && !excl.has(String(u.id))).forEach(u => { byU[u.id] = row(); });
+  [...mem].filter(id => A.has(id)).forEach(id => { byU[id] = byU[id] || row(); });
   for (const d of deals) { add(byU[d.uid] || (byU[d.uid] = row()), d); add(byS[sec(d.uid)] || (byS[sec(d.uid)] = row()), d); add(tot, d); }
   // звонки за период: разговоры (дозвон, от 20 с) и минуты
   for (const cl of wh.all('call')) {
