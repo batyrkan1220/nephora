@@ -1003,7 +1003,8 @@ pages.board = (id, tab = 'main') => {
 
   if (tab === 'screen') {
     h += `<div class="card"><h3>Вход на ТВ-табло</h3><p class="hint">Откройте на телевизоре <b>${esc(location.host)}/tv</b> — появится QR-код. Отсканируйте его телефоном и введите пароль: табло откроется и телевизор запомнит вход. Без пароля табло не открыть, пересланные ссылки не работают.</p>
-        <p style="margin:10px 0 0"><a class="btn l s" href="/tv" target="_blank">Открыть ↗</a> <button class="btn g s" id="test">🎉 Показать тестовую продажу</button> <button class="btn d s" id="tvOut">Отключить все телевизоры</button> <span class="hint" id="tvN"></span></p></div>
+        <p style="margin:10px 0 0"><a class="btn l s" href="/tv" target="_blank">Открыть ↗</a> <button class="btn g s" id="test">🎉 Показать тестовую продажу</button> <button class="btn d s" id="tvOut">Отключить все устройства</button></p>
+        <h3 style="margin-top:18px">Подключённые устройства <span class="hint" id="tvN" style="font-weight:500"></span></h3><div id="tvList" class="empty">Загрузка…</div></div>
       <div class="card"><h3>Ориентация экрана</h3>
         <div class="chips">${[['horizontal', 'Горизонтальный'], ['vertical', 'Вертикальный']].map(([v, n]) => `<button class="chip ${b.screen.orientation === v ? 'on' : ''}" data-set="${K}.screen.orientation" data-v="${v}">${n}</button>`).join('')}</div>
         <p class="hint" style="margin-top:10px">Вертикальный — для телевизора, повёрнутого на 90°: картинка разворачивается сама. На телефоне поворота нет.</p></div>
@@ -1056,8 +1057,23 @@ pages.board = (id, tab = 'main') => {
   document.querySelectorAll('[data-unex]').forEach(el => el.onclick = () => { b.exclude = b.exclude.filter(x => x !== el.dataset.unex); setDirty(); route(); });
   const on = (s, f) => { const el = $(s); if (el) el.onclick = f; };
   on('#addUB', () => { const v = $('#addU').value; if (!v) return; b.members.push(v); b.exclude = b.exclude.filter(x => x !== v); setDirty(); route(); });
-  api('/api/admin/tv/sessions').then(r => { const e = $('#tvN'); if (e) e.textContent = 'подключено устройств: ' + r.n; }).catch(() => {});
-  on('#tvOut', async () => { if (!confirm('Отключить все телевизоры? На каждом снова появится QR-код для входа.')) return; await api('/api/admin/tv/logout-all', { method: 'POST' }); toast('Все телевизоры отключены'); const e = $('#tvN'); if (e) e.textContent = 'подключено устройств: 0'; });
+  const dt = t => t ? new Date(t).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+  const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 2 ? 'сейчас' : m < 60 ? m + ' мин назад' : m < 1440 ? Math.round(m / 60) + ' ч назад' : Math.round(m / 1440) + ' дн назад'; };
+  const tvLoad = async () => {
+    const box = $('#tvList'); if (!box) return;
+    let R; try { R = await api0('/api/admin/tv/sessions'); } catch (e) { box.textContent = 'Ошибка: ' + e.message; return; }
+    $('#tvN').textContent = `· всего ${R.n}, сейчас смотрят ${R.list.filter(x => x.online).length}`;
+    box.className = R.list.length ? 'tw' : 'empty';
+    box.innerHTML = R.list.length ? `<table><thead><tr><th>Устройство</th><th>Кто подключил</th><th>Подключено</th><th>Активность</th><th></th></tr></thead><tbody>
+      ${R.list.map(x => `<tr><td><b>${x.online ? '🟢' : '⚪'} ${esc(x.dev)}</b><div class="hint">IP ${esc(x.ip || '—')}</div></td>
+        <td>${x.by ? `${esc(x.by.name || 'без имени')}<div class="hint">${esc(x.by.dev || '')} · IP ${esc(x.by.ip || '—')}</div>` : '<span class="hint">—</span>'}</td>
+        <td class="num">${dt(x.at)}</td><td>${x.online ? '<b style="color:var(--green,#0f9a5a)">смотрит сейчас</b>' : ago(x.seen)}</td>
+        <td class="r">${S.me.role === 'owner' ? `<button class="btn d s" data-kick="${esc(x.id)}">Отключить</button>` : ''}</td></tr>`).join('')}</tbody></table>` : 'Нет подключённых устройств';
+    box.querySelectorAll('[data-kick]').forEach(b => b.onclick = async () => { if (!confirm('Отключить это устройство? На нём снова появится QR-код.')) return;
+      b.disabled = true; try { await api('/api/admin/tv/kick', { method: 'POST', body: JSON.stringify({ id: b.dataset.kick }) }); toast('Устройство отключено'); tvLoad(); } catch (e) { toast(e.message); b.disabled = false; } });
+  };
+  tvLoad();
+  on('#tvOut', async () => { if (!confirm('Отключить все устройства? На каждом снова появится QR-код для входа.')) return; await api('/api/admin/tv/logout-all', { method: 'POST' }); toast('Все устройства отключены'); tvLoad(); });
   on('#copy', () => { navigator.clipboard.writeText(location.origin + '/b/' + b.key); toast('Ссылка скопирована'); });
   on('#rekey', () => { if (confirm('Старая ссылка перестанет работать на всех телевизорах. Сменить?')) { b.key = ''; setDirty(); toast('Нажмите «Сохранить» — появится новая ссылка'); route(); } });
   on('#test', async () => { if (dirty) return toast('Сначала сохраните изменения'); await api(`/api/admin/board/${b.id}/test-sale`, { method: 'POST' }); toast('Тестовая продажа появится на табло в течение 5 секунд'); });

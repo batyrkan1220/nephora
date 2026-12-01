@@ -292,7 +292,23 @@ const tvPassOk = v => { const h = require('crypto').createHash('sha256').update(
 let TVS = null; const tvS = () => TVS || (TVS = store.get('tv:sess') || { s: {} });
 const PAIR = new Map(); let tvFails = { n: 0, at: 0 };
 const getCookie = (req, n) => { const m = String(req.headers.cookie || '').match(new RegExp('(?:^|; )' + n + '=([A-Za-z0-9_-]+)')); return m ? m[1] : ''; };
-function tvSession(req) { const sid = getCookie(req, 'tvs'); const x = sid && tvS().s[sid]; if (!x) return ''; if (Date.now() - (x.seen || 0) > 36e5) { x.seen = Date.now(); store.set('tv:sess', tvS()).catch(() => {}); } return sid; }
+const ipOf = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+// устройство по User-Agent — коротко и понятно
+function devOf(ua) {
+  ua = String(ua || ''); const has = r => r.test(ua);
+  const os = has(/Tizen/i) ? 'Samsung TV (Tizen)' : has(/Web0S|webOS/i) ? 'LG TV (webOS)' : has(/Android TV|BRAVIA|AFT\w|GoogleTV|SmartTV|SMART-TV|HbbTV|Chromecast/i) ? 'Smart TV / Android TV'
+    : has(/iPhone/) ? 'iPhone' : has(/iPad/) ? 'iPad' : has(/Android/) ? 'Android-телефон' : has(/Windows/) ? 'Windows' : has(/Mac OS X|Macintosh/) ? 'Mac' : has(/Linux/) ? 'Linux' : 'Неизвестно';
+  const br = has(/YaBrowser/) ? 'Яндекс Браузер' : has(/Edg\//) ? 'Edge' : has(/OPR\/|Opera/) ? 'Opera' : has(/SamsungBrowser/) ? 'Samsung Internet' : has(/Firefox\//) ? 'Firefox' : has(/Chrome\//) ? 'Chrome' : has(/Safari\//) ? 'Safari' : '';
+  const model = (ua.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/) || [])[1] || '';
+  return [os, model && !/^K$|wv/.test(model) ? model : '', br].filter(Boolean).join(' · ');
+}
+let tvSaveAt = 0;
+function tvSession(req) {
+  const sid = getCookie(req, 'tvs'); const x = sid && tvS().s[sid]; if (!x) return '';
+  const now = Date.now(); x.seen = now; x.lip = ipOf(req);
+  if (now - tvSaveAt > 10 * 60e3) { tvSaveAt = now; store.set('tv:sess', tvS()).catch(() => {}); }
+  return sid;
+}
 const tvBoardOf = () => cfg.boards.find(x => x.active) || cfg.boards[0] || null;
 const rid = n => require('crypto').randomBytes(n).toString('hex');
 function tvPairPage(pid, qr) {
@@ -311,9 +327,9 @@ const tvPhonePage = pid => `<!doctype html><html lang="ru"><head><meta charset="
 form{width:min(88vw,360px);text-align:center}img{height:56px;margin-bottom:18px}h1{font-size:22px;margin:0 0 18px}
 input{width:100%;box-sizing:border-box;font-size:22px;padding:14px;border-radius:12px;border:1px solid #2b4a86;background:#0f2148;color:#fff;text-align:center;letter-spacing:.2em}
 button{margin-top:14px;width:100%;font-size:18px;padding:14px;border:0;border-radius:12px;background:#2f7bff;color:#fff;font-weight:700}#m{margin-top:14px;min-height:22px;color:#ff8d8d}</style></head>
-<body><form id="f"><img src="/logo.png?v=1" alt=""><h1>Вход на ТВ-табло</h1><input id="p" type="password" inputmode="numeric" autocomplete="off" placeholder="Пароль" autofocus><button>Открыть табло</button><div id="m"></div></form>
+<body><form id="f"><img src="/logo.png?v=1" alt=""><h1>Вход на ТВ-табло</h1><input id="n" type="text" autocomplete="name" placeholder="Ваше имя" style="letter-spacing:0;margin-bottom:10px"><input id="p" type="password" inputmode="numeric" autocomplete="off" placeholder="Пароль"><button>Открыть табло</button><div id="m"></div></form>
 <script>document.getElementById('f').onsubmit=function(e){e.preventDefault();var m=document.getElementById('m');m.textContent='';
-fetch('/api/tvpair/${pid}',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pass:document.getElementById('p').value})}).then(function(r){return r.json()}).then(function(j){
+fetch('/api/tvpair/${pid}',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pass:document.getElementById('p').value,name:document.getElementById('n').value})}).then(function(r){return r.json()}).then(function(j){
 if(j.ok){document.body.innerHTML='<div style="text-align:center;font-size:22px">✅ Табло открыто на телевизоре</div>'}else{m.textContent=j.error||'Неверный пароль'}})};</script></body></html>`;
 function liveOpen(req, res) {
   res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
@@ -458,7 +474,7 @@ async function handle(req, res) {
     if (!tvBoardOf()) return send(res, 404, 'Табло не настроено', 'text/plain; charset=utf-8');
     if (tvSession(req)) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(PUB, 'board.html'))); }
     for (const [k, x] of PAIR) if (Date.now() - x.at > 15 * 60e3) PAIR.delete(k);
-    const pid = rid(16); PAIR.set(pid, { at: Date.now(), ok: false, sid: '', tries: 0 });
+    const pid = rid(16); PAIR.set(pid, { at: Date.now(), ok: false, sid: '', tries: 0, ua: String(req.headers['user-agent'] || '').slice(0, 300), ip: ipOf(req) });
     const host = (req.headers['x-forwarded-proto'] || 'https') + '://' + req.headers.host;
     const qr = await require('qrcode').toString(host + '/tvpair/' + pid, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(tvPairPage(pid, qr));
@@ -473,7 +489,10 @@ async function handle(req, res) {
     if (x.tries >= 5 || tvFails.n >= 20) return send(res, 429, { error: 'Слишком много попыток. Подождите минуту и отсканируйте код заново.' });
     let body = {}; try { body = JSON.parse(await readBody(req, 1e3) || '{}'); } catch {}
     if (!tvPassOk(body.pass)) { x.tries++; tvFails.n++; return send(res, 401, { error: 'Неверный пароль' }); }
-    const sid = rid(24); tvS().s[sid] = { at: now, seen: now }; await store.set('tv:sess', tvS());
+    const sid = rid(24);
+    tvS().s[sid] = { at: now, seen: now, dev: devOf(x.ua), ua: x.ua, ip: x.ip,
+      by: { name: String(body.name || '').trim().slice(0, 60), dev: devOf(req.headers['user-agent']), ip: ipOf(req) } };
+    await store.set('tv:sess', tvS());
     x.ok = true; x.sid = sid; return send(res, 200, { ok: true });
   }
   if ((m = p.match(/^\/api\/tvpair\/([a-f0-9]{32})\/st$/))) {
@@ -953,7 +972,17 @@ async function handle(req, res) {
     if (!isOwner) return send(res, 403, { error: 'Доступно только владельцу' });
     TVS = { s: {} }; await store.set('tv:sess', TVS); return send(res, 200, { ok: true });
   }
-  if (p === '/api/admin/tv/sessions') return send(res, 200, { n: Object.keys(tvS().s).length });
+  if (p === '/api/admin/tv/sessions') {
+    const now = Date.now(), list = Object.entries(tvS().s).map(([sid, x]) => ({ id: sid.slice(0, 12), at: x.at, seen: x.seen, online: now - (x.seen || 0) < 2 * 60e3,
+      dev: x.dev || devOf(x.ua) || 'Устройство', ip: x.lip || x.ip || '', by: x.by || null })).sort((a, b) => b.seen - a.seen);
+    return send(res, 200, { n: list.length, list });
+  }
+  if (p === '/api/admin/tv/kick' && req.method === 'POST') {
+    if (!isOwner) return send(res, 403, { error: 'Доступно только владельцу' });
+    const id = String(JSON.parse(await readBody(req, 1e3) || '{}').id || ''); let n = 0;
+    for (const sid of Object.keys(tvS().s)) if (id && sid.startsWith(id)) { delete tvS().s[sid]; n++; }
+    await store.set('tv:sess', tvS()); return send(res, 200, { ok: true, n });
+  }
   // пауза / запуск ИИ-оценки: на паузе ElevenLabs и Claude не вызываются вовсе
   if (p === '/api/admin/callai/toggle' && req.method === 'POST') {
     if (!isOwner) return send(res, 403, { error: 'Доступно только владельцу' });
