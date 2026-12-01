@@ -283,11 +283,29 @@ function livePush(kind) {
   const msg = `event: ${kind}\ndata: ${Date.now()}\n\n`;
   for (const r of liveClients) { try { r.write(msg); } catch { liveClients.delete(r); } }
 }
-// табло по одноразовой ссылке из /tv — действует только последняя выданная
-function tvBoard(key) {
-  const t = store.get('tv:tok');
-  if (!t || !key || key.length < 100 || key !== t.tok) return null;
-  return cfg.boards.find(x => x.id === t.board) || cfg.boards.find(x => x.active) || null;
+// табло по ссылке из /tv. Каждая ссылка привязывается к первому открывшему её браузеру (cookie) —
+// пересланная ссылка в другом браузере не откроется. Новая ссылка из /tv отключает старые,
+// КРОМЕ тех, что прямо сейчас работают (табло опрашивает сервер каждые 5 с); закрытое табло — ссылка умирает навсегда.
+const TV_ALIVE = 10 * 60e3; // «работает» = был запрос за последние 10 минут (с запасом на перезапуск сервера при деплое)
+let TV = null, TVT = null, tvDirty = 0;
+function tvLoad() { if (!TV) { TV = store.get('tv:toks') || { newest: '', list: {} }; TVT = TV.list; } }
+function tvPrune() { tvLoad(); const now = Date.now(); for (const [k, x] of Object.entries(TVT)) if (k !== TV.newest && now - (x.seen || x.at) > TV_ALIVE) delete TVT[k]; }
+async function tvSave(force) { if (force || (tvDirty && Date.now() - tvDirty > 60e3)) { tvDirty = 0; await store.set('tv:toks', TV); } }
+const tvCookie = (req, tok) => { const m = String(req.headers.cookie || '').match(new RegExp('(?:^|; )tvc_' + tok.slice(0, 16) + '=([a-f0-9]+)')); return m ? m[1] : ''; };
+// открытие страницы табло: первый браузер «забирает» ссылку
+function tvClaim(req, res, tok) {
+  tvLoad(); const x = TVT[tok]; if (!x || x.cid) return null;
+  if (tok !== TV.newest) return null;
+  x.cid = require('crypto').randomBytes(16).toString('hex'); x.seen = Date.now(); tvSave(true).catch(() => {});
+  return `tvc_${tok.slice(0, 16)}=${x.cid}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax`;
+}
+function tvBoard(key, req) {
+  tvLoad(); const x = key && TVT[key];
+  if (!x || !x.cid || tvCookie(req, key) !== x.cid) return null;
+  const now = Date.now();
+  if (key !== TV.newest && now - (x.seen || x.at) > TV_ALIVE) { delete TVT[key]; tvDirty = tvDirty || now; return null; }
+  x.seen = now; tvDirty = tvDirty || now; tvSave().catch(() => {});
+  return cfg.boards.find(b => b.id === x.board) || cfg.boards.find(b => b.active) || null;
 }
 function liveOpen(req, res) {
   res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
@@ -433,19 +451,20 @@ async function handle(req, res) {
     const b = cfg.boards.find(x => x.active) || cfg.boards[0];
     if (!b) return send(res, 404, 'Табло не настроено', 'text/plain; charset=utf-8');
     const tok = require('crypto').randomBytes(96).toString('hex'); // 192 символа
-    await store.set('tv:tok', { tok, board: b.id, at: Date.now() });
+    tvPrune(); TVT[tok] = { board: b.id, at: Date.now(), seen: 0, cid: '' }; TV.newest = tok; await tvSave(true);
     res.writeHead(302, { Location: '/b/' + tok + (url.search || ''), 'Cache-Control': 'no-store' }); return res.end();
   }
   // ИИ завод — публичная ссылка без входа (только показ, данные выдуманные)
   if (p === '/office' || p === '/zavod' || p === '/ai') return file(res, 'office.html');
   if ((m = p.match(/^\/b\/([\w-]+)\/?$/))) {
+    const ck = tvClaim(req, res, m[1]), extra = ck ? { 'Set-Cookie': ck } : {};
     const buf = fs.readFileSync(path.join(PUB, 'board.html')), tag = '"' + require('crypto').createHash('md5').update(buf).digest('hex').slice(0, 16) + '"';
-    if (req.headers['if-none-match'] === tag) { res.writeHead(304, { ETag: tag, 'Cache-Control': 'no-cache' }); return res.end(); }
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', ETag: tag, 'Cache-Control': 'no-cache' }); return res.end(buf);
+    if (!ck && req.headers['if-none-match'] === tag) { res.writeHead(304, { ETag: tag, 'Cache-Control': 'no-cache' }); return res.end(); }
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', ETag: tag, 'Cache-Control': 'no-cache', ...extra }); return res.end(buf);
   }
   // сделки за суммой на табло: менеджер или сектор, за день / период / месяц → ссылки в CRM
   if ((m = p.match(/^\/api\/board\/([\w-]+)\/deals$/))) {
-    const b = tvBoard(m[1]);
+    const b = tvBoard(m[1], req);
     if (!b || !b.active) return send(res, 404, { error: 'Лидерборд не найден' });
     const q = url.searchParams, scope = q.get('scope') || 'day', uid = q.get('uid') || '', sector = q.get('sector') || '';
     const c = ctx(), data = C.computeBoard(scope === 'month' ? { ...b, auto: true } : b, c), { from, to, today } = data.period;
@@ -477,7 +496,7 @@ async function handle(req, res) {
     return send(res, 200, { from: scope === 'day' ? today : from, to: scope === 'day' ? today : to, sum: list.reduce((a, d) => a + d.sum, 0), deals: list, skipped });
   }
   if ((m = p.match(/^\/api\/board\/([\w-]+)$/))) {
-    const b = tvBoard(m[1]);
+    const b = tvBoard(m[1], req);
     if (!b) return send(res, 404, { error: 'Ссылка устарела', expired: true });
     if (!b.active) return send(res, 200, { paused: true, name: b.name });
     if (!cache.syncedAt) await sync();
