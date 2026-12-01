@@ -80,9 +80,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120vh 
 .st small{display:block;font-size:1.2vh;color:var(--mut);white-space:nowrap}
 .st b{display:block;font-size:1.7vh;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ml{flex:1;min-height:0;padding:.3vh .5vw .5vh;overflow:hidden}
-.mh2,.mr2{display:grid;grid-template-columns:1.7em minmax(5.5em,1fr) 1.8em 2.6em 2.3em 4.2em;gap:.3em;align-items:center}
-.mh2{font-size:.72em;color:var(--mut);text-transform:uppercase;letter-spacing:.02em;padding:.3em .2em;border-bottom:1px solid var(--line)}
-.mh2 span:nth-child(n+3){text-align:right}
+.mh2,.mr2{display:grid;grid-template-columns:1.7em minmax(5.5em,1fr) 2.1em 3em 2.8em 4.3em;gap:.45em;align-items:center}
+.mh2{font-size:.78em;color:var(--mut);padding:.3em .2em;border-bottom:1px solid var(--line)}
+.mh2 span{overflow:hidden;white-space:nowrap}.mh2 span:nth-child(n+3){text-align:right}
 .mr2{padding:0 .2em;border-bottom:1px solid rgba(80,160,255,.1);white-space:nowrap}
 .mr2 .p{color:var(--mut);font-weight:700;font-size:.85em;text-align:right;font-variant-numeric:tabular-nums}
 .mr2 .p.g1{color:#ffd76a}.mr2 .p.g2{color:#dbe6f3}.mr2 .p.g3{color:#f0a877}
@@ -172,12 +172,12 @@ function render() {
       <div class="k">${short(x.sum)}</div><div class="sub2">продают ${x.selling} из ${x.managers}</div>
       ${p != null ? `<div class="pr"><div class="pbar ${p >= 100 ? 'ok' : ''}"><i style="width:${Math.min(100, p)}%"></i></div><b>${Math.floor(p)}%</b> из ${short(x.plan)}</div>` : '<div class="pr">&nbsp;</div>'}
       <div class="st"><div><small>сегодня</small><b>${short(x.tSum)}</b></div><div><small>заказов</small><b>${x.cnt}</b></div><div><small>ср. чек</small><b>${short(x.avg)}</b></div><div><small>${f != null ? 'прогноз' : 'выкуп'}</small><b style="${f != null ? `color:${f >= 100 ? 'var(--good)' : f >= 85 ? '#fbbf24' : '#ff9b9b'}` : ''}">${f != null ? f + '%' : x.vykup == null ? '—' : x.vykup + '%'}</b></div></div></div>
-      <div class="ml"><div class="mh2"><span>#</span><span>Менеджер</span><span>Зак</span><span>Звон</span><span>Дозв</span><span>Касса</span></div>
+      <div class="ml"><div class="mh2"><span>#</span><span>менеджер</span><span>зак.</span><span>звон.</span><span>дозв.</span><span>касса</span></div>
       ${on.map(m => row(m, false)).join('')}${off.length ? `<div class="zl">без заказов · ${off.length}</div>` + off.map(m => row(m, true)).join('') : ''}</div></div>`; }).join('');
   // размер шрифта списков — чтобы самый длинный сектор влез целиком
   requestAnimationFrame(() => { const L = [...grid.querySelectorAll('.ml')]; if (!L.length) return;
     const H = Math.min(...L.map(e => e.clientHeight)), W = Math.min(...L.map(e => e.clientWidth));
-    const lines = maxRows + 2.4, byH = H / lines / 1.32, byW = W / 20.5;
+    const lines = maxRows + 2.4, byH = H / lines / 1.32, byW = W / 24.5;
     const fs = Math.max(7, Math.min(innerHeight * .022, byH, byW));
     L.forEach(e => { e.style.fontSize = fs + 'px'; e.querySelectorAll('.mr2').forEach(r => r.style.height = (fs * 1.32) + 'px'); }); });
   // история по дням
