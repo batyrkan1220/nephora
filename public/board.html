@@ -1723,7 +1723,7 @@ async function load() {
   try {
     const r = await fetch(`/api/board/${KEY}` + (D ? `?since=${seq}` : ''), { cache: 'no-store' });
     const j = await r.json();
-    if (!r.ok) { $('#app').innerHTML = `<div class="center"><div><b>Лидерборд не найден</b>Проверьте ссылку в кабинете</div></div>`; loading = false; loadT = setTimeout(load, 30000); return; }
+    if (!r.ok) { $('#app').innerHTML = `<div class="center"><div><b>Ссылка больше не действует</b>Откройте заново: ${esc(location.host)}/tv</div></div>`; loading = false; loadT = setTimeout(load, 30000); return; }
     if (j.paused) { $('#app').innerHTML = `<div class="center"><div><b>${esc(j.name)}</b>Лидерборд на паузе</div></div>`; D = null; loading = false; loadT = setTimeout(load, 15000); return; }
     // новая версия сайта (после деплоя) — перезагружаемся, чтобы на ТВ всегда был свежий код
     if (j.build) { if (!window.BUILD0) window.BUILD0 = j.build; else if (j.build !== window.BUILD0 && !showing) { location.reload(); return; } }

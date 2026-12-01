@@ -283,6 +283,12 @@ function livePush(kind) {
   const msg = `event: ${kind}\ndata: ${Date.now()}\n\n`;
   for (const r of liveClients) { try { r.write(msg); } catch { liveClients.delete(r); } }
 }
+// табло по одноразовой ссылке из /tv — действует только последняя выданная
+function tvBoard(key) {
+  const t = store.get('tv:tok');
+  if (!t || !key || key.length < 100 || key !== t.tok) return null;
+  return cfg.boards.find(x => x.id === t.board) || cfg.boards.find(x => x.active) || null;
+}
 function liveOpen(req, res) {
   res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
   res.write('retry: 3000\n\n'); liveClients.add(res);
@@ -421,10 +427,14 @@ async function handle(req, res) {
   // --- публичное: табло по ключу, фото ---
   let m;
   // короткая ссылка для ТВ: /tv → активное табло (удобно набрать на пульте)
+  // вход на табло — только через /tv: при каждом открытии выдаётся новая очень длинная одноразовая ссылка,
+  // предыдущая сразу перестаёт работать (чтобы разосланные ссылки не открывались). Постоянный ключ доски больше не действует.
   if (/^\/tv\/?$/i.test(p)) {
     const b = cfg.boards.find(x => x.active) || cfg.boards[0];
     if (!b) return send(res, 404, 'Табло не настроено', 'text/plain; charset=utf-8');
-    res.writeHead(302, { Location: '/b/' + b.key + (url.search || '') }); return res.end();
+    const tok = require('crypto').randomBytes(96).toString('hex'); // 192 символа
+    await store.set('tv:tok', { tok, board: b.id, at: Date.now() });
+    res.writeHead(302, { Location: '/b/' + tok + (url.search || ''), 'Cache-Control': 'no-store' }); return res.end();
   }
   // ИИ завод — публичная ссылка без входа (только показ, данные выдуманные)
   if (p === '/office' || p === '/zavod' || p === '/ai') return file(res, 'office.html');
@@ -435,7 +445,7 @@ async function handle(req, res) {
   }
   // сделки за суммой на табло: менеджер или сектор, за день / период / месяц → ссылки в CRM
   if ((m = p.match(/^\/api\/board\/([\w-]+)\/deals$/))) {
-    const b = cfg.boards.find(x => x.key === m[1]);
+    const b = tvBoard(m[1]);
     if (!b || !b.active) return send(res, 404, { error: 'Лидерборд не найден' });
     const q = url.searchParams, scope = q.get('scope') || 'day', uid = q.get('uid') || '', sector = q.get('sector') || '';
     const c = ctx(), data = C.computeBoard(scope === 'month' ? { ...b, auto: true } : b, c), { from, to, today } = data.period;
@@ -467,8 +477,8 @@ async function handle(req, res) {
     return send(res, 200, { from: scope === 'day' ? today : from, to: scope === 'day' ? today : to, sum: list.reduce((a, d) => a + d.sum, 0), deals: list, skipped });
   }
   if ((m = p.match(/^\/api\/board\/([\w-]+)$/))) {
-    const b = cfg.boards.find(x => x.key === m[1]);
-    if (!b) return send(res, 404, { error: 'Лидерборд не найден' });
+    const b = tvBoard(m[1]);
+    if (!b) return send(res, 404, { error: 'Ссылка устарела', expired: true });
     if (!b.active) return send(res, 200, { paused: true, name: b.name });
     if (!cache.syncedAt) await sync();
     const data = C.computeBoard(b, ctx());
