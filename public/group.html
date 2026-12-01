@@ -59,6 +59,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120vh 
 .hsum{display:flex;gap:1.2vw;color:var(--mut);font-size:1.4vh;margin-top:.6vh;flex-wrap:wrap}
 .hsum b{color:var(--ink)}
 .empty{color:var(--mut);padding:2vh;text-align:center}
+#fsAsk{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:rgba(3,10,30,.55);cursor:pointer}
+#fsAsk div{display:flex;flex-direction:column;align-items:center;gap:1.4vh;padding:4vh 6vw;border-radius:3vh;background:rgba(10,30,80,.92);border:2px solid rgba(120,200,255,.6);text-align:center}
+#fsAsk b{font-size:9vh;line-height:1}#fsAsk span{font-size:4.4vh;font-weight:800}#fsAsk small{font-size:2.6vh;color:#a9d2ff}
 </style>
 </head>
 <body>
@@ -157,6 +160,23 @@ $('#per').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) retur
 addEventListener('resize', () => { if (R) fitManagers(); });
 setInterval(() => { $('#clk').textContent = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); }, 1000);
 load();
+/* полный экран: сразу пробуем; браузер не дал — «Нажмите OK», первое нажатие пульта/касание включает */
+(function () {
+  const el = document.documentElement, on = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const go = () => { try { const f = el.requestFullscreen || el.webkitRequestFullscreen; if (f && !on()) { const p = f.call(el); if (p && p.catch) p.catch(() => {}); } } catch {} };
+  if (!(el.requestFullscreen || el.webkitRequestFullscreen)) return;
+  go();
+  setTimeout(() => {
+    if (on()) return;
+    const o = document.createElement('div'); o.id = 'fsAsk';
+    o.innerHTML = '<div><b>⛶</b><span>Нажмите OK на пульте</span><small>откроется на весь экран</small></div>';
+    document.body.appendChild(o);
+    const tap = () => { go(); o.remove(); ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.removeEventListener(ev, tap, true)); };
+    ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, tap, true));
+  }, 700);
+  // вышли из полного экрана — следующее нажатие вернёт
+  document.addEventListener('keydown', e => { if (!on() && (e.key === 'Enter' || e.key === 'f' || e.key === 'F')) go(); });
+})();
 </script>
 </body>
 </html>
