@@ -149,6 +149,8 @@ async function load() {
     if (r.status === 401) { location.replace('/group'); return; }
     const j = await r.json();
     if (!R && preset !== 'month') { R = j; return load(); }
+    // короткий период (сегодня, начало месяца) — таблицу «Касса по дням» показываем за последние 30 дней, чтобы история всегда была видна
+    if (j.days.length < 7) { try { const h = await fetch(`/api/group?from=${addD(j.today, -29)}&to=${j.today}`, { cache: 'no-store' }); j.hist = h.ok ? await h.json() : null; } catch {} }
     R = j; render();
   } catch (e) {}
   T = setTimeout(load, 60000);
@@ -193,18 +195,21 @@ function render() {
     const rh = Math.round(fs * 1.32); L.forEach(e => { e.style.fontSize = fs + 'px'; e.querySelectorAll('.mr2').forEach(r => r.style.height = rh + 'px'); }); });
   // история по дням
   const dl = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + (days.length > 20 ? 'м' : ' млн') : Math.round(n / 1e3) + (days.length > 20 ? 'т' : ' тыс');
-  const days = R.days.slice(-31), mx = Math.max(1, ...days.map(k => (R.total.days[k] || [0])[0]));
+  const H = R.hist || R;
+  const days = H.days.slice(-31), mx = Math.max(1, ...days.map(k => (H.total.days[k] || [0])[0]));
   // таблица «Касса по дням»: строка «Итого» + строка каждого сектора, в ячейке — касса дня (подсветка — доля от лучшего дня строки)
-  const rowsD = [{ name: 'Итого', days: R.total.days, sum: R.total.sum, tot: true }, ...R.sectors.map(x => ({ name: x.name, days: x.days || {}, sum: x.sum }))];
+  const rowsD = [{ name: 'Итого', days: H.total.days, sum: H.total.sum, tot: true }, ...H.sectors.map(x => ({ name: x.name, days: x.days || {}, sum: x.sum }))];
   const cell = (v, m, tot) => { if (!v) return `<td class="e">·</td>`; const a = (v / m) * .75 + .12;
     return `<td style="background:rgba(${tot ? '52,211,153' : '59,196,255'},${a.toFixed(2)})">${dl(v)}</td>`; };
   $('#hist').innerHTML = `<table class="dt"><thead><tr><th class="sn"></th>${days.map(k => `<th class="${k === R.today ? 'td' : ''} ${wd(k) === 'пн' ? 'we' : ''}">${k.slice(8)}<small>${wd(k)}</small></th>`).join('')}<th class="sm">Всего</th></tr></thead><tbody>
     ${rowsD.map(r => { const m = Math.max(1, ...days.map(k => (r.days[k] || [0])[0]));
       return `<tr class="${r.tot ? 'tt' : ''}"><th class="sn">${esc(r.name)}</th>${days.map(k => cell((r.days[k] || [0])[0], m, r.tot)).join('')}<td class="sm">${short(r.sum)}</td></tr>`; }).join('')}</tbody></table>`;
-  const act = days.filter(k => (R.total.days[k] || [0])[0] > 0), bestD = act.sort((a, z) => R.total.days[z][0] - R.total.days[a][0])[0];
+  const act = days.filter(k => (H.total.days[k] || [0])[0] > 0), bestD = act.sort((a, z) => H.total.days[z][0] - H.total.days[a][0])[0];
   $('#hh').textContent = days.length > 1 ? `${fmtD(days[0])} — ${fmtD(days[days.length - 1])}` : '';
-  $('#hs').innerHTML = act.length ? `<span>Лучший день: <b>${fmtD(bestD)} · ${short(R.total.days[bestD][0])}</b></span><span>В среднем: <b>${short(tot.sum / act.length)}</b> в рабочий день</span>` : '';
+  $('#hs').innerHTML = act.length ? `<span>Лучший день: <b>${fmtD(bestD)} · ${short(H.total.days[bestD][0])}</b></span><span>В среднем: <b>${short(H.total.sum / act.length)}</b> в рабочий день</span>` : '';
 }
+// пульт ТВ: ← → переключают период
+addEventListener('keydown', e => { if (!R || !/^Arrow(Left|Right)$/.test(e.key)) return; const ks = Object.keys(range(R.today)); let i = ks.indexOf(preset); i = (i + (e.key === 'ArrowRight' ? 1 : ks.length - 1)) % ks.length; preset = ks[i]; try { localStorage.setItem('grp:p', preset); } catch {} load(); });
 $('#per').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; preset = b.dataset.p; try { localStorage.setItem('grp:p', preset); } catch {} load(); };
 addEventListener('resize', () => { if (R) render(); });
 setInterval(() => { $('#clk').textContent = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); }, 1000);
