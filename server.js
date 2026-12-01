@@ -283,6 +283,29 @@ function livePush(kind) {
   const msg = `event: ${kind}\ndata: ${Date.now()}\n\n`;
   for (const r of liveClients) { try { r.write(msg); } catch { liveClients.delete(r); } }
 }
+function groupApi(res, url, scope) {
+    const b = cfg.boards.find(x => x.active) || cfg.boards[0]; if (!b) return send(res, 200, { days: [], managers: [], sectors: [] });
+    const c = ctx(), today = c.today, M = C.monthRange(today), q = url.searchParams, ok = k => /^\d{4}-\d{2}-\d{2}$/.test(k || '');
+    let from = ok(q.get('from')) ? q.get('from') : M.from, to = ok(q.get('to')) ? q.get('to') : today;
+    if (to > today) to = today; if (from > to) from = to; if (C.addDays(from, 92) < to) from = C.addDays(to, -92);
+    const A = AN.allowedUids(c, scope, {}), secName = Object.fromEntries((c.deps || []).map(d => [String(d.id), d.name]));
+    const inR = c.deals.filter(d => d.dk >= from && d.dk <= to), mem = C.memberSet(b, c, inR);
+    const deals = inR.filter(d => mem.has(d.uid) && A.has(d.uid));
+    const days = []; for (let k = from; k <= to; k = C.addDays(k, 1)) days.push(k);
+    const row = () => ({ sum: 0, cnt: 0, days: {} }), add = (r, d) => { r.sum += d.sum; r.cnt++; const x = r.days[d.dk] || (r.days[d.dk] = [0, 0]); x[0] += d.sum; x[1]++; };
+    const byU = {}, byS = {}, tot = row();
+    [...mem].filter(id => A.has(id)).forEach(id => { byU[id] = row(); });
+    for (const d of deals) { add(byU[d.uid] || (byU[d.uid] = row()), d); const s_ = A.secOf[d.uid] || ''; add(byS[s_] || (byS[s_] = row()), d); add(tot, d); }
+    const managers = Object.entries(byU).map(([uid, r]) => { const i = C.userInfo(uid, c), sec = A.secOf[uid] || '';
+      return { uid, name: i.name, photo: i.photo, sector: sec, sectorName: secName[sec] || '', ...r }; })
+      .filter(m => m.sum > 0 || m.sector).sort((a, z) => z.sum - a.sum || z.cnt - a.cnt || a.name.localeCompare(z.name, 'ru'));
+    const whole = from === M.from && to <= M.to, plans = b.sectorPlans || {};
+    const secIds = new Set([...Object.keys(byS).filter(Boolean), ...C.sectorsOf(c.deps).map(x => String(x.id)).filter(id => A.has === undefined || managers.some(m => m.sector === id))]);
+    const sectors = [...secIds].filter(id => !(b.offSectors || []).includes(id)).map(id => ({ id, name: secName[id] || id, plan: whole ? +plans[id] || 0 : 0, managers: managers.filter(m => m.sector === id).length, ...(byS[id] || row()) }))
+      .sort((a, z) => z.sum - a.sum);
+    return send(res, 200, { from, to, today, month: M, days, total: tot, sectors, managers });
+  }
+
 /* ===== вход на ТВ-табло: QR + пароль =====
    Телевизор открывает /tv → видит QR-код. Сотрудник сканирует его телефоном, вводит пароль — телевизор открывает табло
    и запоминает вход (cookie на 5 лет). Ссылки /b/… больше не работают. «Отключить все телевизоры» — в кабинете. */
@@ -311,7 +334,7 @@ function tvSession(req) {
 }
 const tvBoardOf = () => cfg.boards.find(x => x.active) || cfg.boards[0] || null;
 const rid = n => require('crypto').randomBytes(n).toString('hex');
-function tvPairPage(pid, qr) {
+function tvPairPage(pid, qr, back = '/tv') {
   return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Safa · ТВ</title>
 <style>html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 30%,#10306e,#050b1e 70%);color:#eaf4ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .w{height:100%;display:flex;align-items:center;justify-content:center;gap:6vw;padding:4vw;box-sizing:border-box}
@@ -319,7 +342,7 @@ function tvPairPage(pid, qr) {
 h1{font-size:5.2vh;margin:0 0 2vh;font-weight:800}p{font-size:2.8vh;line-height:1.45;margin:0 0 1.6vh;color:#b9d6ff;max-width:46vw}
 .l{height:9vh;margin-bottom:3vh}.st{margin-top:3vh;font-size:2.4vh;color:#7fe3ff}</style></head><body><div class="w"><div class="q">${qr}</div>
 <div><img class="l" src="/logo.png?v=1" alt=""><h1>Отсканируйте QR-код</h1><p>Наведите камеру телефона на код и введите пароль — табло откроется на этом экране.</p><div class="st" id="st">Ожидание входа…</div></div></div>
-<script>(function poll(){fetch('/api/tvpair/${pid}/st',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.ok){location.replace('/tv');return}
+<script>(function poll(){fetch('/api/tvpair/${pid}/st',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j.ok){location.replace('${back}');return}
 if(j.expired){location.reload();return}setTimeout(poll,2000)}).catch(function(){setTimeout(poll,4000)})})();setTimeout(function(){location.reload()},14*60e3);</script></body></html>`;
 }
 const tvPhonePage = pid => `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Safa · вход на табло</title>
@@ -469,15 +492,22 @@ async function handle(req, res) {
   // --- публичное: табло по ключу, фото ---
   let m;
   // короткая ссылка для ТВ: /tv → активное табло (удобно набрать на пульте)
-  // ТВ-табло: /tv — табло (если телевизор уже вошёл) или QR для входа
-  if (/^\/tv\/?$/i.test(p)) {
+  // «Касса группы» на ТВ: вход тем же QR + паролем, что и табло (или из кабинета руководителя)
+  if (/^\/group\/?$/i.test(p) && (tvSession(req) || auth.fromReq(req))) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(PUB, 'group.html'))); }
+  if (p === '/api/group') {
+    const u = auth.fromReq(req); if (!tvSession(req) && !u) return send(res, 401, { error: 'Нужен вход', login: true });
+    if (!u) return groupApi(res, url, { role: 'owner', sectors: null }); // ТВ: вся компания
+    let sc = auth.scopeOf(u); return groupApi(res, url, sc);
+  }
+  if (/^\/(tv|group)\/?$/i.test(p)) {
+    const back = /^\/group/i.test(p) ? '/group' : '/tv';
     if (!tvBoardOf()) return send(res, 404, 'Табло не настроено', 'text/plain; charset=utf-8');
-    if (tvSession(req)) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(PUB, 'board.html'))); }
+    if (back === '/tv' && tvSession(req)) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(PUB, 'board.html'))); }
     for (const [k, x] of PAIR) if (Date.now() - x.at > 15 * 60e3) PAIR.delete(k);
     const pid = rid(16); PAIR.set(pid, { at: Date.now(), ok: false, sid: '', tries: 0, ua: String(req.headers['user-agent'] || '').slice(0, 300), ip: ipOf(req) });
     const host = (req.headers['x-forwarded-proto'] || 'https') + '://' + req.headers.host;
     const qr = await require('qrcode').toString(host + '/tvpair/' + pid, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(tvPairPage(pid, qr));
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(tvPairPage(pid, qr, back));
   }
   if ((m = p.match(/^\/tvpair\/([a-f0-9]{32})$/))) {
     if (!PAIR.has(m[1])) return send(res, 410, '<meta name="viewport" content="width=device-width"><body style="font:20px system-ui;text-align:center;padding:40px">QR-код устарел. Отсканируйте код заново.</body>', 'text/html; charset=utf-8');
@@ -654,29 +684,7 @@ async function handle(req, res) {
   }
 
   // --- «Касса группы»: все менеджеры, секторы, история по дням (только для руководства) ---
-  if (p === '/group' || p === '/group/') return file(res, 'group.html');
-  if (p === '/api/admin/group') {
-    const b = cfg.boards.find(x => x.active) || cfg.boards[0]; if (!b) return send(res, 200, { days: [], managers: [], sectors: [] });
-    const c = ctx(), today = c.today, M = C.monthRange(today), q = url.searchParams, ok = k => /^\d{4}-\d{2}-\d{2}$/.test(k || '');
-    let from = ok(q.get('from')) ? q.get('from') : M.from, to = ok(q.get('to')) ? q.get('to') : today;
-    if (to > today) to = today; if (from > to) from = to; if (C.addDays(from, 92) < to) from = C.addDays(to, -92);
-    const A = AN.allowedUids(c, scope, {}), secName = Object.fromEntries((c.deps || []).map(d => [String(d.id), d.name]));
-    const inR = c.deals.filter(d => d.dk >= from && d.dk <= to), mem = C.memberSet(b, c, inR);
-    const deals = inR.filter(d => mem.has(d.uid) && A.has(d.uid));
-    const days = []; for (let k = from; k <= to; k = C.addDays(k, 1)) days.push(k);
-    const row = () => ({ sum: 0, cnt: 0, days: {} }), add = (r, d) => { r.sum += d.sum; r.cnt++; const x = r.days[d.dk] || (r.days[d.dk] = [0, 0]); x[0] += d.sum; x[1]++; };
-    const byU = {}, byS = {}, tot = row();
-    [...mem].filter(id => A.has(id)).forEach(id => { byU[id] = row(); });
-    for (const d of deals) { add(byU[d.uid] || (byU[d.uid] = row()), d); const s_ = A.secOf[d.uid] || ''; add(byS[s_] || (byS[s_] = row()), d); add(tot, d); }
-    const managers = Object.entries(byU).map(([uid, r]) => { const i = C.userInfo(uid, c), sec = A.secOf[uid] || '';
-      return { uid, name: i.name, photo: i.photo, sector: sec, sectorName: secName[sec] || '', ...r }; })
-      .filter(m => m.sum > 0 || m.sector).sort((a, z) => z.sum - a.sum || z.cnt - a.cnt || a.name.localeCompare(z.name, 'ru'));
-    const whole = from === M.from && to <= M.to, plans = b.sectorPlans || {};
-    const secIds = new Set([...Object.keys(byS).filter(Boolean), ...C.sectorsOf(c.deps).map(x => String(x.id)).filter(id => A.has === undefined || managers.some(m => m.sector === id))]);
-    const sectors = [...secIds].filter(id => !(b.offSectors || []).includes(id)).map(id => ({ id, name: secName[id] || id, plan: whole ? +plans[id] || 0 : 0, managers: managers.filter(m => m.sector === id).length, ...(byS[id] || row()) }))
-      .sort((a, z) => z.sum - a.sum);
-    return send(res, 200, { from, to, today, month: M, days, total: tot, sectors, managers, me: { role: user.role } });
-  }
+  if (p === '/api/admin/group') return groupApi(res, url, scope);
   // --- кабинет ---
   if (p === '/' || p === '/index.html') { res.writeHead(302, { Location: '/admin' }); return res.end(); }
   if (p === '/admin' || p.startsWith('/admin/')) return file(res, 'admin.html');
