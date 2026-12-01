@@ -284,27 +284,44 @@ function livePush(kind) {
   for (const r of liveClients) { try { r.write(msg); } catch { liveClients.delete(r); } }
 }
 function groupApi(res, url, scope) {
-    const b = cfg.boards.find(x => x.active) || cfg.boards[0]; if (!b) return send(res, 200, { days: [], managers: [], sectors: [] });
-    const c = ctx(), today = c.today, M = C.monthRange(today), q = url.searchParams, ok = k => /^\d{4}-\d{2}-\d{2}$/.test(k || '');
-    let from = ok(q.get('from')) ? q.get('from') : M.from, to = ok(q.get('to')) ? q.get('to') : today;
-    if (to > today) to = today; if (from > to) from = to; if (C.addDays(from, 92) < to) from = C.addDays(to, -92);
-    const A = AN.allowedUids(c, scope, {}), secName = Object.fromEntries((c.deps || []).map(d => [String(d.id), d.name]));
-    const inR = c.deals.filter(d => d.dk >= from && d.dk <= to), mem = C.memberSet(b, c, inR);
-    const deals = inR.filter(d => mem.has(d.uid) && A.has(d.uid));
-    const days = []; for (let k = from; k <= to; k = C.addDays(k, 1)) days.push(k);
-    const row = () => ({ sum: 0, cnt: 0, days: {} }), add = (r, d) => { r.sum += d.sum; r.cnt++; const x = r.days[d.dk] || (r.days[d.dk] = [0, 0]); x[0] += d.sum; x[1]++; };
-    const byU = {}, byS = {}, tot = row();
-    [...mem].filter(id => A.has(id)).forEach(id => { byU[id] = row(); });
-    for (const d of deals) { add(byU[d.uid] || (byU[d.uid] = row()), d); const s_ = A.secOf[d.uid] || ''; add(byS[s_] || (byS[s_] = row()), d); add(tot, d); }
-    const managers = Object.entries(byU).map(([uid, r]) => { const i = C.userInfo(uid, c), sec = A.secOf[uid] || '';
-      return { uid, name: i.name, photo: i.photo, sector: sec, sectorName: secName[sec] || '', ...r }; })
-      .filter(m => m.sum > 0 || m.sector).sort((a, z) => z.sum - a.sum || z.cnt - a.cnt || a.name.localeCompare(z.name, 'ru'));
-    const whole = from === M.from && to <= M.to, plans = b.sectorPlans || {};
-    const secIds = new Set([...Object.keys(byS).filter(Boolean), ...C.sectorsOf(c.deps).map(x => String(x.id)).filter(id => A.has === undefined || managers.some(m => m.sector === id))]);
-    const sectors = [...secIds].filter(id => !(b.offSectors || []).includes(id)).map(id => ({ id, name: secName[id] || id, plan: whole ? +plans[id] || 0 : 0, managers: managers.filter(m => m.sector === id).length, ...(byS[id] || row()) }))
-      .sort((a, z) => z.sum - a.sum);
-    return send(res, 200, { from, to, today, month: M, days, total: tot, sectors, managers });
+  const b = cfg.boards.find(x => x.active) || cfg.boards[0]; if (!b) return send(res, 200, { days: [], managers: [], sectors: [] });
+  const c = ctx(), today = c.today, M = C.monthRange(today), q = url.searchParams, ok = k => /^\d{4}-\d{2}-\d{2}$/.test(k || '');
+  let from = ok(q.get('from')) ? q.get('from') : M.from, to = ok(q.get('to')) ? q.get('to') : today;
+  if (to > today) to = today; if (from > to) from = to; if (C.addDays(from, 92) < to) from = C.addDays(to, -92);
+  // касса: дни, что есть в живом кэше табло — из него; более ранние (прошлый месяц и т.д.) — из склада (сделки в кассовых стадиях по дате заказа)
+  const cf = (cache.range && cache.range.from) || today, kassa = new Set((cfg.settings.stages || []).map(String));
+  const old = from < cf ? wh.all('deal').filter(d => d.od && d.od >= from && d.od < cf && d.od <= to && kassa.has(String(d.st))).map(d => ({ id: d.id, uid: d.uid, sum: d.sum, dk: d.od })) : [];
+  const inR = [...old, ...c.deals.filter(d => d.dk >= from && d.dk <= to && d.dk >= cf)], mem = C.memberSet(b, c, inR);
+  const A = AN.allowedUids(c, scope, {}), secName = Object.fromEntries((c.deps || []).map(d => [String(d.id), d.name]));
+  const deals = inR.filter(d => mem.has(d.uid) && A.has(d.uid));
+  const days = []; for (let k = from; k <= to; k = C.addDays(k, 1)) days.push(k);
+  const row = () => ({ sum: 0, cnt: 0, days: {}, tSum: 0, tCnt: 0, won: 0, lost: 0, wonSum: 0, calls: 0, talk: 0, big: 0 });
+  const add = (r, d) => { r.sum += d.sum; r.cnt++; if (d.sum > r.big) r.big = d.sum; const x = r.days[d.dk] || (r.days[d.dk] = [0, 0]); x[0] += d.sum; x[1]++;
+    if (d.dk === today) { r.tSum += d.sum; r.tCnt++; }
+    const w = wh.byId('deal', d.id), v = w ? C.vykupOf(w, c.settings) : ''; if (v === 'won') { r.won++; r.wonSum += d.sum; } else if (v === 'lost') r.lost++; };
+  const byU = {}, byS = {}, tot = row(), sec = uid => A.secOf[uid] || '';
+  [...mem].filter(id => A.has(id)).forEach(id => { byU[id] = row(); });
+  for (const d of deals) { add(byU[d.uid] || (byU[d.uid] = row()), d); add(byS[sec(d.uid)] || (byS[sec(d.uid)] = row()), d); add(tot, d); }
+  // звонки за период: разговоры (дозвон, от 20 с) и минуты
+  for (const cl of wh.all('call')) {
+    if (cl.d < from || cl.d > to || !byU[cl.uid] || cl.dur < 20 || cl.code !== '200') continue;
+    for (const r of [byU[cl.uid], byS[sec(cl.uid)] || (byS[sec(cl.uid)] = row()), tot]) { r.calls++; r.talk += cl.dur; }
   }
+  const fin = r => ({ ...r, avg: r.cnt ? Math.round(r.sum / r.cnt) : 0, vykup: r.won + r.lost ? Math.round(r.won / (r.won + r.lost) * 100) : null, talk: Math.round(r.talk / 60), conv: r.calls ? Math.round(r.cnt / r.calls * 1000) / 10 : null });
+  const managers = Object.entries(byU).map(([uid, r]) => { const i = C.userInfo(uid, c), s_ = sec(uid);
+    return { uid, name: i.name, photo: i.photo, sector: s_, sectorName: secName[s_] || '', ...fin(r), active: Object.keys(r.days).length }; })
+    .filter(m => !(cfg.managers[m.uid] || {}).hidden) // все участники табло, в том числе без заказов
+    .sort((a, z) => z.sum - a.sum || z.cnt - a.cnt || z.calls - a.calls || a.name.localeCompare(z.name, 'ru'));
+  const whole = from === M.from && to <= M.to, plans = b.sectorPlans || {};
+  const wdAll = Math.max(1, +b.workDaysN || C.workdays(M.from, M.to, c.settings)), wdGone = Math.max(1, C.workdays(M.from, today, c.settings));
+  const secIds = new Set([...Object.keys(byS).filter(Boolean), ...managers.map(m => m.sector).filter(Boolean)]);
+  const sectors = [...secIds].filter(id => !(b.offSectors || []).includes(id)).map(id => {
+    const r = fin(byS[id] || row()), ms = managers.filter(m => m.sector === id), plan = whole ? +plans[id] || 0 : 0;
+    return { id, name: secName[id] || id, plan, forecast: whole && plan ? Math.round(r.sum / wdGone * wdAll) : 0, managers: ms.length, selling: ms.filter(m => m.sum > 0).length,
+      best: ms[0] && ms[0].sum ? { name: ms[0].name, sum: ms[0].sum } : null, ...r };
+  }).sort((a, z) => z.sum - a.sum);
+  return send(res, 200, { from, to, today, month: M, days, total: fin(tot), sectors, managers });
+}
 
 /* ===== вход на ТВ-табло: QR + пароль =====
    Телевизор открывает /tv → видит QR-код. Сотрудник сканирует его телефоном, вводит пароль — телевизор открывает табло
