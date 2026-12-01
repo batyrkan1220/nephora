@@ -763,6 +763,11 @@ async function handle(req, res) {
     const nm = id => (cfg.managers[id] || {}).name || (c.userMap[id] || {}).name || 'Менеджер', base = bx.portal();
     const mask = t => String(t || '').replace(/(\d{4})\d{4}(\d{2})/g, '$1****$2');
     const shown = Object.fromEntries(events.filter(e => !e.test).map(e => [e.id, e.at]));
+    if (url.searchParams.get('scope') === 'other') { // сделки периода, попавшие в кассу месяца, но не за сегодня (для сверки «день vs месяц»)
+      const { from, to } = data.period;
+      return send(res, 200, { today, from, to, rows: c.deals.filter(d => d.dk >= from && d.dk <= to && d.dk !== today && mem.has(d.uid))
+        .map(d => ({ id: d.id, dk: d.dk, sum: d.sum, name: nm(d.uid), url: base ? `${base}/crm/deal/details/${d.id}/` : '' })) });
+    }
     const rows = c.deals.filter(d => d.dk === today && mem.has(d.uid)).sort((a, z) => (shown[z.id] || 0) - (shown[a.id] || 0) || +z.id - +a.id)
       .map(d => ({ id: d.id, uid: d.uid, name: nm(d.uid), sum: d.sum, title: mask(d.title), shownAt: shown[d.id] || null, replayed: (store.get('tv:replay') || {})[d.id] || null, url: base ? `${base}/crm/deal/details/${d.id}/` : '' }));
     return send(res, 200, { board: b.name, today, rows });
