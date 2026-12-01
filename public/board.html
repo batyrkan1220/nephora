@@ -1179,6 +1179,9 @@ html.lite.neo3 .beams3{animation:none;opacity:.8}
 html.lite.neo3 .sc3{filter:none}
 html.lite.neo3 .arch3 text,html.lite.neo3 .li .v,html.lite.neo3 .stat b{text-shadow:none;filter:none}
 html.lite #fx3 .orb3{box-shadow:0 0 18px rgba(45,180,255,.8)}
+/* полосы прогресса: после отключения видео-полос <i> оставался строчным (position:relative) и ширина не применялась — полоса не закрашивалась */
+.pb .tr i{position:absolute!important;inset:0 auto 0 0;display:block;height:100%;transition:width .8s ease}
+.pb .tr i .stv{display:none}
 /* ===== окно заказа — быстро на ТВ: без размытия фона, без вращающихся слоёв, конфетти и пульс — только transform/opacity ===== */
 html .pop,html.neo .pop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:radial-gradient(circle at 50% 45%,rgba(20,60,170,.6),rgba(2,8,28,.88));animation:popFade .25s ease-out;contain:strict}
 @keyframes popFade{from{opacity:0}}
