@@ -8,11 +8,11 @@
 /* один экран без прокрутки (ТВ 16:9): размеры от высоты экрана, список менеджеров сам раскладывается в колонки */
 :root{--bg:#050d24;--card:rgba(14,34,84,.78);--line:rgba(80,160,255,.28);--ink:#eaf4ff;--mut:#8fb2e3;--acc:#3bc4ff;--acc2:#1d7dfa;--good:#4ade80}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120vh 70vh at 20% -10%,#123a8a 0,transparent 60%),radial-gradient(90vh 60vh at 110% 10%,#0e2f6e 0,transparent 55%),var(--bg);
+html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-synthesis:none;margin:0;height:100%;overflow:hidden;background:radial-gradient(120vh 70vh at 20% -10%,#123a8a 0,transparent 60%),radial-gradient(90vh 60vh at 110% 10%,#0e2f6e 0,transparent 55%),var(--bg);
   color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:1.6vh}
-.app{height:100vh;display:grid;grid-template-rows:auto auto 1fr 17vh;gap:1.4vh;padding:1.8vh 1.6vw}
+.app{height:100vh;display:grid;grid-template-rows:auto auto 1fr auto;gap:1vh;padding:1.2vh 1.2vw}
 .top{display:flex;align-items:center;gap:1.4vw}
-.top img{height:5.4vh}
+.top img{height:4.6vh}
 .top h1{margin:0;font-size:3.2vh;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
 .top .sub{color:var(--mut);font-size:1.7vh;margin-top:.2vh;white-space:nowrap}
 .sp{flex:1}
@@ -21,9 +21,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120vh 
 .chip.on{background:linear-gradient(90deg,var(--acc2),var(--acc));border-color:transparent;color:#04133d;font-weight:700}
 .clock{font-size:3vh;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;margin-left:.6vw}
 .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:.8vw}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:1.8vh;padding:1.2vh 1.2vw}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:1.6vh;padding:.8vh 1vw}
 .kpi small{display:block;color:var(--mut);font-size:1.6vh}
-.kpi b{display:block;font-size:3.1vh;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.15}
+.kpi b{display:block;font-size:2.8vh;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.15}
 .kpi span{color:var(--mut);font-size:1.5vh}
 .pbar{height:.7vh;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:.6vh}
 .pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc2),var(--acc))}
@@ -67,22 +67,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120vh 
 .grid{display:grid;gap:.8vw;min-height:0}
 .sc{background:var(--card);border:1px solid var(--line);border-radius:1.6vh;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .sc.lead{border-color:rgba(255,215,106,.7);box-shadow:0 0 0 1px rgba(255,215,106,.25) inset}
-.sch{padding:1vh .8vw .8vh;background:linear-gradient(180deg,rgba(40,90,200,.35),rgba(20,50,120,.05));border-bottom:1px solid var(--line)}
+.sch{padding:.7vh .7vw .6vh;background:linear-gradient(180deg,rgba(40,90,200,.35),rgba(20,50,120,.05));border-bottom:1px solid var(--line)}
 .sch .t{display:flex;align-items:baseline;justify-content:space-between;gap:.4vw}
 .sch .t b{font-size:2.2vh;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sch .t i{font-style:normal;font-size:1.4vh;color:var(--mut);white-space:nowrap}
 .sub2{font-size:1.35vh;color:var(--mut)}
-.sch .k{font-size:3vh;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1.2}
+.sch .k{font-size:2.6vh;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1.2}
 .sch .pr{display:flex;align-items:center;gap:.4vw;font-size:1.45vh;color:var(--mut);margin-top:.3vh}
 .sch .pr .pbar{flex:1;margin:0}.sch .pr b{color:var(--ink)}
-.st{display:grid;grid-template-columns:1fr 1fr;gap:.4vh .3vw;margin-top:.6vh}
-.st div{background:rgba(255,255,255,.05);border-radius:.8vh;padding:.35vh .3vw;text-align:center;min-width:0;overflow:hidden}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:.3vh .3vw;margin-top:.4vh}
+.st div{background:rgba(255,255,255,.05);border-radius:.8vh;padding:.2vh .3vw;text-align:center;min-width:0;overflow:hidden}
 .st small{display:block;font-size:1.2vh;color:var(--mut);white-space:nowrap}
 .st b{display:block;font-size:1.7vh;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ml{flex:1;min-height:0;padding:.3vh .5vw .5vh;overflow:hidden}
-.mh2,.mr2{display:grid;grid-template-columns:1.7em minmax(5.5em,1fr) 2.1em 3em 2.8em 4.3em;gap:.45em;align-items:center}
+.mh2,.mr2{display:grid;grid-template-columns:minmax(5.5em,1fr) 1.9em 2.7em 2.5em 3.3em;gap:.4em;align-items:center}
 .mh2{font-size:.78em;color:var(--mut);padding:.3em .2em;border-bottom:1px solid var(--line)}
-.mh2 span{overflow:hidden;white-space:nowrap}.mh2 span:nth-child(n+3){text-align:right}
+.mh2 span{overflow:hidden;white-space:nowrap}.mh2 span:nth-child(n+2){text-align:right}
 .mr2{padding:0 .2em;border-bottom:1px solid rgba(80,160,255,.1);white-space:nowrap}
 .mr2 .p{color:var(--mut);font-weight:700;font-size:.85em;text-align:right;font-variant-numeric:tabular-nums}
 .mr2 .p.g1{color:#ffd76a}.mr2 .p.g2{color:#dbe6f3}.mr2 .p.g3{color:#f0a877}
@@ -96,6 +96,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120vh 
 .days{padding:.8vh 1vw;display:flex;flex-direction:column}
 .days h2{margin-bottom:.2vh}.days .sp{flex:1}
 .days .hist{padding-top:.4vh}
+/* таблица по дням */
+.days .hist{display:block;padding-top:.3vh;overflow:hidden}
+.dt{width:100%;height:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed;font-variant-numeric:tabular-nums}
+.dt th,.dt td{font-size:1.32vh;text-align:center;white-space:nowrap;overflow:hidden;padding:0 1px;border-radius:4px;line-height:1.15}
+.dt thead th{color:var(--mut);font-weight:700}.dt thead th small{display:block;font-size:.8em;font-weight:500;opacity:.8}
+.dt thead th.td{color:#86efac}.dt thead th.we{color:#56709c}
+.dt td{color:#fff;font-weight:700;height:2.15vh}.dt td.e{color:#3c5584;font-weight:400}
+.dt .sn{width:7.5vw;text-align:left;font-weight:800;color:var(--ink);padding-left:.4vw;font-size:1.45vh}
+.dt .sm{width:4.6vw;color:var(--acc);font-weight:800;background:rgba(59,196,255,.08)}
+.dt tr.tt .sn,.dt tr.tt .sm{color:#86efac}
 #fsAsk{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:rgba(3,10,30,.55);cursor:pointer}
 #fsAsk div{display:flex;flex-direction:column;align-items:center;gap:1.4vh;padding:4vh 6vw;border-radius:3vh;background:rgba(10,30,80,.92);border:2px solid rgba(120,200,255,.6);text-align:center}
 #fsAsk b{font-size:9vh;line-height:1}#fsAsk span{font-size:4.4vh;font-weight:800}#fsAsk small{font-size:2.6vh;color:#a9d2ff}
@@ -112,12 +122,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120vh 
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="grid" id="grid"></div>
-  <div class="days panel"><h2>Касса по дням <span id="hh"></span><span class="sp"></span><span id="hs" class="hsum"></span></h2><div class="hist" id="hist"></div></div>
+  <div class="days panel" id="daysP"><h2>Касса по дням <span id="hh"></span><span class="sp"></span><span id="hs" class="hsum"></span></h2><div class="hist" id="hist"></div></div>
 </div>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const money = n => Math.round(n || 0).toLocaleString('ru-RU') + ' ₸';
+const km = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + 'м' : Math.round(n / 1e3) + 'т';
 const short = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + ' млн' : n >= 1e3 ? Math.round(n / 1e3) + ' тыс' : String(Math.round(n || 0));
 const fmtD = k => k.slice(8) + '.' + k.slice(5, 7);
 const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'], wd = k => WD[new Date(k + 'T00:00:00Z').getUTCDay()];
@@ -158,33 +169,38 @@ function render() {
     <div class="kpi"><small>Менеджеры</small><b>${withS} / ${M.length}</b><span>с заказами · без заказов ${M.length - withS}</span></div>`;
   // секторы колонками; под каждым — все его менеджеры (с заказами сверху, без заказов ниже отдельно)
   const rank = Object.fromEntries(M.filter(m => m.sum > 0).map((m, i) => [m.uid, i + 1]));
-  const SEC = R.sectors.slice(), noSec = M.filter(m => !SEC.some(x => x.id === m.sector));
+  const SEC = R.sectors.slice(), noSec = M.filter(m => !SEC.some(x => x.id === m.sector)), inSec = (m, x) => x.id === '' ? noSec.includes(m) : m.sector === x.id;
   if (noSec.length) SEC.push({ id: '', name: 'Без сектора', sum: noSec.reduce((a, m) => a + m.sum, 0), cnt: noSec.reduce((a, m) => a + m.cnt, 0), plan: 0, tSum: 0, avg: 0, calls: 0, vykup: null, managers: noSec.length, selling: noSec.filter(m => m.sum).length });
   const grid = $('#grid'), cols = SEC.length; // все секторы в один ряд — без переноса
   grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0,1fr))`;
-  const maxRows = Math.max(1, ...SEC.map(x => M.filter(m => (m.sector || '') === x.id).length));
-  grid.innerHTML = SEC.map((x, si) => { const ms = M.filter(m => (m.sector || '') === x.id), on = ms.filter(m => m.sum > 0), off = ms.filter(m => !m.sum);
+  const maxRows = Math.max(1, ...SEC.map(x => M.filter(m => inSec(m, x)).length));
+  grid.innerHTML = SEC.map((x, si) => { const ms = M.filter(m => inSec(m, x)), on = ms.filter(m => m.sum > 0), off = ms.filter(m => !m.sum);
     const p = x.plan ? x.sum / x.plan * 100 : null, f = x.plan && x.forecast ? Math.round(x.forecast / x.plan * 100) : null;
     const nm = (m) => { const t = String(m.name || ''), sn = String(m.sectorName || ''); return sn && t.endsWith(' ' + sn) ? t.slice(0, -sn.length - 1) : t; };
-    const row = (m, z) => `<div class="mr2 ${z ? 'z' : ''}"><span class="p ${!z && rank[m.uid] <= 3 ? 'g' + rank[m.uid] : ''}">${z ? '' : rank[m.uid]}</span><span class="n">${esc(nm(m))}${m.tSum ? `<em>+${short(m.tSum)}</em>` : ''}</span><span class="c">${m.cnt || ''}</span><span class="c ${!m.dials ? 'lo' : ''}">${m.dials}</span><span class="c">${m.calls}</span><span class="v">${m.sum ? short(m.sum) : '0'}</span></div>`;
+    const row = (m, z) => `<div class="mr2 ${z ? 'z' : ''}"><span class="n">${!z && rank[m.uid] <= 3 ? ['🥇','🥈','🥉'][rank[m.uid] - 1] + ' ' : ''}${esc(nm(m))}${m.tSum ? `<em>+${short(m.tSum)}</em>` : ''}</span><span class="c">${m.cnt || ''}</span><span class="c ${!m.dials ? 'lo' : ''}">${m.dials}</span><span class="c">${m.calls}</span><span class="v">${m.sum ? km(m.sum) : '0'}</span></div>`;
     return `<div class="sc ${si === 0 && x.sum ? 'lead' : ''}"><div class="sch">
       <div class="t"><b>${si === 0 && x.sum ? '👑 ' : ''}${esc(x.name)}</b></div>
       <div class="k">${short(x.sum)}</div><div class="sub2">продают ${x.selling} из ${x.managers}</div>
       ${p != null ? `<div class="pr"><div class="pbar ${p >= 100 ? 'ok' : ''}"><i style="width:${Math.min(100, p)}%"></i></div><b>${Math.floor(p)}%</b> из ${short(x.plan)}</div>` : '<div class="pr">&nbsp;</div>'}
       <div class="st"><div><small>сегодня</small><b>${short(x.tSum)}</b></div><div><small>заказов</small><b>${x.cnt}</b></div><div><small>ср. чек</small><b>${short(x.avg)}</b></div><div><small>${f != null ? 'прогноз' : 'выкуп'}</small><b style="${f != null ? `color:${f >= 100 ? 'var(--good)' : f >= 85 ? '#fbbf24' : '#ff9b9b'}` : ''}">${f != null ? f + '%' : x.vykup == null ? '—' : x.vykup + '%'}</b></div></div></div>
-      <div class="ml"><div class="mh2"><span>#</span><span>менеджер</span><span>зак.</span><span>звон.</span><span>дозв.</span><span>касса</span></div>
+      <div class="ml"><div class="mh2"><span>менеджер</span><span>зак.</span><span>звон.</span><span>дозв.</span><span>касса</span></div>
       ${on.map(m => row(m, false)).join('')}${off.length ? `<div class="zl">без заказов · ${off.length}</div>` + off.map(m => row(m, true)).join('') : ''}</div></div>`; }).join('');
   // размер шрифта списков — чтобы самый длинный сектор влез целиком
   requestAnimationFrame(() => { const L = [...grid.querySelectorAll('.ml')]; if (!L.length) return;
     const H = Math.min(...L.map(e => e.clientHeight)), W = Math.min(...L.map(e => e.clientWidth));
-    const lines = maxRows + 2.4, byH = H / lines / 1.32, byW = W / 24.5;
-    const fs = Math.max(7, Math.min(innerHeight * .022, byH, byW));
-    L.forEach(e => { e.style.fontSize = fs + 'px'; e.querySelectorAll('.mr2').forEach(r => r.style.height = (fs * 1.32) + 'px'); }); });
+    const lines = maxRows + 2.4, byH = H / lines / 1.32, byW = W / 19.5;
+    const fs = Math.floor(Math.max(9, Math.min(innerHeight * .022, byH, byW)));
+    const rh = Math.round(fs * 1.32); L.forEach(e => { e.style.fontSize = fs + 'px'; e.querySelectorAll('.mr2').forEach(r => r.style.height = rh + 'px'); }); });
   // история по дням
   const dl = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + (days.length > 20 ? 'м' : ' млн') : Math.round(n / 1e3) + (days.length > 20 ? 'т' : ' тыс');
   const days = R.days.slice(-31), mx = Math.max(1, ...days.map(k => (R.total.days[k] || [0])[0]));
-  $('#hist').innerHTML = days.map(k => { const v = (R.total.days[k] || [0, 0]), h = v[0] / mx * 100, w = wd(k);
-    return `<div class="dcol ${k === R.today ? 't' : ''} ${w === 'пн' ? 'we' : ''}">${v[0] ? `<span class="lv">${dl(v[0])}</span>` : ''}<div class="b" style="height:calc(${h}% * .72)"></div>${v[0] ? `` : ''}<span class="d">${k.slice(8)}</span></div>`; }).join('');
+  // таблица «Касса по дням»: строка «Итого» + строка каждого сектора, в ячейке — касса дня (подсветка — доля от лучшего дня строки)
+  const rowsD = [{ name: 'Итого', days: R.total.days, sum: R.total.sum, tot: true }, ...R.sectors.map(x => ({ name: x.name, days: x.days || {}, sum: x.sum }))];
+  const cell = (v, m, tot) => { if (!v) return `<td class="e">·</td>`; const a = (v / m) * .75 + .12;
+    return `<td style="background:rgba(${tot ? '52,211,153' : '59,196,255'},${a.toFixed(2)})">${dl(v)}</td>`; };
+  $('#hist').innerHTML = `<table class="dt"><thead><tr><th class="sn"></th>${days.map(k => `<th class="${k === R.today ? 'td' : ''} ${wd(k) === 'пн' ? 'we' : ''}">${k.slice(8)}<small>${wd(k)}</small></th>`).join('')}<th class="sm">Всего</th></tr></thead><tbody>
+    ${rowsD.map(r => { const m = Math.max(1, ...days.map(k => (r.days[k] || [0])[0]));
+      return `<tr class="${r.tot ? 'tt' : ''}"><th class="sn">${esc(r.name)}</th>${days.map(k => cell((r.days[k] || [0])[0], m, r.tot)).join('')}<td class="sm">${short(r.sum)}</td></tr>`; }).join('')}</tbody></table>`;
   const act = days.filter(k => (R.total.days[k] || [0])[0] > 0), bestD = act.sort((a, z) => R.total.days[z][0] - R.total.days[a][0])[0];
   $('#hh').textContent = days.length > 1 ? `${fmtD(days[0])} — ${fmtD(days[days.length - 1])}` : '';
   $('#hs').innerHTML = act.length ? `<span>Лучший день: <b>${fmtD(bestD)} · ${short(R.total.days[bestD][0])}</b></span><span>В среднем: <b>${short(tot.sum / act.length)}</b> в рабочий день</span>` : '';
