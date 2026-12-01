@@ -1422,10 +1422,10 @@ function render0() {
       <div class="col cp"><div class="ch"><span class="ci">${ICO.per}</span><b>Топ-${N} месяца</b></div>
         <div class="lst" id="l3">${TOPP.length ? TOPP.map((r, i) => mgrRow(r, i, false, TOPP[0].sum)).join('') : '<div class="li none">Пока нет продаж за месяц</div>'}</div></div>
     </div>
-    ${REC.length && !PH ? (() => { const tSum = REC.reduce((a, x) => a + (+x.sum || 0), 0), ini = n => esc(String(n || '?').split(' ').map(w => w[0]).slice(0, 2).join(''));
+    ${REC.length && !PH ? (() => { const tSum = (D.team && D.team.daySum) || REC.reduce((a, x) => a + (+x.sum || 0), 0), tCnt = (D.team && D.team.dayCnt) || REC.length, ini = n => esc(String(n || '?').split(' ').map(w => w[0]).slice(0, 2).join(''));
       const item = x => { const c = x.sector ? secColor(x.sector) : '#3bc4ff';
         return `<span class="ti2"><span class="tav" style="${x.photo ? `background-image:url('${esc(x.photo)}')` : `background:${c}`}">${x.photo ? '' : ini(x.name)}</span><b>${esc(x.name)}</b>${x.sectorName || x.dep ? `<i style="color:${c};border-color:${c}">${esc(x.sectorName || x.dep)}</i>` : ''}<em class="num">+${money(x.sum)}</em></span><span class="tsep">✦</span>`; };
-      return `<div class="tickr tk2" data-k="${esc(REC.map(x => x.name + x.sum).join('|'))}"><div class="tl2"><span class="tdot"></span><b>Заказы сегодня</b><span class="num">${REC.length} · ${short(tSum)}</span></div><div class="tw2"><div class="tm" style="--d:${Math.max(30, REC.length * 7)}s">${[...REC, ...REC].map(item).join('')}</div></div></div>`; })() : ''}`;
+      return `<div class="tickr tk2" data-k="${esc(REC.map(x => x.name + x.sum).join('|'))}"><div class="tl2"><span class="tdot"></span><b>Заказы сегодня</b><span class="num">${tCnt} · ${short(tSum)}</span></div><div class="tw2"><div class="tm" style="--d:${Math.max(30, REC.length * 6)}s">${[...REC, ...REC].map(item).join('')}</div></div></div>`; })() : ''}`;
   tick();
   if (!introDone) { $('#app').classList.add('intro'); introDone = true; setTimeout(() => $('#app') && $('#app').classList.remove('intro'), 4000); }
   runCounters();
