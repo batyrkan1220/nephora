@@ -127,7 +127,7 @@ try { preset = localStorage.getItem('grp:p') || 'month'; } catch {}
 function range(today) {
   const m0 = today.slice(0, 8) + '01', pm = addD(m0, -1);
   const dow = (new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7;
-  return { today: [today, today, 'Сегодня'], week: [addD(today, -dow), today, 'Неделя'], month: [m0, today, 'Месяц'], prev: [pm.slice(0, 8) + '01', pm, 'Прошлый месяц'] };
+  return { today: [today, today, 'Сегодня'], week: [addD(today, -dow), today, 'Неделя'], pweek: [addD(today, -dow - 7), addD(today, -dow - 1), 'Прошлая неделя'], month: [m0, today, 'Месяц'], prev: [pm.slice(0, 8) + '01', pm, 'Прошлый месяц'] };
 }
 async function load() {
   clearTimeout(T);
