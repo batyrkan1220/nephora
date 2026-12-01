@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120vh 70vh at 20% -10%,#123a8a 0,transparent 60%),radial-gradient(90vh 60vh at 110% 10%,#0e2f6e 0,transparent 55%),var(--bg);
   color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:1.6vh}
-.app{height:100vh;display:grid;grid-template-rows:auto auto 1fr;gap:1.4vh;padding:1.8vh 1.6vw}
+.app{height:100vh;display:grid;grid-template-rows:auto auto 1fr 15vh;gap:1.4vh;padding:1.8vh 1.6vw}
 .top{display:flex;align-items:center;gap:1.4vw}
 .top img{height:5.4vh}
 .top h1{margin:0;font-size:3.2vh;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
@@ -63,6 +63,38 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120vh 
 .hsum{display:flex;gap:1.2vw;color:var(--mut);font-size:1.4vh;margin-top:.6vh;flex-wrap:wrap}
 .hsum b{color:var(--ink)}
 .empty{color:var(--mut);padding:2vh;text-align:center}
+/* секторы колонками: шапка сектора + его менеджеры */
+.grid{display:grid;gap:.8vw;min-height:0}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:1.6vh;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.sc.lead{border-color:rgba(255,215,106,.7);box-shadow:0 0 0 1px rgba(255,215,106,.25) inset}
+.sch{padding:1vh .8vw .8vh;background:linear-gradient(180deg,rgba(40,90,200,.35),rgba(20,50,120,.05));border-bottom:1px solid var(--line)}
+.sch .t{display:flex;align-items:baseline;justify-content:space-between;gap:.4vw}
+.sch .t b{font-size:2.3vh;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sch .t i{font-style:normal;font-size:1.4vh;color:var(--mut);white-space:nowrap}
+.sch .k{font-size:3vh;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1.2}
+.sch .pr{display:flex;align-items:center;gap:.4vw;font-size:1.45vh;color:var(--mut);margin-top:.3vh}
+.sch .pr .pbar{flex:1;margin:0}.sch .pr b{color:var(--ink)}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:.2vh .4vw;margin-top:.7vh}
+.st div{background:rgba(255,255,255,.05);border-radius:.8vh;padding:.35vh .4vw;text-align:center;min-width:0}
+.st small{display:block;font-size:1.15vh;color:var(--mut);white-space:nowrap}
+.st b{display:block;font-size:1.65vh;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ml{flex:1;min-height:0;padding:.3vh .5vw .5vh;overflow:hidden}
+.mh2,.mr2{display:grid;grid-template-columns:1.7em minmax(0,1fr) 2em 3.6em 4.4em;gap:.35em;align-items:center}
+.mh2{font-size:.72em;color:var(--mut);text-transform:uppercase;letter-spacing:.02em;padding:.3em .2em;border-bottom:1px solid var(--line)}
+.mh2 span:nth-child(n+3){text-align:right}
+.mr2{padding:0 .2em;border-bottom:1px solid rgba(80,160,255,.1);white-space:nowrap}
+.mr2 .p{color:var(--mut);font-weight:700;font-size:.85em;text-align:right;font-variant-numeric:tabular-nums}
+.mr2 .p.g1{color:#ffd76a}.mr2 .p.g2{color:#dbe6f3}.mr2 .p.g3{color:#f0a877}
+.mr2 .n{overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.mr2 .n em{font-style:normal;color:#86efac;font-size:.8em;margin-left:.3em}
+.mr2 .c{text-align:right;color:var(--mut);font-size:.88em;font-variant-numeric:tabular-nums}
+.mr2 .v{text-align:right;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
+.mr2.z .n{color:#7d95bd;font-weight:500}.mr2.z .v{color:#5f7aa6;font-weight:500}
+.mr2.z .c.lo{color:#ff9b9b}
+.zl{font-size:.72em;color:#ff9b9b;padding:.35em .2em .1em;text-transform:uppercase;letter-spacing:.03em}
+.days{padding:.8vh 1vw;display:flex;flex-direction:column}
+.days h2{margin-bottom:.2vh}.days .sp{flex:1}
+.days .hist{padding-top:2vh}
 #fsAsk{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:rgba(3,10,30,.55);cursor:pointer}
 #fsAsk div{display:flex;flex-direction:column;align-items:center;gap:1.4vh;padding:4vh 6vw;border-radius:3vh;background:rgba(10,30,80,.92);border:2px solid rgba(120,200,255,.6);text-align:center}
 #fsAsk b{font-size:9vh;line-height:1}#fsAsk span{font-size:4.4vh;font-weight:800}#fsAsk small{font-size:2.6vh;color:#a9d2ff}
@@ -78,13 +110,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120vh 
     <div class="clock" id="clk"></div>
   </div>
   <div class="kpis" id="kpis"></div>
-  <div class="main">
-    <div class="panel"><h2>Все менеджеры <span id="mh"></span></h2><div class="mg mcols" id="mg"></div></div>
-    <div class="side">
-      <div class="panel"><h2>Секторы <span id="sh"></span></h2><div id="secs"></div></div>
-      <div class="panel"><h2>По дням <span id="hh"></span></h2><div class="hist" id="hist"></div><div class="hsum" id="hs"></div></div>
-    </div>
-  </div>
+  <div class="grid" id="grid"></div>
+  <div class="days panel"><h2>Касса по дням <span id="hh"></span><span class="sp"></span><span id="hs" class="hsum"></span></h2><div class="hist" id="hist"></div></div>
 </div>
 <script>
 const $ = s => document.querySelector(s);
@@ -128,23 +155,28 @@ function render() {
     <div class="kpi"><small>Выкуп</small><b>${tot.vykup == null ? '—' : tot.vykup + '%'}</b><span>выкуплено ${tot.won} · отказ ${tot.lost}</span></div>
     <div class="kpi"><small>Разговоры</small><b>${tot.calls}</b><span>${tot.talk} мин · ${tot.conv == null ? '' : 'заказ из ' + Math.round(100 / Math.max(.1, tot.conv)) + ' разг.'}</span></div>
     <div class="kpi"><small>Менеджеры</small><b>${withS} / ${M.length}</b><span>с заказами · без заказов ${M.length - withS}</span></div>`;
-  // менеджеры — все; колонок столько, чтобы всё влезло по высоте
-  $('#mh').textContent = M.length + ' чел.';
-  const box = $('#mg');
-  const head = `<div class="mh"><span>#</span><span>Менеджер · сектор</span><span>Сегодня</span><span>Зак.</span><span>Ср. чек</span><span>Выкуп</span><span>Звонки</span><span>Касса</span></div>`;
-  box.dataset.head = head;
-  box.innerHTML = M.map((m, i) => `<div class="mr ${m.sum ? '' : 'z'}"><span class="pl ${m.sum && i < 3 ? 'g' + (i + 1) : ''}">${i + 1}</span>
-    <span class="nm"><b>${esc(m.name)}</b><i>${esc(m.sectorName || '')}</i></span>
-    <span class="c ${m.tSum ? 't' : ''}">${m.tSum ? short(m.tSum) : '—'}</span><span class="c">${m.cnt || '—'}</span><span class="c">${m.avg ? short(m.avg) : '—'}</span>
-    <span class="c ${m.vykup != null && m.vykup < 60 ? 'lo' : ''}">${m.vykup == null ? '—' : m.vykup + '%'}</span><span class="c ${!m.calls ? 'lo' : ''}">${m.calls ? m.calls + ' · ' + m.talk + 'м' : '0'}</span>
-    <span class="v">${m.sum ? short(m.sum) : '0'}</span></div>`).join('') || '<div class="empty">Нет данных</div>';
-  fitManagers();
-  // секторы
-  $('#sh').textContent = plan ? 'план · выполнение' : '';
-  $('#secs').innerHTML = R.sectors.map(s => { const p = s.plan ? s.sum / s.plan * 100 : null, f = s.plan && s.forecast ? Math.round(s.forecast / s.plan * 100) : null;
-    return `<div class="sr"><span class="n">${esc(s.name)}<i>продают ${s.selling} из ${s.managers}</i></span><span class="v">${money(s.sum)}</span>
-      ${p != null ? `<div class="m"><div class="pbar ${p >= 100 ? 'ok' : ''}"><i style="width:${Math.min(100, p)}%"></i></div><b style="color:${p >= 100 ? 'var(--good)' : 'var(--ink)'}">${Math.floor(p)}%</b> из ${short(s.plan)}${f != null ? ` · прогноз <b style="color:${f >= 100 ? 'var(--good)' : f >= 85 ? '#fbbf24' : '#ff9b9b'}">${f}%</b>` : ''}</div>` : ''}
-      <div class="x"><span>сегодня <b>${short(s.tSum)}</b></span><span>заказов <b>${s.cnt}</b></span><span>ср. чек <b>${short(s.avg)}</b></span><span>выкуп <b>${s.vykup == null ? '—' : s.vykup + '%'}</b></span><span>разговоров <b>${s.calls}</b></span>${s.best ? `<span>лучший <b>${esc(s.best.name.split(' ')[0])} ${short(s.best.sum)}</b></span>` : ''}</div></div>`; }).join('');
+  // секторы колонками; под каждым — все его менеджеры (с заказами сверху, без заказов ниже отдельно)
+  const rank = Object.fromEntries(M.filter(m => m.sum > 0).map((m, i) => [m.uid, i + 1]));
+  const SEC = R.sectors.slice(), noSec = M.filter(m => !SEC.some(x => x.id === m.sector));
+  if (noSec.length) SEC.push({ id: '', name: 'Без сектора', sum: noSec.reduce((a, m) => a + m.sum, 0), cnt: noSec.reduce((a, m) => a + m.cnt, 0), plan: 0, tSum: 0, avg: 0, calls: 0, vykup: null, managers: noSec.length, selling: noSec.filter(m => m.sum).length });
+  const grid = $('#grid'), cols = Math.min(SEC.length, 7);
+  grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0,1fr))`;
+  const maxRows = Math.max(1, ...SEC.map(x => M.filter(m => (m.sector || '') === x.id).length));
+  grid.innerHTML = SEC.map((x, si) => { const ms = M.filter(m => (m.sector || '') === x.id), on = ms.filter(m => m.sum > 0), off = ms.filter(m => !m.sum);
+    const p = x.plan ? x.sum / x.plan * 100 : null, f = x.plan && x.forecast ? Math.round(x.forecast / x.plan * 100) : null;
+    const row = (m, z) => `<div class="mr2 ${z ? 'z' : ''}"><span class="p ${!z && rank[m.uid] <= 3 ? 'g' + rank[m.uid] : ''}">${z ? '' : rank[m.uid]}</span><span class="n">${esc(m.name)}${m.tSum ? `<em>+${short(m.tSum)}</em>` : ''}</span><span class="c">${m.cnt || ''}</span><span class="c ${!m.calls ? 'lo' : ''}">${m.calls}</span><span class="v">${m.sum ? short(m.sum) : '0'}</span></div>`;
+    return `<div class="sc ${si === 0 && x.sum ? 'lead' : ''}"><div class="sch">
+      <div class="t"><b>${si === 0 && x.sum ? '👑 ' : ''}${esc(x.name)}</b><i>${x.selling} из ${x.managers} продают</i></div>
+      <div class="k">${money(x.sum)}</div>
+      ${p != null ? `<div class="pr"><div class="pbar ${p >= 100 ? 'ok' : ''}"><i style="width:${Math.min(100, p)}%"></i></div><b>${Math.floor(p)}%</b> из ${short(x.plan)}</div>` : '<div class="pr">&nbsp;</div>'}
+      <div class="st"><div><small>сегодня</small><b>${short(x.tSum)}</b></div><div><small>заказов</small><b>${x.cnt}</b></div><div><small>ср. чек</small><b>${short(x.avg)}</b></div><div><small>${f != null ? 'прогноз' : 'выкуп'}</small><b style="${f != null ? `color:${f >= 100 ? 'var(--good)' : f >= 85 ? '#fbbf24' : '#ff9b9b'}` : ''}">${f != null ? f + '%' : x.vykup == null ? '—' : x.vykup + '%'}</b></div></div></div>
+      <div class="ml"><div class="mh2"><span>#</span><span>Менеджер</span><span>Зак.</span><span>Звон.</span><span>Касса</span></div>
+      ${on.map(m => row(m, false)).join('')}${off.length ? `<div class="zl">без заказов · ${off.length}</div>` + off.map(m => row(m, true)).join('') : ''}</div></div>`; }).join('');
+  // размер шрифта списков — чтобы самый длинный сектор влез целиком
+  requestAnimationFrame(() => { const ml = grid.querySelector('.ml'); if (!ml) return;
+    const H = Math.min(...[...grid.querySelectorAll('.ml')].map(e => e.clientHeight)), lines = maxRows + 2.6;
+    const fs = Math.max(innerHeight * .011, Math.min(innerHeight * .021, H / lines / 1.45));
+    grid.querySelectorAll('.ml').forEach(e => { e.style.fontSize = fs + 'px'; e.querySelectorAll('.mr2').forEach(r => r.style.height = (fs * 1.45) + 'px'); }); });
   // история по дням
   const days = R.days.slice(-31), mx = Math.max(1, ...days.map(k => (R.total.days[k] || [0])[0]));
   const showLv = days.length <= 16;
@@ -154,26 +186,8 @@ function render() {
   $('#hh').textContent = days.length > 1 ? `${fmtD(days[0])} — ${fmtD(days[days.length - 1])}` : '';
   $('#hs').innerHTML = act.length ? `<span>Лучший день: <b>${fmtD(bestD)} · ${short(R.total.days[bestD][0])}</b></span><span>В среднем: <b>${short(tot.sum / act.length)}</b> в рабочий день</span>` : '';
 }
-function fitManagers() {
-  const box = $('#mg'), rows = [...box.querySelectorAll('.mr')]; if (!rows.length) return;
-  const n = rows.length, W = box.clientWidth, H = box.clientHeight;
-  // колонок столько, чтобы шрифт был покрупнее; колонка не уже 30% ширины экрана (в строке 8 показателей)
-  let best = null;
-  for (let cols = 1; cols <= 3; cols++) {
-    if (W / cols < innerWidth * 0.3 && cols > 1) break;
-    const per = Math.ceil(n / cols), rh = H / (per + 1.3), fs = Math.min(rh * 0.56, innerHeight * 0.022, (W / cols) / 34);
-    if (!best || fs > best.fs) best = { cols, per, rh, fs };
-  }
-  // раскладка: каждая колонка — свой заголовок + строки
-  const head = box.dataset.head || '';
-  const html = []; for (let c = 0; c < best.cols; c++) html.push(`<div class="mcol">${head}${rows.slice(c * best.per, (c + 1) * best.per).map(r => r.outerHTML).join('')}</div>`);
-  box.innerHTML = html.join('');
-  box.style.gridTemplateColumns = `repeat(${best.cols}, minmax(0,1fr))`; box.style.gridTemplateRows = '';
-  box.style.fontSize = best.fs + 'px';
-  box.querySelectorAll('.mr').forEach(r => { r.style.height = best.rh + 'px'; });
-}
 $('#per').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; preset = b.dataset.p; try { localStorage.setItem('grp:p', preset); } catch {} load(); };
-addEventListener('resize', () => { if (R) fitManagers(); });
+addEventListener('resize', () => { if (R) render(); });
 setInterval(() => { $('#clk').textContent = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); }, 1000);
 load();
 /* полный экран: сразу пробуем; браузер не дал — «Нажмите OK», первое нажатие пульта/касание включает */
