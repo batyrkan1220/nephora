@@ -1179,6 +1179,21 @@ html.lite.neo3 .beams3{animation:none;opacity:.8}
 html.lite.neo3 .sc3{filter:none}
 html.lite.neo3 .arch3 text,html.lite.neo3 .li .v,html.lite.neo3 .stat b{text-shadow:none;filter:none}
 html.lite #fx3 .orb3{box-shadow:0 0 18px rgba(45,180,255,.8)}
+/* ===== окно заказа — быстро на ТВ: без размытия фона, без вращающихся слоёв, конфетти и пульс — только transform/opacity ===== */
+html .pop,html.neo .pop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:radial-gradient(circle at 50% 45%,rgba(20,60,170,.6),rgba(2,8,28,.88));animation:popFade .25s ease-out;contain:strict}
+@keyframes popFade{from{opacity:0}}
+/* пока открыто окно заказа — фон табло замирает, вся мощность ТВ уходит на окно */
+html.popping #fx3 *,html.popping #fx3 *::before,html.popping #fx3 *::after,html.popping #app *,html.popping #app *::before,html.popping #app *::after{animation-play-state:paused!important}
+html.popping #neoBg,html.popping #fx3 canvas{visibility:hidden}
+.pop .rays,html.neo .pop .card::before{display:none!important}
+.pop .card,html.neo .pop .card{animation:popIn3 .45s cubic-bezier(.2,1.2,.35,1) both;will-change:transform,opacity;box-shadow:0 0 0 1px rgba(120,190,255,.25) inset,0 0 40px rgba(61,155,255,.6)}
+@keyframes popIn3{from{transform:scale(.6);opacity:0}}
+html.neo .pop .sm{text-shadow:0 0 14px rgba(80,200,255,.7)}
+.pop .psec,html.neo .pop .psec{box-shadow:none}
+.pop .pav::before,.pop .pav::after{will-change:transform,opacity}
+.cf{will-change:transform;backface-visibility:hidden;contain:strict}
+html.lite .pop .card{box-shadow:none}html.lite html.neo .pop .sm,html.lite .pop .sm{text-shadow:none}
+html.lite .pop .pav::before,html.lite .pop .pav::after{display:none}
 </style>
 </head>
 <body>
@@ -1653,20 +1668,22 @@ function next() {
   el.innerHTML = `<div class="rays"></div><div class="card">${PRm ? `<div class="pprm"><b>${esc(PRm.title || '')}</b><span class="num">${esc(PRm.big || '')}</span></div><div class="pwm num">${esc(PRm.big || '')}</div>` : ''}${e.sector ? `<div class="psec">${/^сектор/i.test(e.sector) ? esc(e.sector) : 'Сектор ' + esc(e.sector)}</div>` : '<span class="tag">🎉 Новая продажа</span>'}<div class="pav">${av(e)}</div><div class="nm">${esc(e.name)}</div>
     <div class="sm num">+<span id="psum">0 ₸</span></div>${e.title ? `<div class="tt">${esc(e.title)}</div>` : ''}
     ${e.place ? `<div class="pl">${e.place} место · ${money(e.total)} за месяц</div>` : ''}</div>`;
-  document.body.appendChild(el);
+  document.body.appendChild(el); document.documentElement.classList.add('popping');
   { const q = el.querySelector('.psec'); // длинное название сектора уменьшаем, пока не влезет
     if (q) { let f = parseFloat(getComputedStyle(q).fontSize); const fits = () => q.scrollWidth <= q.clientWidth + 1 && q.offsetHeight <= f * 1.05 * 2 + 26; if (q.scrollWidth > q.clientWidth + 1) q.style.whiteSpace = 'normal'; while (!fits() && f > 22) { f -= 2; q.style.fontSize = f + 'px'; } } }
   { const t0 = performance.now(), to = Math.round(e.sum || 0), ps = el.querySelector('#psum');
-    const st = n => { const p = Math.min(1, (n - t0) / 1600), v = Math.round(to * (1 - Math.pow(1 - p, 4))); ps.textContent = money(v); if (p < 1) requestAnimationFrame(st); };
+    let last = 0; const st = n => { const p = Math.min(1, (n - t0) / 1400); if (p >= 1 || n - last > 66) { last = n; ps.textContent = money(Math.round(to * (1 - Math.pow(1 - p, 4)))); } if (p < 1) requestAnimationFrame(st); };
     requestAnimationFrame(st); }
   const colors = document.documentElement.classList.contains('promo') ? ['#F14635', '#ffffff', '#FFC93C', '#C9281C', '#ffffff', '#FF8A7A'] : ['#4B4FE8', '#8B8EF6', '#ffffff', '#7CEB9B', '#FBBF24', '#C7C9FA'];
-  for (let i = 0; i < 90; i++) {
+  const lite = document.documentElement.classList.contains('lite'), CF = lite ? 14 : 32, frag = document.createDocumentFragment(), cfs = [];
+  for (let i = 0; i < CF; i++) {
     const c = document.createElement('i'); c.className = 'cf';
     c.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % colors.length]};animation-duration:${2.5 + Math.random() * 2.5}s;animation-delay:${Math.random() * .8}s;border-radius:${Math.random() > .5 ? '50%' : '2px'}`;
-    document.body.appendChild(c); setTimeout(() => c.remove(), 6000);
+    frag.appendChild(c); cfs.push(c);
   }
+  requestAnimationFrame(() => { document.body.appendChild(frag); setTimeout(() => cfs.forEach(c => c.remove()), 6000); });
   chime();
-  setTimeout(() => { el.remove(); next(); }, Math.min(60, Math.max(3, +D.board.screen.popupSec || 8)) * 1000);
+  setTimeout(() => { el.remove(); if (!queue.length) document.documentElement.classList.remove('popping'); next(); }, Math.min(60, Math.max(3, +D.board.screen.popupSec || 8)) * 1000);
 }
 
 /* ===== цвет сектора: свой у каждого и не меняется при смене мест ===== */
