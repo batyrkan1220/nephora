@@ -653,6 +653,30 @@ async function handle(req, res) {
     res.end = b => { if (code === 200 && b) { try { MEMO.set(key, { t: Date.now(), v: JSON.parse(b) }); if (MEMO.size > 400) MEMO.delete(MEMO.keys().next().value); } catch {} } return end(b); };
   }
 
+  // --- «Касса группы»: все менеджеры, секторы, история по дням (только для руководства) ---
+  if (p === '/group' || p === '/group/') return file(res, 'group.html');
+  if (p === '/api/admin/group') {
+    const b = cfg.boards.find(x => x.active) || cfg.boards[0]; if (!b) return send(res, 200, { days: [], managers: [], sectors: [] });
+    const c = ctx(), today = c.today, M = C.monthRange(today), q = url.searchParams, ok = k => /^\d{4}-\d{2}-\d{2}$/.test(k || '');
+    let from = ok(q.get('from')) ? q.get('from') : M.from, to = ok(q.get('to')) ? q.get('to') : today;
+    if (to > today) to = today; if (from > to) from = to; if (C.addDays(from, 92) < to) from = C.addDays(to, -92);
+    const A = AN.allowedUids(c, scope, {}), secName = Object.fromEntries((c.deps || []).map(d => [String(d.id), d.name]));
+    const inR = c.deals.filter(d => d.dk >= from && d.dk <= to), mem = C.memberSet(b, c, inR);
+    const deals = inR.filter(d => mem.has(d.uid) && A.has(d.uid));
+    const days = []; for (let k = from; k <= to; k = C.addDays(k, 1)) days.push(k);
+    const row = () => ({ sum: 0, cnt: 0, days: {} }), add = (r, d) => { r.sum += d.sum; r.cnt++; const x = r.days[d.dk] || (r.days[d.dk] = [0, 0]); x[0] += d.sum; x[1]++; };
+    const byU = {}, byS = {}, tot = row();
+    [...mem].filter(id => A.has(id)).forEach(id => { byU[id] = row(); });
+    for (const d of deals) { add(byU[d.uid] || (byU[d.uid] = row()), d); const s_ = A.secOf[d.uid] || ''; add(byS[s_] || (byS[s_] = row()), d); add(tot, d); }
+    const managers = Object.entries(byU).map(([uid, r]) => { const i = C.userInfo(uid, c), sec = A.secOf[uid] || '';
+      return { uid, name: i.name, photo: i.photo, sector: sec, sectorName: secName[sec] || '', ...r }; })
+      .filter(m => m.sum > 0 || m.sector).sort((a, z) => z.sum - a.sum || z.cnt - a.cnt || a.name.localeCompare(z.name, 'ru'));
+    const whole = from === M.from && to <= M.to, plans = b.sectorPlans || {};
+    const secIds = new Set([...Object.keys(byS).filter(Boolean), ...C.sectorsOf(c.deps).map(x => String(x.id)).filter(id => A.has === undefined || managers.some(m => m.sector === id))]);
+    const sectors = [...secIds].filter(id => !(b.offSectors || []).includes(id)).map(id => ({ id, name: secName[id] || id, plan: whole ? +plans[id] || 0 : 0, managers: managers.filter(m => m.sector === id).length, ...(byS[id] || row()) }))
+      .sort((a, z) => z.sum - a.sum);
+    return send(res, 200, { from, to, today, month: M, days, total: tot, sectors, managers, me: { role: user.role } });
+  }
   // --- кабинет ---
   if (p === '/' || p === '/index.html') { res.writeHead(302, { Location: '/admin' }); return res.end(); }
   if (p === '/admin' || p.startsWith('/admin/')) return file(res, 'admin.html');

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Safa · Касса группы</title>
+<style>
+:root{--bg:#050d24;--card:rgba(14,34,84,.78);--line:rgba(80,160,255,.28);--ink:#eaf4ff;--mut:#8fb2e3;--acc:#3bc4ff;--acc2:#1d7dfa;--good:#4ade80;--warn:#fbbf24}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(1200px 700px at 20% -10%,#123a8a 0,transparent 60%),radial-gradient(900px 600px at 110% 10%,#0e2f6e 0,transparent 55%),var(--bg);color:var(--ink);
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100%}
+a{color:inherit}
+.wrap{max-width:1480px;margin:0 auto;padding:22px 26px 60px}
+.top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.top img{height:46px}
+.top h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.01em}
+.top .sub{color:var(--mut);font-size:14px;margin-top:2px}
+.top .sp{flex:1}
+.btn{border:1px solid var(--line);background:rgba(20,50,120,.55);color:var(--ink);border-radius:12px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--acc)}
+.btn.on{background:linear-gradient(90deg,var(--acc2),var(--acc));border-color:transparent;color:#04133d;font-weight:700}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0 6px}
+.bar input[type=date]{background:rgba(20,50,120,.55);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:8px 10px;font:inherit;color-scheme:dark}
+.bar .lbl{color:var(--mut);font-size:13px;margin-left:6px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.kpi small{display:block;color:var(--mut);font-size:13px}
+.kpi b{display:block;font-size:30px;font-weight:800;color:var(--acc);margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi span{color:var(--mut);font-size:13px}
+h2{font-size:19px;margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+h2 .hint{font-size:13px;color:var(--mut);font-weight:500}
+.secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;transition:border-color .2s}
+.sec:hover,.sec.on{border-color:var(--acc)}
+.sec .n{font-weight:800;font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.sec .n i{font-style:normal;color:var(--mut);font-weight:600;font-size:13px}
+.sec .v{font-size:24px;font-weight:800;color:var(--acc);margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.sec .m{color:var(--mut);font-size:13px}
+.pb{height:7px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.pb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.pb.ok i{background:linear-gradient(90deg,#22c55e,#86efac)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.tw{overflow:auto;max-height:72vh}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:10px 12px;border-bottom:1px solid rgba(80,160,255,.13);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:#0b1f52;color:var(--mut);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.03em;z-index:1}
+td.r,th.r{text-align:right}
+td.num,.num{font-variant-numeric:tabular-nums}
+tr:hover td{background:rgba(59,196,255,.06)}
+.pl{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.07);font-weight:800;font-size:13px}
+.pl.g1{background:linear-gradient(135deg,#ffd76a,#f59e0b);color:#3b2300}.pl.g2{background:linear-gradient(135deg,#e5edf7,#9fb3cc);color:#1b2533}.pl.g3{background:linear-gradient(135deg,#f3b58b,#c2703c);color:#2e1405}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:34px;height:34px;border-radius:10px;background:#14336f center/cover no-repeat;display:grid;place-items:center;font-weight:700;font-size:13px;color:#bfe0ff;flex:none}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;background:rgba(59,196,255,.12);color:#9fdcff;font-size:12.5px}
+.sh{display:inline-block;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--acc2),var(--acc));vertical-align:middle;margin-right:8px}
+.zero td{color:#6f8bb6}
+.day{cursor:pointer}
+.day.today td:first-child{color:var(--acc);font-weight:700}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.load{opacity:.55;transition:opacity .2s}
+.tabs{display:flex;gap:8px;margin-left:auto}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.wrap{padding:16px}.kpi b{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="w">
+  <div class="top">
+    <img src="/logo.png?v=1" alt="Safa Group">
+    <div><h1>Касса группы</h1><div class="sub" id="sub">Все менеджеры и секторы · история по дням</div></div>
+    <div class="sp"></div>
+    <a class="btn" href="/admin">← Кабинет</a>
+  </div>
+  <div class="bar" id="per"></div>
+  <div class="kpis" id="kpis"></div>
+  <h2>Секторы <span class="hint" id="secHint">нажмите на сектор — покажем только его менеджеров</span></h2>
+  <div class="secs" id="secs"></div>
+  <h2>Менеджеры <span class="hint" id="mgrHint"></span>
+    <span class="tabs"><input id="q" class="btn" placeholder="Поиск по имени" style="width:200px;cursor:text"></span></h2>
+  <div class="card"><div class="tw" id="mgrs"></div></div>
+  <h2>История по дням <span class="hint">нажмите на день — откроется касса за этот день</span>
+    <span class="tabs"><button class="btn on" data-hv="sec">По секторам</button><button class="btn" data-hv="mgr">По менеджерам</button></span></h2>
+  <div class="card"><div class="tw" id="hist"></div></div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const money = n => Math.round(n || 0).toLocaleString('ru-RU') + ' ₸';
+const short = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + ' млн' : n >= 1e3 ? Math.round(n / 1e3) + ' тыс' : String(Math.round(n || 0));
+const fmtD = k => { const [y, m, d] = k.split('-'); return `${d}.${m}`; };
+const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'], wd = k => WD[new Date(k + 'T00:00:00Z').getUTCDay()];
+const addD = (k, n) => { const d = new Date(k + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const ST = { from: '', to: '', preset: 'month', sector: '', q: '', hv: 'sec' };
+let R = null, T = null;
+try { const h = new URLSearchParams(location.hash.slice(1)); ['from', 'to', 'preset', 'sector'].forEach(k => { if (h.get(k)) ST[k] = h.get(k); }); } catch {}
+
+function presets(today) {
+  const m0 = today.slice(0, 8) + '01', pm = addD(m0, -1), pm0 = pm.slice(0, 8) + '01';
+  const dow = (new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7, w0 = addD(today, -dow);
+  return { today: [today, today, 'Сегодня'], yday: [addD(today, -1), addD(today, -1), 'Вчера'], week: [w0, today, 'Эта неделя'], month: [m0, today, 'Этот месяц'], prev: [pm0, pm, 'Прошлый месяц'] };
+}
+async function load() {
+  clearTimeout(T); $('#w').classList.add('load');
+  const qs = new URLSearchParams(); if (ST.from) qs.set('from', ST.from); if (ST.to) qs.set('to', ST.to);
+  try {
+    const r = await fetch('/api/admin/group?' + qs, { cache: 'no-store' });
+    if (r.status === 401) { location.href = '/admin'; return; }
+    R = await r.json();
+  } catch (e) { $('#w').classList.remove('load'); T = setTimeout(load, 15000); return; }
+  $('#w').classList.remove('load');
+  if (!ST.from) { const P = presets(R.today)[ST.preset] || presets(R.today).month; ST.from = P[0]; ST.to = P[1]; if (R.from !== ST.from || R.to !== ST.to) return load(); }
+  render();
+  T = setTimeout(load, R.to === R.today ? 60000 : 300000); // за сегодня — обновляем каждую минуту
+}
+function setPeriod(from, to, preset) { ST.from = from; ST.to = to; ST.preset = preset || ''; save(); load(); }
+function save() { const h = new URLSearchParams(); ['from', 'to', 'preset', 'sector'].forEach(k => ST[k] && h.set(k, ST[k])); history.replaceState(null, '', '#' + h); }
+
+function render() {
+  const P = presets(R.today), M = ST.sector ? R.managers.filter(m => m.sector === ST.sector) : R.managers;
+  // период
+  $('#per').innerHTML = Object.entries(P).map(([k, v]) => `<button class="btn ${ST.preset === k ? 'on' : ''}" data-p="${k}">${v[2]}</button>`).join('') +
+    `<span class="lbl">с</span><input type="date" id="df" value="${R.from}" max="${R.today}"><span class="lbl">по</span><input type="date" id="dt" value="${R.to}" max="${R.today}">`;
+  $('#per').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const v = P[b.dataset.p]; setPeriod(v[0], v[1], b.dataset.p); });
+  const dch = () => { const f = $('#df').value, t = $('#dt').value; if (f && t) setPeriod(f <= t ? f : t, f <= t ? t : f, ''); };
+  $('#df').onchange = dch; $('#dt').onchange = dch;
+  $('#sub').textContent = (R.from === R.to ? `${fmtD(R.from)} (${wd(R.from)})` : `${fmtD(R.from)} — ${fmtD(R.to)}`) + ' · обновлено ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  // KPI (с учётом выбранного сектора)
+  const S0 = ST.sector ? R.sectors.find(s => s.id === ST.sector) : null, tot = S0 || R.total;
+  const withSales = M.filter(m => m.sum > 0).length, plan = S0 ? S0.plan : R.sectors.reduce((a, s) => a + (s.plan || 0), 0);
+  $('#kpis').innerHTML = `
+    <div class="kpi"><small>Касса${S0 ? ' · ' + esc(S0.name) : ''}</small><b class="num">${money(tot.sum)}</b><span>${plan ? `план ${short(plan)} · ${Math.floor(tot.sum / plan * 100)}%` : `${R.days.length} дн.`}</span></div>
+    <div class="kpi"><small>Заказов</small><b class="num">${tot.cnt}</b><span>в среднем ${(tot.cnt / Math.max(1, R.days.length)).toFixed(1)} в день</span></div>
+    <div class="kpi"><small>Средний чек</small><b class="num">${money(tot.cnt ? tot.sum / tot.cnt : 0)}</b><span>&nbsp;</span></div>
+    <div class="kpi"><small>Менеджеров с продажами</small><b class="num">${withSales}</b><span>из ${M.length}</span></div>`;
+  // секторы
+  $('#secs').innerHTML = R.sectors.map(s => { const p = s.plan ? s.sum / s.plan * 100 : null;
+    return `<div class="sec ${ST.sector === s.id ? 'on' : ''}" data-s="${esc(s.id)}"><div class="n">${esc(s.name)}<i>${s.managers} чел.</i></div><div class="v">${money(s.sum)}</div>
+      <div class="m">${s.cnt} заказ. · ср. ${short(s.cnt ? s.sum / s.cnt : 0)}${p != null ? ` · план ${short(s.plan)} · <b style="color:${p >= 100 ? 'var(--good)' : 'var(--ink)'}">${Math.floor(p)}%</b>` : ''}</div>
+      ${p != null ? `<div class="pb ${p >= 100 ? 'ok' : ''}"><i style="width:${Math.min(100, p)}%"></i></div>` : ''}</div>`; }).join('') || '<div class="empty">Нет данных</div>';
+  $('#secs').querySelectorAll('[data-s]').forEach(el => el.onclick = () => { ST.sector = ST.sector === el.dataset.s ? '' : el.dataset.s; save(); render(); });
+  // менеджеры — все, не топ-10
+  const q = ST.q.trim().toLowerCase(), L = M.filter(m => !q || m.name.toLowerCase().includes(q)), max = Math.max(1, ...M.map(m => m.sum));
+  $('#mgrHint').textContent = `${M.length} чел.${ST.sector ? ' · сектор ' + (R.sectors.find(s => s.id === ST.sector) || {}).name : ''}`;
+  $('#mgrs').innerHTML = L.length ? `<table><thead><tr><th>#</th><th>Менеджер</th><th>Сектор</th><th class="r">Касса</th><th class="r">Заказов</th><th class="r">Ср. чек</th><th>Доля</th><th class="r">Лучший день</th></tr></thead><tbody>
+    ${L.map(m => { const i = M.indexOf(m) + 1, bd = Object.entries(m.days).sort((a, z) => z[1][0] - a[1][0])[0];
+      return `<tr class="${m.sum ? '' : 'zero'}"><td><span class="pl ${m.sum && i <= 3 ? 'g' + i : ''}">${i}</span></td>
+      <td><div class="who"><span class="av" ${m.photo ? `style="background-image:url('${esc(m.photo)}')"` : ''}>${m.photo ? '' : esc(m.name.split(' ').map(x => x[0]).slice(0, 2).join(''))}</span><b>${esc(m.name)}</b></div></td>
+      <td>${m.sectorName ? `<span class="chip">${esc(m.sectorName)}</span>` : '—'}</td><td class="r num"><b>${money(m.sum)}</b></td><td class="r num">${m.cnt}</td>
+      <td class="r num">${m.cnt ? money(m.sum / m.cnt) : '—'}</td><td><span class="sh" style="width:${Math.round(m.sum / max * 120)}px"></span><span class="num" style="color:var(--mut)">${tot.sum ? (m.sum / tot.sum * 100).toFixed(1) + '%' : ''}</span></td>
+      <td class="r num" style="color:var(--mut)">${bd ? `${fmtD(bd[0])} · ${short(bd[1][0])}` : '—'}</td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Нет менеджеров</div>';
+  // история по дням
+  const days = R.days.slice().reverse();
+  const dayTot = k => ST.sector ? ((S0 && S0.days[k]) || [0, 0]) : (R.total.days[k] || [0, 0]);
+  const best = k => { let b = null; for (const m of M) { const v = (m.days[k] || [0])[0]; if (v > 0 && (!b || v > b.v)) b = { n: m.name, v }; } return b; };
+  if (ST.hv === 'sec') {
+    const SC = ST.sector ? R.sectors.filter(s => s.id === ST.sector) : R.sectors;
+    $('#hist').innerHTML = `<table><thead><tr><th>День</th><th class="r">Касса</th><th class="r">Заказов</th><th>Лучший менеджер</th>${SC.map(s => `<th class="r">${esc(s.name)}</th>`).join('')}</tr></thead><tbody>
+      ${days.map(k => { const t = dayTot(k), b = best(k); return `<tr class="day ${k === R.today ? 'today' : ''}" data-d="${k}"><td>${fmtD(k)} <span style="color:var(--mut)">${wd(k)}</span></td>
+        <td class="r num"><b>${t[0] ? money(t[0]) : '—'}</b></td><td class="r num">${t[1] || '—'}</td><td>${b ? `${esc(b.n)} <span style="color:var(--mut)">· ${short(b.v)}</span>` : '<span style="color:var(--mut)">—</span>'}</td>
+        ${SC.map(s => { const v = (s.days[k] || [0, 0]); return `<td class="r num">${v[0] ? short(v[0]) + ` <span style="color:var(--mut)">(${v[1]})</span>` : '<span style="color:#47608a">—</span>'}</td>`; }).join('')}</tr>`; }).join('')}
+      <tr><td><b>Итого</b></td><td class="r num"><b>${money(tot.sum)}</b></td><td class="r num"><b>${tot.cnt}</b></td><td></td>${SC.map(s => `<td class="r num"><b>${short(s.sum)}</b></td>`).join('')}</tr></tbody></table>`;
+  } else {
+    const ML = M.filter(m => m.sum > 0);
+    $('#hist').innerHTML = ML.length ? `<table><thead><tr><th style="position:sticky;left:0;background:#0b1f52;z-index:2">Менеджер</th><th class="r">Итого</th>${days.map(k => `<th class="r day" data-d="${k}">${fmtD(k)}<br><span style="text-transform:none">${wd(k)}</span></th>`).join('')}</tr></thead><tbody>
+      ${ML.map(m => `<tr><td style="position:sticky;left:0;background:#0d2459"><b>${esc(m.name)}</b> <span class="chip">${esc(m.sectorName || '')}</span></td><td class="r num"><b>${short(m.sum)}</b></td>
+        ${days.map(k => { const v = m.days[k]; return `<td class="r num">${v ? short(v[0]) : '<span style="color:#47608a">·</span>'}</td>`; }).join('')}</tr>`).join('')}</tbody></table>` : '<div class="empty">Продаж за период нет</div>';
+  }
+  $('#hist').querySelectorAll('[data-d]').forEach(el => el.onclick = () => { const k = el.dataset.d; setPeriod(k, k, k === R.today ? 'today' : ''); scrollTo({ top: 0, behavior: 'smooth' }); });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-hv]'); if (!b) return; ST.hv = b.dataset.hv; document.querySelectorAll('[data-hv]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+$('#q').oninput = e => { ST.q = e.target.value; render(); };
+load();
+</script>
+</body>
+</html>
