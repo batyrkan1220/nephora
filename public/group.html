@@ -80,7 +80,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120vh 
 .st small{display:block;font-size:1.2vh;color:var(--mut);white-space:nowrap}
 .st b{display:block;font-size:1.7vh;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ml{flex:1;min-height:0;padding:.3vh .5vw .5vh;overflow:hidden}
-.mh2,.mr2{display:grid;grid-template-columns:1.7em minmax(6em,1fr) 1.8em 2.3em 4.2em;gap:.3em;align-items:center}
+.mh2,.mr2{display:grid;grid-template-columns:1.7em minmax(5.5em,1fr) 1.8em 2.6em 2.3em 4.2em;gap:.3em;align-items:center}
 .mh2{font-size:.72em;color:var(--mut);text-transform:uppercase;letter-spacing:.02em;padding:.3em .2em;border-bottom:1px solid var(--line)}
 .mh2 span:nth-child(n+3){text-align:right}
 .mr2{padding:0 .2em;border-bottom:1px solid rgba(80,160,255,.1);white-space:nowrap}
@@ -154,7 +154,7 @@ function render() {
     <div class="kpi"><small>Касса сегодня</small><b>${short(td[0])}</b><span>${td[1]} заказ.</span></div>
     <div class="kpi"><small>Заказов</small><b>${tot.cnt}</b><span>ср. чек ${short(tot.avg)} · ${(tot.cnt / Math.max(1, R.days.length)).toFixed(1)}/день</span></div>
     <div class="kpi"><small>Выкуп</small><b>${tot.vykup == null ? '—' : tot.vykup + '%'}</b><span>выкуплено ${tot.won} · отказ ${tot.lost}</span></div>
-    <div class="kpi"><small>Разговоры</small><b>${tot.calls}</b><span>${tot.talk} мин · ${tot.conv == null ? '' : 'заказ из ' + Math.round(100 / Math.max(.1, tot.conv)) + ' разг.'}</span></div>
+    <div class="kpi"><small>Звонки · дозвоны</small><b>${tot.dials} · ${tot.calls}</b><span>${tot.talk} мин разговора${tot.dials ? ' · дозвон ' + Math.round(tot.calls / tot.dials * 100) + '%' : ''}</span></div>
     <div class="kpi"><small>Менеджеры</small><b>${withS} / ${M.length}</b><span>с заказами · без заказов ${M.length - withS}</span></div>`;
   // секторы колонками; под каждым — все его менеджеры (с заказами сверху, без заказов ниже отдельно)
   const rank = Object.fromEntries(M.filter(m => m.sum > 0).map((m, i) => [m.uid, i + 1]));
@@ -166,18 +166,18 @@ function render() {
   grid.innerHTML = SEC.map((x, si) => { const ms = M.filter(m => (m.sector || '') === x.id), on = ms.filter(m => m.sum > 0), off = ms.filter(m => !m.sum);
     const p = x.plan ? x.sum / x.plan * 100 : null, f = x.plan && x.forecast ? Math.round(x.forecast / x.plan * 100) : null;
     const nm = (m) => { const t = String(m.name || ''), sn = String(m.sectorName || ''); return sn && t.endsWith(' ' + sn) ? t.slice(0, -sn.length - 1) : t; };
-    const row = (m, z) => `<div class="mr2 ${z ? 'z' : ''}"><span class="p ${!z && rank[m.uid] <= 3 ? 'g' + rank[m.uid] : ''}">${z ? '' : rank[m.uid]}</span><span class="n">${esc(nm(m))}${m.tSum ? `<em>+${short(m.tSum)}</em>` : ''}</span><span class="c">${m.cnt || ''}</span><span class="c ${!m.calls ? 'lo' : ''}">${m.calls}</span><span class="v">${m.sum ? short(m.sum) : '0'}</span></div>`;
+    const row = (m, z) => `<div class="mr2 ${z ? 'z' : ''}"><span class="p ${!z && rank[m.uid] <= 3 ? 'g' + rank[m.uid] : ''}">${z ? '' : rank[m.uid]}</span><span class="n">${esc(nm(m))}${m.tSum ? `<em>+${short(m.tSum)}</em>` : ''}</span><span class="c">${m.cnt || ''}</span><span class="c ${!m.dials ? 'lo' : ''}">${m.dials}</span><span class="c">${m.calls}</span><span class="v">${m.sum ? short(m.sum) : '0'}</span></div>`;
     return `<div class="sc ${si === 0 && x.sum ? 'lead' : ''}"><div class="sch">
       <div class="t"><b>${si === 0 && x.sum ? '👑 ' : ''}${esc(x.name)}</b></div>
       <div class="k">${short(x.sum)}</div><div class="sub2">продают ${x.selling} из ${x.managers}</div>
       ${p != null ? `<div class="pr"><div class="pbar ${p >= 100 ? 'ok' : ''}"><i style="width:${Math.min(100, p)}%"></i></div><b>${Math.floor(p)}%</b> из ${short(x.plan)}</div>` : '<div class="pr">&nbsp;</div>'}
       <div class="st"><div><small>сегодня</small><b>${short(x.tSum)}</b></div><div><small>заказов</small><b>${x.cnt}</b></div><div><small>ср. чек</small><b>${short(x.avg)}</b></div><div><small>${f != null ? 'прогноз' : 'выкуп'}</small><b style="${f != null ? `color:${f >= 100 ? 'var(--good)' : f >= 85 ? '#fbbf24' : '#ff9b9b'}` : ''}">${f != null ? f + '%' : x.vykup == null ? '—' : x.vykup + '%'}</b></div></div></div>
-      <div class="ml"><div class="mh2"><span>#</span><span>Менеджер</span><span>Зак</span><span>Зв</span><span>Касса</span></div>
+      <div class="ml"><div class="mh2"><span>#</span><span>Менеджер</span><span>Зак</span><span>Звон</span><span>Дозв</span><span>Касса</span></div>
       ${on.map(m => row(m, false)).join('')}${off.length ? `<div class="zl">без заказов · ${off.length}</div>` + off.map(m => row(m, true)).join('') : ''}</div></div>`; }).join('');
   // размер шрифта списков — чтобы самый длинный сектор влез целиком
   requestAnimationFrame(() => { const L = [...grid.querySelectorAll('.ml')]; if (!L.length) return;
     const H = Math.min(...L.map(e => e.clientHeight)), W = Math.min(...L.map(e => e.clientWidth));
-    const lines = maxRows + 2.4, byH = H / lines / 1.32, byW = W / 18.5;
+    const lines = maxRows + 2.4, byH = H / lines / 1.32, byW = W / 20.5;
     const fs = Math.max(7, Math.min(innerHeight * .022, byH, byW));
     L.forEach(e => { e.style.fontSize = fs + 'px'; e.querySelectorAll('.mr2').forEach(r => r.style.height = (fs * 1.32) + 'px'); }); });
   // история по дням

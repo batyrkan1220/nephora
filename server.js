@@ -295,7 +295,7 @@ function groupApi(res, url, scope) {
   const A = AN.allowedUids(c, scope, {}), secName = Object.fromEntries((c.deps || []).map(d => [String(d.id), d.name]));
   const deals = inR.filter(d => mem.has(d.uid) && A.has(d.uid));
   const days = []; for (let k = from; k <= to; k = C.addDays(k, 1)) days.push(k);
-  const row = () => ({ sum: 0, cnt: 0, days: {}, tSum: 0, tCnt: 0, won: 0, lost: 0, wonSum: 0, calls: 0, talk: 0, big: 0 });
+  const row = () => ({ sum: 0, cnt: 0, days: {}, tSum: 0, tCnt: 0, won: 0, lost: 0, wonSum: 0, dials: 0, calls: 0, talk: 0, big: 0 });
   const add = (r, d) => { r.sum += d.sum; r.cnt++; if (d.sum > r.big) r.big = d.sum; const x = r.days[d.dk] || (r.days[d.dk] = [0, 0]); x[0] += d.sum; x[1]++;
     if (d.dk === today) { r.tSum += d.sum; r.tCnt++; }
     const w = wh.byId('deal', d.id), v = w ? C.vykupOf(w, c.settings) : ''; if (v === 'won') { r.won++; r.wonSum += d.sum; } else if (v === 'lost') r.lost++; };
@@ -305,10 +305,11 @@ function groupApi(res, url, scope) {
   c.users.filter(u => u.active && A.has(u.id) && sec(u.id) && !off.has(sec(u.id)) && !excl.has(String(u.id))).forEach(u => { byU[u.id] = row(); });
   [...mem].filter(id => A.has(id)).forEach(id => { byU[id] = byU[id] || row(); });
   for (const d of deals) { add(byU[d.uid] || (byU[d.uid] = row()), d); add(byS[sec(d.uid)] || (byS[sec(d.uid)] = row()), d); add(tot, d); }
-  // звонки за период: разговоры (дозвон, от 20 с) и минуты
+  // звонки за период — фактически, как на странице «Звонки»: все звонки (наборы и входящие), дозвоны (ответили) и минуты разговора
   for (const cl of wh.all('call')) {
-    if (cl.d < from || cl.d > to || !byU[cl.uid] || cl.dur < 20 || cl.code !== '200') continue;
-    for (const r of [byU[cl.uid], byS[sec(cl.uid)] || (byS[sec(cl.uid)] = row()), tot]) { r.calls++; r.talk += cl.dur; }
+    if (cl.d < from || cl.d > to || !byU[cl.uid]) continue;
+    const okc = cl.code === '200' && cl.dur > 0;
+    for (const r of [byU[cl.uid], byS[sec(cl.uid)] || (byS[sec(cl.uid)] = row()), tot]) { r.dials = (r.dials || 0) + 1; if (okc) { r.calls++; r.talk += cl.dur; } }
   }
   const fin = r => ({ ...r, avg: r.cnt ? Math.round(r.sum / r.cnt) : 0, vykup: r.won + r.lost ? Math.round(r.won / (r.won + r.lost) * 100) : null, talk: Math.round(r.talk / 60), conv: r.calls ? Math.round(r.cnt / r.calls * 1000) / 10 : null });
   const managers = Object.entries(byU).map(([uid, r]) => { const i = C.userInfo(uid, c), s_ = sec(uid);
