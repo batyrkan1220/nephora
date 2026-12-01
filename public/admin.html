@@ -619,7 +619,8 @@ const api = async (url, opt = {}) => {
 
 let S = null, cfg = null, saved = '', dirty = false;
 const sectors = () => { const root = S.deps.find(d => !d.parent); return root ? S.deps.filter(d => d.parent === root.id) : []; };
-const companyPlan = b => Object.values((b && b.sectorPlans) || {}).reduce((a, v) => a + (+v || 0), 0);
+// только действующие секторы: план удалённого/переименованного в Bitrix24 отдела оставался в настройках и попадал в сумму
+const companyPlan = b => { const P = (b && b.sectorPlans) || {}, ids = sectors().map(d => String(d.id)); return ids.reduce((a, id) => a + (+P[id] || 0), 0); };
 const PRESET = {
   commissionMode: 'total', eliteFrom: 800000,
   commission: [{ from: 0, to: 500000, pct: 10, premium: 0 }, { from: 500000, to: 800000, pct: 12, premium: 0 }, { from: 800000, to: 1500000, pct: 14, premium: 10000 },
