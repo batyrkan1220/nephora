@@ -77,7 +77,7 @@ h2{font-size:clamp(27px,3vw,38px);line-height:1.18;margin:0 0 14px;color:var(--n
 .plant h3 small{display:block;font-size:13px;color:#8a97ad;font-weight:500;font-style:italic;margin-top:2px}
 .alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .split{display:grid;grid-template-columns:.92fr 1.08fr;gap:56px;align-items:center}
-.split img{border-radius:28px;aspect-ratio:4/5;object-fit:cover;object-position:0 0;width:100%;background:#e8eee6;box-shadow:0 30px 60px -24px rgba(15,42,92,.3)}
+.split picture{display:block}.split img{border-radius:28px;aspect-ratio:4/5;object-fit:cover;object-position:0 0;width:100%;background:#e8eee6;box-shadow:0 30px 60px -24px rgba(15,42,92,.3)}
 .split h2,.split .kicker{text-align:left}
 .list{list-style:none;padding:0;margin:0 0 24px}
 .list li{position:relative;padding:12px 0 12px 44px;border-bottom:1px dashed var(--line);font-weight:500}
@@ -207,7 +207,7 @@ footer .lg{background-color:#fff;border-radius:12px;width:120px;height:66px;back
 </div></section>
 
 <section id="kimge" class="alt"><div class="w split">
-  <img src="/site/people2.jpg" alt="NEPHORA" loading="lazy" style="object-position:50% 20%" onerror="if(!this.dataset.f){this.dataset.f=1;this.style.objectPosition='0 0';this.src='/site/people.jpg'}else this.style.display='none'">
+  <picture><source srcset="/woman.webp" type="image/webp"><img src="/woman.jpg" alt="NEPHORA өнімін ұстап тұрған әйел" loading="lazy" width="1200" height="1200" style="object-position:30% 30%"></picture>
   <div>
     <span class="kicker">Кімге</span>
     <h2>Кімге арналған?</h2>
