@@ -562,6 +562,8 @@ async function handle(req, res) {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Set-Cookie': `tvs=${x.sid}; Path=/; Max-Age=157680000; HttpOnly; SameSite=Lax` });
     return res.end(JSON.stringify({ ok: true }));
   }
+  if (p === '/robots.txt') return send(res, 200, 'User-agent: *\nAllow: /$\nAllow: /bottle\nAllow: /woman\nAllow: /nephora-logo\nDisallow: /admin\nDisallow: /api/\nDisallow: /tv\nDisallow: /group\nDisallow: /b/\nDisallow: /office\nDisallow: /zavod\nDisallow: /ai\nDisallow: /tvpair/\nSitemap: https://nephora.kz/sitemap.xml\n', 'text/plain; charset=utf-8');
+  if (p === '/sitemap.xml') return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>https://nephora.kz/</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority><image:image><image:loc>https://nephora.kz/bottle.png</image:loc></image:image><image:image><image:loc>https://nephora.kz/woman.jpg</image:loc></image:image></url></urlset>`, 'application/xml; charset=utf-8');
   // публичная главная страница nephora.kz — о продукте (на казахском); кабинет — /admin
   if (p === '/' || p === '/index.html') return file(res, 'site.html');
   if ((m = p.match(/^\/site\/(\w+)\.jpg$/))) {
