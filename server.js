@@ -655,6 +655,7 @@ async function handle(req, res) {
     return res.end(fs.readFileSync(path.join(PUB, 'logo.png')));
   }
   if (p === '/img') return imgProxy(url.searchParams.get('u') || '', res);
+  if (p === '/jssip.min.js') { res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }); return res.end(fs.readFileSync(path.join(PUB, 'jssip.min.js'))); }
   if (p === '/sale.mp3' || p === '/overtake.mp3') {
     res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=86400' });
     return res.end(fs.readFileSync(path.join(PUB, p.slice(1))));
@@ -1040,6 +1041,24 @@ async function handle(req, res) {
     const A = AN.allowedUids(c, scope, { sector: q.get('sector') || '', uid: q.get('uid') || '' });
     const nm = id => (cfg.managers[id] || {}).name || (c.userMap[id] || {}).name || ('ID ' + id);
     return send(res, 200, { ...cai.summary(id => A.has(id), q.get('from') || C.monthRange(today).from, q.get('to') || today, nm), status: (({ settings, ready, doneToday, total }) => ({ on: settings.on, ready, doneToday, total }))(cai.status()) });
+  }
+  // браузерный телефон: Asterisk (Tele2 SIP) через WebRTC. Каждому пользователю — своя линия 101–130,
+  // пароль линии = HMAC(PBX_SECRET), тот же расчёт в deploy/pbx/setup.sh
+  if (p === '/api/admin/pbx/config') {
+    const sec = process.env.PBX_SECRET, ws = process.env.PBX_WSS;
+    if (!sec || !ws) return send(res, 200, { ready: false });
+    const key = String(user.id || user.login || 'owner'), map = store.get('pbx:ext') || {};
+    let ext = map[key];
+    if (!ext) {
+      const used = new Set(Object.values(map));
+      for (let e = 101; e <= 130; e++) if (!used.has(e)) { ext = e; break; }
+      if (!ext) return send(res, 200, { ready: false, error: 'Нет свободных линий' });
+      await store.set('pbx:ext', { ...map, [key]: ext });
+    }
+    let domain = ''; try { domain = new URL(ws.replace(/^ws/, 'http')).hostname; } catch {}
+    const pass = crypto.createHmac('sha256', sec).update('ext:' + ext).digest('hex').slice(0, 24);
+    res.setHeader('Cache-Control', 'no-store');
+    return send(res, 200, { ready: true, ws, domain, ext: String(ext), pass, name: user.name || '' });
   }
   if (p === '/api/admin/callai/settings') {
     if (req.method === 'POST') { await cai.setKeys(JSON.parse(await readBody(req, 1e4))); }

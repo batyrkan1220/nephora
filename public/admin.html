@@ -557,6 +557,28 @@ body{background:#EEF0F7}
 .lostb b{display:block;color:#B91C1C;font-size:16px}.lostb span{color:#7F1D1D;font-size:13px}
 .pill.lo{background:#FEE2E2;color:#B91C1C}.lostw{font-size:12.5px;color:#B91C1C;max-width:340px;margin-bottom:3px}
 @media (max-width:1200px){.floor{grid-template-columns:repeat(2,1fr)}}
+
+/* браузерный телефон */
+.ph-wrap{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:18px;align-items:start}
+.ph-st{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted2);margin-bottom:14px}
+.ph-st i{width:9px;height:9px;border-radius:50%;background:var(--muted)}.ph-st i.ok{background:var(--green)}.ph-st i.bad{background:var(--red)}.ph-st i.wait{background:var(--yellow)}
+.ph-num{width:100%;font-size:26px;font-weight:600;letter-spacing:.02em;text-align:center;border:1px solid var(--line);border-radius:14px;padding:14px 12px;background:var(--soft);color:var(--ink);outline:none}
+.ph-num:focus{border-color:var(--blue)}
+.ph-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.ph-pad button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px 0;font-size:22px;font-weight:600;color:var(--ink);cursor:pointer;line-height:1}
+.ph-pad button small{display:block;font-size:10px;color:var(--muted);font-weight:500;letter-spacing:.12em;margin-top:4px;min-height:12px}
+.ph-pad button:active{background:var(--soft)}
+.ph-act{display:flex;gap:10px}
+.ph-act button{flex:1;border:0;border-radius:14px;padding:15px 0;font-size:16px;font-weight:600;color:#fff;cursor:pointer}
+.ph-call{background:var(--green)}.ph-hang{background:var(--red)}.ph-ans{background:var(--green)}
+.ph-call:disabled{opacity:.45;cursor:default}
+.ph-sub{display:flex;gap:8px;margin-top:10px}.ph-sub button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 0;font-weight:600;cursor:pointer;color:var(--ink)}.ph-sub button.on{background:var(--ink);color:#fff}
+.ph-cur{text-align:center;padding:10px 0 4px}.ph-cur b{display:block;font-size:22px}.ph-cur span{color:var(--muted2);font-size:13px}
+.ph-log{width:100%;border-collapse:collapse;font-size:13.5px}.ph-log td{padding:10px 6px;border-bottom:1px solid var(--line)}.ph-log td:last-child{text-align:right}
+.ph-log a{color:var(--blue);cursor:pointer;text-decoration:none;font-weight:600}
+.ph-mini{position:fixed;right:18px;bottom:18px;z-index:90;background:var(--ink);color:#fff;border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 14px 34px rgba(15,18,34,.3);font-size:13px}
+.ph-mini button{border:0;border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer;color:#fff}
+@media(max-width:860px){.ph-wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -567,6 +589,7 @@ body{background:#EEF0F7}
     <a href="#/" data-r="home"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg></span>Главная</a>
     <a href="/group" data-r="group"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Касса группы</a>
     <a href="#/calls" data-r="calls"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-2a9 9 0 0118 0v2"/><rect x="2.5" y="14" width="5" height="7" rx="2"/><rect x="16.5" y="14" width="5" height="7" rx="2"/></svg></span>Звонки и оценка</a>
+    <a href="#/phone" data-r="phone"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg></span>Телефон</a>
     <a href="#/activity" data-r="activity"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>Активность</a>
     <a href="#/ai" data-r="ai"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 16h5"/></svg></span>AI-ассистент</a>
     <a href="#/settings" data-r="settings" data-own="1"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 010-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 014 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 010 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg></span>Настройки</a>
@@ -2075,12 +2098,112 @@ pages.users = () => {
   const del = $('#uDel'); if (del) del.onclick = async () => { if (!confirm('Удалить аккаунт «' + u.name + '»?')) return; await api('/api/admin/users/' + u.id, { method: 'DELETE' }); UE.edit = null; await loadState(); route(); toast('Удалено'); };
 };
 
+
+/* ===== браузерный телефон (Tele2 SIP через Asterisk/WebRTC) ===== */
+const PH = { cfg: null, ua: null, sess: null, st: 'off', err: '', num: '', peer: '', dir: '', t0: 0, muted: false, timer: null,
+  log: (() => { try { return JSON.parse(localStorage.getItem('ph:log') || '[]'); } catch { return []; } })() };
+const phNorm = v => { let d = String(v || '').replace(/\D/g, ''); if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1); if (d.length === 10) d = '7' + d; return d; };
+const phFmt = v => { const d = phNorm(v); return d.length === 11 ? `+${d[0]} ${d.slice(1, 4)} ${d.slice(4, 7)} ${d.slice(7, 9)} ${d.slice(9)}` : (v || ''); };
+const phDur = () => { const s = Math.max(0, Math.round((Date.now() - PH.t0) / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const phAudio = () => { let a = document.getElementById('phAudio'); if (!a) { a = document.createElement('audio'); a.id = 'phAudio'; a.autoplay = true; document.body.appendChild(a); } return a; };
+const phSaveLog = (r) => { PH.log.unshift(r); PH.log = PH.log.slice(0, 30); try { localStorage.setItem('ph:log', JSON.stringify(PH.log)); } catch {} };
+function phRender() {
+  const mini = document.getElementById('phMini');
+  const inCall = !!PH.sess;
+  if (location.hash.split('/')[1] !== 'phone') {
+    if (inCall) {
+      const html = `<span>${PH.dir === 'in' && PH.st === 'ring' ? '📞 Входящий' : '🟢 ' + (PH.st === 'talk' ? phDur() : 'Вызов…')}</span><b>${esc(phFmt(PH.peer))}</b>${PH.dir === 'in' && PH.st === 'ring' ? '<button style="background:var(--green)" onclick="phAnswer()">Ответить</button>' : ''}<button style="background:var(--red)" onclick="phHang()">Завершить</button><button style="background:#2b3150" onclick="location.hash=\'#/phone\'">Открыть</button>`;
+      if (mini) mini.innerHTML = html; else { const d = document.createElement('div'); d.id = 'phMini'; d.className = 'ph-mini'; d.innerHTML = html; document.body.appendChild(d); }
+    } else if (mini) mini.remove();
+    return;
+  }
+  if (mini) mini.remove();
+  const v = $('#view'); if (!v) return;
+  if (PH.cfg && !PH.cfg.ready) {
+    v.innerHTML = `<div class="card"><h3>Телефон ещё не подключён</h3><p class="hint">${esc(PH.cfg.error || 'Нужен сервер телефонии (Asterisk) с линией Tele2 и переменные PBX_WSS и PBX_SECRET в Render. Скрипт установки: deploy/pbx/setup.sh.')}</p></div>`; return;
+  }
+  const stTxt = { off: ['', 'Подключение…'], wait: ['wait', 'Подключение к линии…'], ok: ['ok', 'Линия готова · внутр. ' + (PH.cfg ? PH.cfg.ext : '')], bad: ['bad', 'Нет связи с АТС' + (PH.err ? ': ' + PH.err : '')], call: ['ok', 'Вызов…'], ring: ['wait', PH.dir === 'in' ? 'Входящий звонок' : 'Идёт вызов…'], talk: ['ok', 'Разговор ' + phDur()] }[PH.st] || ['', ''];
+  const keys = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', '+'], ['#', '']];
+  const busy = inCall;
+  const left = `<div class="card"><div class="ph-st"><i class="${stTxt[0]}"></i>${esc(stTxt[1])}</div>
+    ${busy ? `<div class="ph-cur"><b>${esc(phFmt(PH.peer))}</b><span>${PH.st === 'talk' ? 'Разговор · ' + phDur() : PH.dir === 'in' ? 'Входящий звонок' : 'Вызов…'}</span></div>` : `<input id="phNum" class="ph-num" inputmode="tel" autocomplete="off" placeholder="+7 7__ ___ __ __" value="${esc(PH.num)}">`}
+    <div class="ph-pad">${keys.map(([k, l]) => `<button data-k="${k}">${k}<small>${l}</small></button>`).join('')}</div>
+    <div class="ph-act">${busy ? (PH.dir === 'in' && PH.st === 'ring' ? '<button class="ph-ans" id="phAns">Ответить</button>' : '') + '<button class="ph-hang" id="phHang">Завершить</button>' : `<button class="ph-call" id="phCall" ${PH.st === 'ok' ? '' : 'disabled'}>Позвонить</button>`}</div>
+    ${busy && PH.st === 'talk' ? `<div class="ph-sub"><button id="phMute" class="${PH.muted ? 'on' : ''}">${PH.muted ? 'Микрофон выкл.' : 'Микрофон'}</button><button id="phDel" style="display:none"></button></div>` : busy ? '' : '<div class="ph-sub"><button id="phDel">⌫ Стереть</button></div>'}</div>`;
+  const right = `<div class="card"><h3>Последние звонки</h3><p class="hint">Звонки идут с номера Tele2 и записываются на АТС. История — в этом браузере.</p>
+    ${PH.log.length ? `<table class="ph-log">${PH.log.map((r, i) => `<tr><td>${r.dir === 'in' ? '↙' : '↗'} ${esc(phFmt(r.num))}</td><td style="color:var(--muted2)">${new Date(r.t).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</td><td style="color:var(--muted2)">${r.dur || (r.ok ? '' : 'не отвечен')}</td><td><a data-redial="${i}">Позвонить</a></td></tr>`).join('')}</table>` : '<p class="hint">Пока звонков нет.</p>'}</div>`;
+  v.innerHTML = `<div class="ph-wrap">${left}${right}</div>`;
+  const inp = $('#phNum');
+  if (inp) { inp.oninput = () => { PH.num = inp.value; }; inp.onkeydown = e => { if (e.key === 'Enter') phCall(); }; }
+  v.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (PH.sess && PH.st === 'talk') { try { PH.sess.sendDTMF(k); } catch {} return; }
+    if (inp) { PH.num = (inp.value || '') + k; inp.value = PH.num; inp.focus(); }
+  });
+  const c = $('#phCall'); if (c) c.onclick = () => phCall();
+  const h = $('#phHang'); if (h) h.onclick = () => phHang();
+  const an = $('#phAns'); if (an) an.onclick = () => phAnswer();
+  const mu = $('#phMute'); if (mu) mu.onclick = () => { if (!PH.sess) return; PH.muted ? PH.sess.unmute() : PH.sess.mute(); PH.muted = !PH.muted; phRender(); };
+  const d = $('#phDel'); if (d && d.textContent) d.onclick = () => { PH.num = PH.num.slice(0, -1); phRender(); };
+  v.querySelectorAll('[data-redial]').forEach(a => a.onclick = () => { PH.num = phFmt(PH.log[+a.dataset.redial].num); phRender(); });
+}
+async function phInit() {
+  if (PH.ua || PH.st === 'wait') return;
+  try { PH.cfg = await api('/api/admin/pbx/config'); } catch (e) { PH.cfg = { ready: false, error: 'Ошибка: ' + e.message }; }
+  if (!PH.cfg.ready) return phRender();
+  if (!window.JsSIP) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/jssip.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  PH.st = 'wait'; phRender();
+  const sock = new JsSIP.WebSocketInterface(PH.cfg.ws);
+  const ua = new JsSIP.UA({ sockets: [sock], uri: `sip:${PH.cfg.ext}@${PH.cfg.domain}`, password: PH.cfg.pass, display_name: PH.cfg.name || PH.cfg.ext, register: true, session_timers: false });
+  PH.ua = ua;
+  ua.on('registered', () => { PH.st = PH.sess ? PH.st : 'ok'; PH.err = ''; phRender(); });
+  ua.on('registrationFailed', e => { PH.st = 'bad'; PH.err = e.cause || ''; phRender(); });
+  ua.on('disconnected', () => { if (!PH.sess) { PH.st = 'bad'; PH.err = 'соединение'; phRender(); } });
+  ua.on('newRTCSession', e => {
+    const s = e.session;
+    if (e.originator === 'remote') {
+      if (PH.sess) { s.terminate({ status_code: 486 }); return; }
+      PH.dir = 'in'; PH.peer = s.remote_identity.uri.user || ''; phBind(s); PH.st = 'ring'; phRender();
+      try { new Notification('Входящий звонок', { body: phFmt(PH.peer) }); } catch {}
+    }
+  });
+  ua.start();
+}
+function phBind(s) {
+  PH.sess = s; PH.muted = false;
+  const rec = { num: PH.peer, dir: PH.dir, t: Date.now(), ok: false, dur: '' };
+  s.on('peerconnection', ev => { ev.peerconnection.addEventListener('track', t => { phAudio().srcObject = t.streams[0]; }); });
+  s.on('progress', () => { PH.st = 'ring'; phRender(); });
+  s.on('confirmed', () => {
+    PH.st = 'talk'; PH.t0 = Date.now(); rec.ok = true;
+    const pc = s.connection; if (pc && pc.getReceivers) { const ms = new MediaStream(); pc.getReceivers().forEach(r => r.track && ms.addTrack(r.track)); phAudio().srcObject = ms; }
+    clearInterval(PH.timer); PH.timer = setInterval(phRender, 1000); phRender();
+  });
+  const end = (e) => { clearInterval(PH.timer); if (rec.ok) rec.dur = phDur(); phSaveLog(rec); PH.sess = null; PH.st = PH.ua && PH.ua.isRegistered() ? 'ok' : 'bad';
+    if (e && e.cause && !rec.ok && e.cause !== 'Canceled' && e.cause !== 'Terminated') toast('Звонок не состоялся: ' + e.cause); phRender(); };
+  s.on('ended', end); s.on('failed', end);
+}
+async function phCall() {
+  const num = phNorm(PH.num);
+  if (num.length !== 11) return toast('Введите номер полностью: +7 7xx xxx xx xx');
+  if (!PH.ua || !PH.ua.isRegistered()) return toast('Линия ещё не готова');
+  try { await navigator.mediaDevices.getUserMedia({ audio: true }).then(st => st.getTracks().forEach(t => t.stop())); } catch { return toast('Разрешите доступ к микрофону в браузере'); }
+  PH.dir = 'out'; PH.peer = num; PH.st = 'call';
+  const s = PH.ua.call(`sip:+${num}@${PH.cfg.domain}`, { mediaConstraints: { audio: true, video: false }, pcConfig: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }, rtcOfferConstraints: { offerToReceiveAudio: true } });
+  phBind(s); phRender();
+}
+function phAnswer() { if (PH.sess) PH.sess.answer({ mediaConstraints: { audio: true, video: false }, pcConfig: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] } }); }
+function phHang() { if (PH.sess) try { PH.sess.terminate(); } catch {} }
+pages.phone = async () => { try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {} phRender(); await phInit(); phRender(); };
+addEventListener('hashchange', () => setTimeout(phRender, 0));
+
 /* ===== роутер ===== */
 const SECTIONS = [
   { id: 'home', title: 'Главная' },
   { id: 'sales', title: 'Продажи', tabs: [['list', 'Сделки'], ['funnel', 'Воронка и выкуп'], ['admin', 'С аккаунта «Админ»']] },
   { id: 'team', title: 'Команда', tabs: [['eff', 'Эффективность'], ['touch', 'Касания'], ['att', 'Посещаемость']] },
   { id: 'calls', title: 'Звонки и оценка' },
+  { id: 'phone', title: 'Телефон' },
   { id: 'money', title: 'Зарплата', tabs: [['payouts', 'Выплаты'], ['penalties', 'Штрафы', 1]] },
   { id: 'activity', title: 'Активность менеджеров' },
   { id: 'ai', title: 'AI-ассистент' },
@@ -2117,6 +2240,7 @@ function route() {
     team: () => { if (tab === 'att') { if (AT.view === 'setup') AT.view = 'day'; return pages.att(); } EFV.tab = tab === 'touch' ? 'touch' : 'index'; return pages.eff(); },
     calls: () => (a === 'wa' ? pages.wa() : pages.calls()),
     money: () => (tab === 'penalties' ? pages.penalties() : pages.payouts()),
+    phone: () => pages.phone(),
     ai: () => pages.ai(),
     activity: () => pages.activity(),
     factory: () => (tab === 'tasks' ? pages.factoryTasks() : pages.factory()),
