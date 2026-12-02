@@ -213,6 +213,35 @@ h1{font-weight:800;letter-spacing:-.025em}h2{font-weight:800}
   .split{gap:22px}
   .stat{gap:10px}
 }
+
+/* мобильный: ничего не вылезает за экран */
+@media(max-width:900px){
+  .hero .w>*,.split>*,.big>*,.comp>*,.grid>*{min-width:0}
+  .btn{white-space:normal;text-align:center;max-width:100%}
+  .big .cta .btn{flex:1 1 100%}
+  .stat{grid-template-columns:1fr 1fr}
+}
+@media(max-width:400px){
+  .w{padding:0 14px}
+  .big{padding:24px 16px}
+  .stat div{padding:12px 8px;font-size:13px}.stat b{font-size:19px}
+  h1{font-size:29px}
+  .chips li{font-size:13px;padding:7px 10px}
+  .badge{padding:8px 11px;font-size:12px}.badge b{font-size:16px}.badge span{font-size:20px!important}
+  .tel span{width:32px;height:32px}
+  .mbar .btn{font-size:15px;padding:13px 8px}
+}
+
+@media(max-width:560px){
+  #why .grid{grid-template-columns:1fr 1fr;gap:10px}
+  #why .card{display:block;padding:14px}
+  #why .card .ic{width:40px;height:40px;font-size:20px;margin-bottom:8px}
+  #why .card h3{font-size:15px}#why .card p{font-size:13px;line-height:1.45}
+  .rev{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rev .card{min-width:0;overflow-wrap:break-word}
+  .rev .card{padding:14px 6px}.rev .card b{font-size:19px}.rev .card p{font-size:12px;line-height:1.3}
+  .steps .card{padding:56px 18px 18px}
+  .final h2{font-size:24px}
+}
 </style>
 </head>
 <body>
@@ -261,7 +290,7 @@ h1{font-weight:800;letter-spacing:-.025em}h2{font-weight:800}
   <p class="sub">Бір кешенде — бірнеше өсімдік компоненті. Әр шөп дәстүрлі түрде несеп-жыныс жүйесін күтуге қолданылады.</p>
   <div class="comp">
     <div class="col"><div class="card plant"><div class="ic">🌼</div><h3>Алтыншыбық<small>Solidago</small></h3><p>Табиғи флавоноидтар мен сапониндер көзі. Дәстүрлі түрде зәр шығару жолдарын қолдауға қолданылады.</p></div><div class="card plant"><div class="ic">🌻</div><h3>Шайқурай<small>Hypericum</small></h3><p>Табиғи өсімдік компоненті, халық тәжірибесінде жиі пайдаланылатын шөп.</p></div><div class="card plant"><div class="ic">🌱</div><h3>Құс таран<small>Polygonum aviculare</small></h3><p>Кремнийге және табиғи антиоксиданттарға бай өсімдік.</p></div></div>
-    <div class="mid"><div class="ring"></div><picture><source srcset="/bottle2.webp?v=1796208619" type="image/webp"><img src="/bottle2.png?v=1796208619" alt="NEPHORA құрамы: алтыншыбық, шайқурай, құс таран, қайың бүршігі, жүгері шашақтары, андыз тамыры" loading="lazy" width="556" height="918"></picture><span class="pill">60 капсула · 6 өсімдік</span></div>
+    <div class="mid"><div class="ring"></div><picture><source srcset="/bottle2.webp?v=1796208619" type="image/webp"><img src="/bottle2.png?v=1796208619" alt="NEPHORA құрамы: алтыншыбық, шайқурай, құс таран, қайың бүршігі, жүгері шашақтары, андыз тамыры" loading="eager" width="556" height="918"></picture><span class="pill">60 капсула · 6 өсімдік</span></div>
     <div class="col"><div class="card plant"><div class="ic">🌳</div><h3>Қайың бүршігі<small>Betula</small></h3><p>Өсімдік тектес табиғи компонент, дәстүрлі түрде сұйықтықтың шығуын қолдау үшін қолданылады.</p></div><div class="card plant"><div class="ic">🌽</div><h3>Жүгері шашақтары<small>Stigmata maydis</small></h3><p>Несеп жүйесіне арналған шөп жиындарының кең тараған құрамдасы.</p></div><div class="card plant"><div class="ic">🪵</div><h3>Андыз тамыры<small>Inula helenium</small></h3><p>Өсімдік тектес табиғи компонент, халық медицинасында белгілі тамыр.</p></div></div>
   </div>
 </div>
@@ -318,7 +347,7 @@ h1{font-weight:800;letter-spacing:-.025em}h2{font-weight:800}
   <div class="rev">
     <div class="card"><b>190 мың+</b><p>Instagram-дағы жазылушы</p></div>
     <div class="card"><b>Барлық</b><p>Қазақстан өңірлеріне жеткізу</p></div>
-    <div class="card"><b>Халал</b><p>сертификатталған өнім</p></div>
+    <div class="card"><b>Халал</b><p>сертификаты бар</p></div>
   </div>
   <div class="cta" style="justify-content:center;margin-top:30px"><a class="btn o" href="https://www.instagram.com/nephora.kzz/" target="_blank" rel="noopener">Пікірлерді Instagram-да көру →</a></div>
 </div></section>
