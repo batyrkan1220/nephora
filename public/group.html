@@ -158,7 +158,7 @@ async function load() {
 function render() {
   const P = range(R.today);
   $('#per').innerHTML = Object.entries(P).map(([k, v]) => `<button class="chip ${preset === k ? 'on' : ''}" data-p="${k}">${v[2]}</button>`).join('');
-  $('#sub').textContent = (R.from === R.to ? `${fmtD(R.from)}, ${wd(R.from)}` : `${fmtD(R.from)} — ${fmtD(R.to)}`) + ' · обновлено ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  $('#sub').textContent = (R.from === R.to ? `${fmtD(R.from)}, ${wd(R.from)}` : `${fmtD(R.from)} — ${fmtD(R.to)}`) + ' · обновлено ' + hm();
   const tot = R.total, plan = R.sectors.reduce((a, s) => a + (s.plan || 0), 0), pct = plan ? tot.sum / plan * 100 : null;
   const td = R.total.days[R.today] || [0, 0], M = R.managers, withS = M.filter(m => m.sum > 0).length;
   const fc = R.sectors.reduce((a, s) => a + (s.forecast || 0), 0);
@@ -220,7 +220,9 @@ function fitNums() {
 }
 $('#per').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; preset = b.dataset.p; try { localStorage.setItem('grp:p', preset); } catch {} load(); };
 addEventListener('resize', () => { if (R) render(); });
-setInterval(() => { $('#clk').textContent = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); }, 1000);
+// часы и «обновлено» — по времени компании (Алматы, как и дни кассы), а не по часам телевизора
+const TZ = () => (R && R.tz) || 'Asia/Almaty', hm = () => new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: TZ() });
+setInterval(() => { $('#clk').textContent = hm(); }, 1000);
 load();
 /* полный экран: сразу пробуем; браузер не дал — «Нажмите OK», первое нажатие пульта/касание включает */
 (function () {

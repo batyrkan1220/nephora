@@ -333,7 +333,7 @@ function groupApi(res, url, scope) {
     return { id, name: secName[id] || id, plan, forecast: whole && plan ? Math.round(r.sum / wdGone * wdAll) : 0, managers: ms.length, selling: ms.filter(m => m.sum > 0).length,
       best: ms[0] && ms[0].sum ? { name: ms[0].name, sum: ms[0].sum } : null, ...r };
   }).sort((a, z) => z.sum - a.sum);
-  return send(res, 200, { from, to, today, month: M, days, total: fin(tot), sectors, managers });
+  return send(res, 200, { from, to, today, tz: c.settings.tz || 'Asia/Almaty', month: M, days, total: fin(tot), sectors, managers });
 }
 
 /* ===== вход на ТВ-табло: QR + пароль =====
