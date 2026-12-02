@@ -566,7 +566,7 @@ async function handle(req, res) {
   if (p === '/' || p === '/index.html') return file(res, 'site.html');
   if ((m = p.match(/^\/site\/(\w+)\.jpg$/))) {
     const x = store.get('site:img:' + m[1]); if (!x) return send(res, 404, 'нет');
-    res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' }); return res.end(Buffer.from(x, 'base64'));
+    res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': m[1].startsWith('gen_') ? 'no-store' : 'public, max-age=3600' }); return res.end(Buffer.from(x, 'base64'));
   }
   // ИИ завод — публичная ссылка без входа (только показ, данные выдуманные)
   if (p === '/office' || p === '/zavod' || p === '/ai') return file(res, 'office.html');
@@ -1058,6 +1058,33 @@ async function handle(req, res) {
     const id = String(JSON.parse(await readBody(req, 1e3) || '{}').id || ''); let n = 0;
     for (const sid of Object.keys(tvS().s)) if (id && sid.startsWith(id)) { delete tvS().s[sid]; n++; }
     await store.set('tv:sess', tvS()); return send(res, 200, { ok: true, n });
+  }
+  // фото для сайта nephora.kz — FLUX.1 schnell на Cloudflare Workers AI (как на iqtest.kz).
+  // Ключи: CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN в Render. Варианты → site:img:gen_N, «Поставить на сайт» → site:img:<slot>
+  if (p === '/api/admin/site/gen' && req.method === 'POST') {
+    if (!isOwner) return send(res, 403, { error: 'Доступно только владельцу' });
+    const acc = (process.env.CLOUDFLARE_ACCOUNT_ID || '').trim(), tok = (process.env.CLOUDFLARE_API_TOKEN || '').trim();
+    if (!acc || !tok) return send(res, 400, { error: 'Не заданы CLOUDFLARE_ACCOUNT_ID и CLOUDFLARE_API_TOKEN в Render' });
+    const b = JSON.parse(await readBody(req, 5e3) || '{}'), n = Math.min(4, Math.max(1, +b.n || 4)), prompt = String(b.prompt || '').slice(0, 1500);
+    if (!prompt) return send(res, 400, { error: 'Пустой промпт' });
+    const one = async i => {
+      const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(acc)}/ai/run/@cf/black-forest-labs/flux-1-schnell`, {
+        method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt, steps: 8, seed: Math.floor(Math.random() * 1e9) }), signal: AbortSignal.timeout(90e3) });
+      const j = await r.json().catch(() => ({})); const img = j && j.result && j.result.image;
+      if (!img) throw new Error('Cloudflare: ' + ((j.errors || [])[0] || {}).message || r.status);
+      await store.set('site:img:gen_' + i, img); return '/site/gen_' + i + '.jpg?v=' + Date.now();
+    };
+    const out = [], errs = [];
+    for (let i = 0; i < n; i++) { try { out.push(await one(i)); } catch (e) { errs.push(e.message); } }
+    return send(res, out.length ? 200 : 502, { images: out, error: errs[0] || '' });
+  }
+  if (p === '/api/admin/site/use' && req.method === 'POST') {
+    if (!isOwner) return send(res, 403, { error: 'Доступно только владельцу' });
+    const b = JSON.parse(await readBody(req, 1e3) || '{}'), from = String(b.from || ''), slot = String(b.slot || '');
+    if (!/^gen_\d$/.test(from) || !/^(people2|hero)$/.test(slot)) return send(res, 400, { error: 'bad' });
+    const x = store.get('site:img:' + from); if (!x) return send(res, 404, { error: 'Нет картинки' });
+    await store.set('site:img:' + slot, x); return send(res, 200, { ok: true });
   }
   // пауза / запуск ИИ-оценки: на паузе ElevenLabs и Claude не вызываются вовсе
   if (p === '/api/admin/callai/toggle' && req.method === 'POST') {

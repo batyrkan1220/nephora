@@ -1021,6 +1021,10 @@ pages.board = (id, tab = 'main') => {
           <div class="row3"><label class="f"><span>Показывать с</span>${inp(K + '.screen.promo.from', '', 'date')}</label><label class="f"><span>по (включительно)</span>${inp(K + '.screen.promo.to', '', 'date')}</label><label class="f"><span>Цвет</span>${inp(K + '.screen.promo.color', '#E53935', 'color')}</label></div></div>
         <label class="ck">${sw(K + '.screen.sound')} Звук продажи</label>
         <label class="f" style="max-width:240px;margin-top:8px"><span>Показ продажи, сек (3–60)</span>${inp(K + '.screen.popupSec', '8', 'number')}</label></div>`;
+    h += `<div class="card"><h3>Фото для сайта nephora.kz (FLUX)</h3><p class="hint">Рисует FLUX.1 через Cloudflare, как на iqtest.kz. Нужны CLOUDFLARE_ACCOUNT_ID и CLOUDFLARE_API_TOKEN в Render. Выберите вариант и поставьте на сайт.</p>
+      <textarea id="sgP" class="in" rows="4" style="width:100%">Photorealistic premium advertising photo: a warm smiling Kazakh woman in her late 50s, silver-gray hair in a neat low bun, small gold earrings, cream silk blouse, gently holding at chest level a small dark amber glass supplement jar with a shiny gold metal lid and a white label with navy blue and gold design, looking at the camera with a kind confident smile, soft natural window light, beige minimalist interior with green tropical plant leaves in the background, shallow depth of field, 85mm lens, natural skin texture, high detail, vertical portrait composition</textarea>
+      <p style="margin:10px 0"><button class="btn s" id="sgGo">🎨 Сгенерировать 4 варианта</button> <span class="hint" id="sgSt"></span></p>
+      <div id="sgOut" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px"></div></div>`;
   }
 
   if (tab === 'people') {
@@ -1074,6 +1078,12 @@ pages.board = (id, tab = 'main') => {
       b.disabled = true; try { await api('/api/admin/tv/kick', { method: 'POST', body: JSON.stringify({ id: b.dataset.kick }) }); toast('Устройство отключено'); tvLoad(); } catch (e) { toast(e.message); b.disabled = false; } });
   };
   tvLoad();
+  on('#sgGo', async () => { const b = $('#sgGo'), st = $('#sgSt'), out = $('#sgOut'); b.disabled = true; st.textContent = 'FLUX рисует… ~30–60 с'; out.innerHTML = '';
+    try { const r = await api0('/api/admin/site/gen', { method: 'POST', body: JSON.stringify({ prompt: $('#sgP').value, n: 4 }) });
+      st.textContent = r.error ? 'Часть вариантов не удалась: ' + r.error : 'Готово — выберите вариант';
+      out.innerHTML = r.images.map((u, i) => `<div><img src="${u}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px"><p style="margin:6px 0 0;display:flex;gap:6px"><button class="btn l s" data-use="gen_${i}" data-slot="people2">На сайт (женщина)</button></p></div>`).join('');
+      out.querySelectorAll('[data-use]').forEach(x => x.onclick = async () => { await api0('/api/admin/site/use', { method: 'POST', body: JSON.stringify({ from: x.dataset.use, slot: x.dataset.slot }) }); toast('Фото поставлено на сайт'); });
+    } catch (e) { st.textContent = 'Ошибка: ' + e.message; } b.disabled = false; });
   on('#tvOut', async () => { if (!confirm('Отключить все устройства? На каждом снова появится QR-код для входа.')) return; await api('/api/admin/tv/logout-all', { method: 'POST' }); toast('Все устройства отключены'); tvLoad(); });
   on('#copy', () => { navigator.clipboard.writeText(location.origin + '/b/' + b.key); toast('Ссылка скопирована'); });
   on('#rekey', () => { if (confirm('Старая ссылка перестанет работать на всех телевизорах. Сменить?')) { b.key = ''; setDirty(); toast('Нажмите «Сохранить» — появится новая ссылка'); route(); } });
