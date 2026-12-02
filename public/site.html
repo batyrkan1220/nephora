@@ -180,6 +180,22 @@ h1{font-weight:800;letter-spacing:-.025em}h2{font-weight:800}
   .split picture::after{right:10px;bottom:14px;font-size:13px}
 }
 @media(max-width:560px){.stage,.split img{border-width:6px}}
+
+/* мобильный: компактнее */
+@media(max-width:560px){
+  section{padding:44px 0}
+  .sub{margin-bottom:26px;font-size:15.5px}
+  .comp{grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}.comp .col{display:contents}.comp .mid{grid-column:1/-1}
+  .comp .card{display:block;padding:14px}
+  .comp .card .ic{width:40px;height:40px;font-size:20px;margin-bottom:8px}
+  .comp .card h3{font-size:15px}.comp .card p{font-size:13px;line-height:1.45}
+  .comp .mid img{height:240px}.comp .ring{width:210px;height:210px}
+  #why .card{padding:16px}
+  .list li{font-size:15px;padding:10px 0 10px 40px}
+  .big h2{font-size:24px}
+  .split{gap:22px}
+  .stat{gap:10px}
+}
 </style>
 </head>
 <body>
