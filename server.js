@@ -43,6 +43,27 @@ function wantedRange() {
   return { from, to, today };
 }
 
+/* ===== дата заказа «заморожена» =====
+   В Bitrix24 робот при переводе в «Курьерскую доставку» (ночью) переписывает «Дату заказа» на текущий день —
+   вчерашние заказы переезжали в «сегодня». Запоминаем первую увиденную дату заказа каждой сделки: позже её можно
+   только уменьшить (исправили опечатку вроде 24.12 → 01.12), а перенос вперёд игнорируется. */
+let DKL = null, dklDirty = false;
+const dkLock = () => DKL || (DKL = store.get('dk:lock') || {});
+function dkOf(id, dk) {
+  if (!dk) return dk; const L = dkLock(), k = L[id];
+  if (!k || dk < k) { L[id] = dk; dklDirty = true; return dk; }
+  return k;
+}
+function dkFix(deals) {
+  const L = dkLock();
+  // разово: 02.12.2026 ночью робот переписал дату у заказов 01.12 — возвращаем их в 01.12 (созданы до 02.12)
+  if (!store.get('dk:fix1202')) {
+    for (const d of deals) if (d.dk === '2026-12-02' && !L[d.id]) { const w = wh.byId('deal', d.id); if (w && w.crd && w.crd < '2026-12-02') { L[d.id] = '2026-12-01'; dklDirty = true; } }
+    store.set('dk:fix1202', Date.now()).catch(() => {});
+  }
+  for (const d of deals) { const k = dkOf(d.id, d.dk); if (k !== d.dk) { d.dkCrm = d.dk; d.dk = k; } }
+  if (dklDirty) { dklDirty = false; const cut = C.addDays(C.todayKey(cfg.settings.tz), -150); for (const [id, k] of Object.entries(L)) if (k < cut) delete L[id]; store.set('dk:lock', L).catch(() => {}); }
+}
 async function sync() {
   if (syncing) return syncing;
   syncing = (async () => {
@@ -54,6 +75,7 @@ async function sync() {
       const userMap = Object.fromEntries(users.map(u => [u.id, u]));
       const missing = [...new Set(deals.map(d => d.uid))].filter(id => !userMap[id]);
       if (missing.length) (await bx.users(missing)).forEach(u => { userMap[u.id] = u; users.push(u); });
+      dkFix(deals);
       // новые продажи → события для попапа
       const ids = new Set(deals.map(d => d.id));
       if (seen) {
@@ -290,7 +312,8 @@ function groupApi(res, url, scope) {
   if (to > today) to = today; if (from > to) from = to; if (C.addDays(from, 92) < to) from = C.addDays(to, -92);
   // касса: дни, что есть в живом кэше табло — из него; более ранние (прошлый месяц и т.д.) — из склада (сделки в кассовых стадиях по дате заказа)
   const cf = (cache.range && cache.range.from) || today, kassa = new Set((cfg.settings.stages || []).map(String));
-  const old = from < cf ? wh.all('deal').filter(d => d.od && d.od >= from && d.od < cf && d.od <= to && kassa.has(String(d.st))).map(d => ({ id: d.id, uid: d.uid, sum: d.sum, dk: d.od })) : [];
+  const odL = w => (dkLock()[w.id] && w.od && dkLock()[w.id] < w.od) ? dkLock()[w.id] : w.od;
+  const old = from < cf ? wh.all('deal').map(d => ({ d, od: odL(d) })).filter(({ d, od }) => od && od >= from && od < cf && od <= to && kassa.has(String(d.st))).map(({ d, od }) => ({ id: d.id, uid: d.uid, sum: d.sum, dk: od })) : [];
   const inR = [...old, ...c.deals.filter(d => d.dk >= from && d.dk <= to && d.dk >= cf)], mem = C.memberSet(b, c, inR);
   const A = AN.allowedUids(c, scope, {}), secName = Object.fromEntries((c.deps || []).map(d => [String(d.id), d.name]));
   const deals = inR.filter(d => mem.has(d.uid) && A.has(d.uid));
@@ -308,7 +331,7 @@ function groupApi(res, url, scope) {
   // выкуп: все заказы периода по дате заказа — и те, что потом ушли в отказ/возврат (из кассы они пропадают,
   // поэтому считать выкуп только по кассе нельзя — получалось 100%)
   for (const w of wh.all('deal')) {
-    if (!w.od || w.od < from || w.od > to || !byU[w.uid]) continue;
+    const wod = odL(w); if (!wod || wod < from || wod > to || !byU[w.uid]) continue;
     const v = C.vykupOf(w, c.settings);
     for (const r of [byU[w.uid], byS[sec(w.uid)] || (byS[sec(w.uid)] = row()), tot]) {
       r.ord = (r.ord || 0) + 1; if (v === 'won') { r.won++; r.wonSum += w.sum; } else if (v === 'lost') { r.lost++; r.lostSum = (r.lostSum || 0) + w.sum; } else r.wait = (r.wait || 0) + 1;
@@ -447,7 +470,7 @@ async function reportFor({ from, to, sector, boardId }, scope) {
 async function dealsFor(from, to) {
   const r = cache.range;
   if (r && from >= r.from && to <= r.to) return cache.deals;
-  return bx.deals(from, C.addDays(to, 1), cfg.settings.stages, cfg.settings.dateField);
+  return bx.deals(from, C.addDays(to, 1), cfg.settings.stages, cfg.settings.dateField).then(ds => { dkFix(ds); return ds.filter(d => d.dk >= from && d.dk <= to); });
 }
 
 
