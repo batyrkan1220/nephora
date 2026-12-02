@@ -9,6 +9,8 @@
 <meta property="og:description" content="6 өсімдік сығындысы · 60 капсула · Қазақстан бойынша жеткізу · Kaspi 0-0-24">
 <meta property="og:image" content="https://nephora.kz/bottle.png">
 <meta name="theme-color" content="#0f2a5c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/nephora-logo.svg" type="image/svg+xml">
 <style>
 :root{--navy:#0f2a5c;--navy2:#1b3f86;--gold:#d9a521;--gold2:#f3c64e;--green:#178246;--green2:#25a85a;--wa:#25d366;--ink:#12223d;--mut:#5a6a84;--bg:#f7f9f5;--card:#fff;--line:#e4eae2;--r:22px}
@@ -150,6 +152,34 @@ footer .lg{background-image:url(/nephora-logo-white.svg);width:130px;height:66px
   details{padding:16px 18px}summary{font-size:16px}
   .badge{padding:10px 13px;font-size:13px}.badge b{font-size:18px}
 }
+
+/* ===== дизайн v3: шрифты, единые рамки фото, состав вокруг продукта ===== */
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+h1,h2,h3,.btn,.badge b,.trust b,.stat b,.rev .card b,.kicker,.top{font-family:Montserrat,Inter,system-ui,sans-serif}
+h1{font-weight:800;letter-spacing:-.025em}h2{font-weight:800}
+.card h3{font-weight:700}
+/* единая рамка для всех фото: белая подложка, мягкая тень, одинаковые скругления */
+.stage,.split img{border:10px solid #fff;outline:1px solid var(--line);box-shadow:0 30px 60px -28px rgba(15,42,92,.38)}
+.stage{border-radius:34px}
+.split picture{position:relative}
+.split img{border-radius:30px;background:#fff}
+.split picture::after{content:"✅ Халал · Сертификатталған";position:absolute;right:-14px;bottom:26px;background:#fff;border-radius:14px;padding:10px 14px;font:700 14px Montserrat,Inter,sans-serif;color:var(--navy);box-shadow:0 14px 30px rgba(15,42,92,.18)}
+/* состав: растения слева и справа, флакон в центре */
+.comp{display:grid;grid-template-columns:1fr 300px 1fr;gap:26px;align-items:center}
+.comp .col{display:grid;gap:16px}
+.comp .card{padding:18px 20px;display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:start}
+.comp .card .ic{grid-row:span 2;margin:0;width:48px;height:48px;font-size:23px;border-radius:14px}
+.comp .card h3{font-size:17px}.comp .card p{font-size:14.5px}
+.comp .mid{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 0}
+.comp .ring{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#fff 0,#f6efdd 55%,rgba(233,223,198,0) 72%);top:50%;left:50%;transform:translate(-50%,-56%)}
+.comp .mid img{position:relative;height:360px;width:auto;filter:drop-shadow(0 24px 26px rgba(30,20,5,.25))}
+.comp .pill{position:relative;margin-top:14px;background:var(--navy);color:#fff;font:700 14px Montserrat,Inter,sans-serif;padding:9px 16px;border-radius:99px;white-space:nowrap}
+@media(max-width:900px){
+  .comp{grid-template-columns:1fr;gap:18px}
+  .comp .mid{order:-1}.comp .mid img{height:280px}.comp .ring{width:240px;height:240px}
+  .split picture::after{right:10px;bottom:14px;font-size:13px}
+}
+@media(max-width:560px){.stage,.split img{border-width:6px}}
 </style>
 </head>
 <body>
@@ -196,14 +226,12 @@ footer .lg{background-image:url(/nephora-logo-white.svg);width:130px;height:66px
   <span class="kicker">Құрамы</span>
   <h2>Құрамында не бар?</h2>
   <p class="sub">Бір кешенде — бірнеше өсімдік компоненті. Әр шөп дәстүрлі түрде несеп-жыныс жүйесін күтуге қолданылады.</p>
-  <div class="grid g3">
-    <div class="card plant"><div class="ic">🌼</div><h3>Алтыншыбық<small>Solidago</small></h3><p>Табиғи флавоноидтар мен сапониндер көзі. Дәстүрлі түрде зәр шығару жолдарын қолдауға қолданылады.</p></div>
-    <div class="card plant"><div class="ic">🌻</div><h3>Шайқурай<small>Hypericum</small></h3><p>Табиғи өсімдік компоненті, халық тәжірибесінде жиі пайдаланылатын шөп.</p></div>
-    <div class="card plant"><div class="ic">🌱</div><h3>Құс таран<small>Polygonum aviculare</small></h3><p>Кремнийге және табиғи антиоксиданттарға бай өсімдік.</p></div>
-    <div class="card plant"><div class="ic">🌳</div><h3>Қайың бүршігі<small>Betula</small></h3><p>Өсімдік тектес табиғи компонент, дәстүрлі түрде сұйықтықтың шығуын қолдау үшін қолданылады.</p></div>
-    <div class="card plant"><div class="ic">🌽</div><h3>Жүгері шашақтары<small>Stigmata maydis</small></h3><p>Несеп жүйесіне арналған шөп жиындарының кең тараған құрамдасы.</p></div>
-    <div class="card plant"><div class="ic">🪵</div><h3>Андыз тамыры<small>Inula helenium</small></h3><p>Өсімдік тектес табиғи компонент, халық медицинасында белгілі тамыр.</p></div>
+  <div class="comp">
+    <div class="col"><div class="card plant"><div class="ic">🌼</div><h3>Алтыншыбық<small>Solidago</small></h3><p>Табиғи флавоноидтар мен сапониндер көзі. Дәстүрлі түрде зәр шығару жолдарын қолдауға қолданылады.</p></div><div class="card plant"><div class="ic">🌻</div><h3>Шайқурай<small>Hypericum</small></h3><p>Табиғи өсімдік компоненті, халық тәжірибесінде жиі пайдаланылатын шөп.</p></div><div class="card plant"><div class="ic">🌱</div><h3>Құс таран<small>Polygonum aviculare</small></h3><p>Кремнийге және табиғи антиоксиданттарға бай өсімдік.</p></div></div>
+    <div class="mid"><div class="ring"></div><picture><source srcset="/bottle2.webp" type="image/webp"><img src="/bottle2.png" alt="NEPHORA, 60 капсула" loading="lazy" width="556" height="918"></picture><span class="pill">60 капсула · 6 өсімдік</span></div>
+    <div class="col"><div class="card plant"><div class="ic">🌳</div><h3>Қайың бүршігі<small>Betula</small></h3><p>Өсімдік тектес табиғи компонент, дәстүрлі түрде сұйықтықтың шығуын қолдау үшін қолданылады.</p></div><div class="card plant"><div class="ic">🌽</div><h3>Жүгері шашақтары<small>Stigmata maydis</small></h3><p>Несеп жүйесіне арналған шөп жиындарының кең тараған құрамдасы.</p></div><div class="card plant"><div class="ic">🪵</div><h3>Андыз тамыры<small>Inula helenium</small></h3><p>Өсімдік тектес табиғи компонент, халық медицинасында белгілі тамыр.</p></div></div>
   </div>
+</div>
 </div></section>
 
 <section id="kimge" class="alt"><div class="w split">

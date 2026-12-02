@@ -644,9 +644,9 @@ async function handle(req, res) {
     res.writeHead(200, { 'Content-Type': 'image/' + (m[1] === 'jpg' ? 'jpeg' : 'webp'), 'Cache-Control': 'public, max-age=604800' });
     return res.end(fs.readFileSync(path.join(PUB, 'woman.' + m[1])));
   }
-  if ((m = p.match(/^\/bottle\.(png|webp)$/))) {
-    res.writeHead(200, { 'Content-Type': 'image/' + m[1], 'Cache-Control': 'public, max-age=604800' });
-    return res.end(fs.readFileSync(path.join(PUB, 'bottle.' + m[1])));
+  if ((m = p.match(/^\/(bottle2?)\.(png|webp)$/))) {
+    res.writeHead(200, { 'Content-Type': 'image/' + m[2], 'Cache-Control': 'public, max-age=604800' });
+    return res.end(fs.readFileSync(path.join(PUB, m[1] + '.' + m[2])));
   }
   if (p === '/logo.png') {
     res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=31536000, immutable' });
