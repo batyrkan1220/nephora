@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEPHORA — бүйрек пен зәр шығару жолдарының саулығына арналған табиғи кешен</title>
+<meta name="description" content="NEPHORA — 6 өсімдік сығындысынан жасалған биологиялық белсенді қоспа. 60 капсула. Қазақстан бойынша үйге дейін жеткізу, Kaspi 0-0-24 бөліп төлеу.">
+<meta property="og:title" content="NEPHORA — бүйрек саулығына табиғи қолдау">
+<meta property="og:description" content="6 өсімдік сығындысы · 60 капсула · Қазақстан бойынша жеткізу">
+<meta property="og:image" content="/site/hero.jpg">
+<style>
+:root{--navy:#0f2a5c;--navy2:#16367a;--gold:#d9a521;--green:#1f7a3d;--green2:#2e9d55;--ink:#13233f;--mut:#5b6b85;--bg:#f6f8f4;--card:#fff;--line:#e3e9e1}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{max-width:100%;display:block}
+.w{max-width:1160px;margin:0 auto;padding:0 20px}
+/* шапка */
+.hd{position:sticky;top:0;z-index:20;background:rgba(246,248,244,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd .w{display:flex;align-items:center;gap:22px;height:66px}
+.logo{font-weight:900;font-size:24px;letter-spacing:.08em;color:var(--navy);text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo i{font-style:normal;color:var(--gold);font-size:20px}
+.nav{display:flex;gap:20px;margin-left:auto;font-size:15px;font-weight:600}
+.nav a{text-decoration:none;color:var(--mut)}.nav a:hover{color:var(--navy)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 26px;border-radius:14px;font-weight:800;font-size:16px;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn.g{background:linear-gradient(135deg,var(--green2),var(--green));color:#fff;box-shadow:0 8px 22px rgba(31,122,61,.3)}
+.btn.o{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.s{padding:10px 18px;font-size:15px;border-radius:12px}
+/* первый экран */
+.hero{padding:56px 0 40px;background:radial-gradient(900px 500px at 85% 10%,rgba(217,165,33,.14),transparent 60%),radial-gradient(800px 600px at 0% 100%,rgba(46,157,85,.12),transparent 60%)}
+.hero .w{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.tag{display:inline-block;background:rgba(31,122,61,.1);color:var(--green);font-weight:700;font-size:14px;padding:6px 14px;border-radius:99px;margin-bottom:18px}
+h1{font-size:46px;line-height:1.12;margin:0 0 18px;color:var(--navy);letter-spacing:-.01em}
+h1 span{color:var(--green)}
+.lead{font-size:19px;color:var(--mut);margin:0 0 26px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 30px;padding:0;list-style:none}
+.chips li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.pic{position:relative}
+.pic img{border-radius:28px;box-shadow:0 30px 60px rgba(15,42,92,.22);aspect-ratio:4/5;object-fit:cover;width:100%;background:#e8eee6}
+.badge{position:absolute;left:-18px;bottom:28px;background:#fff;border-radius:18px;padding:14px 18px;box-shadow:0 14px 30px rgba(15,42,92,.18);display:flex;gap:12px;align-items:center;font-weight:700;font-size:15px}
+.badge b{display:block;font-size:22px;color:var(--green)}
+/* секции */
+section{padding:64px 0}
+h2{font-size:34px;line-height:1.2;margin:0 0 12px;color:var(--navy);text-align:center}
+.sub{color:var(--mut);text-align:center;max-width:720px;margin:0 auto 38px}
+.grid{display:grid;gap:18px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.card .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:rgba(31,122,61,.1);margin-bottom:14px}
+.card h3{margin:0 0 6px;font-size:19px;color:var(--navy)}
+.card p{margin:0;color:var(--mut);font-size:15.5px}
+.plant .ic{background:rgba(217,165,33,.14)}
+.plant h3 small{display:block;font-size:13px;color:var(--mut);font-weight:500;margin-top:2px}
+.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.split{display:grid;grid-template-columns:.9fr 1.1fr;gap:44px;align-items:center}
+.split img{border-radius:24px;aspect-ratio:4/5;object-fit:cover;width:100%;background:#e8eee6}
+.list{list-style:none;padding:0;margin:0 0 22px}
+.list li{position:relative;padding:10px 0 10px 40px;border-bottom:1px dashed var(--line)}
+.list li::before{content:"✓";position:absolute;left:0;top:9px;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px}
+.note{background:#fff8e6;border:1px solid #f0dca6;border-radius:16px;padding:16px 18px;font-size:15px;color:#6a5200}
+.steps{counter-reset:s}
+.steps .card{position:relative;padding-top:56px}
+.steps .card::before{counter-increment:s;content:counter(s);position:absolute;top:18px;left:24px;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;display:grid;place-items:center}
+/* отзывы-заглушка: блок про соцсети */
+.big{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:28px;padding:44px;display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center}
+.big h2{color:#fff;text-align:left}
+.big p{color:#c9d6f2;margin:0 0 22px}
+.big .btn.o{border-color:#fff;background:transparent;color:#fff}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat div{background:rgba(255,255,255,.08);border-radius:18px;padding:18px;text-align:center}
+.stat b{display:block;font-size:28px;color:var(--gold)}
+/* вопросы */
+details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:700;font-size:17px;color:var(--navy);list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-size:22px;color:var(--green);line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin:12px 0 0;color:var(--mut)}
+/* подвал */
+footer{background:#0b1f45;color:#b9c7e3;padding:44px 0 90px;font-size:15px}
+footer .w{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:30px}
+footer h4{color:#fff;margin:0 0 10px;font-size:16px}
+footer a{color:#dfe8fa;text-decoration:none}
+.disc{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-top:20px;font-size:13.5px;color:#8ea0c4}
+/* плавающая кнопка на телефоне */
+.float{display:none}
+@media(max-width:900px){
+  .nav{display:none}
+  .hero{padding:28px 0 20px}
+  .hero .w,.split,.big{grid-template-columns:1fr;gap:26px}
+  h1{font-size:33px}.lead{font-size:17px}
+  h2{font-size:27px}
+  section{padding:46px 0}
+  .g4,.g3{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}
+  .badge{left:10px;bottom:14px}
+  .big{padding:28px}
+  footer .w{grid-template-columns:1fr}
+  .float{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30}
+  .float .btn{flex:1}
+  .hd .btn{display:none}
+}
+@media(max-width:520px){.g4,.g3{grid-template-columns:1fr}.cta .btn{flex:1}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="w">
+  <a class="logo" href="#"><i>◆</i>NEPHORA</a>
+  <nav class="nav"><a href="#why">Неге Nephora</a><a href="#sostav">Құрамы</a><a href="#kimge">Кімге</a><a href="#deliv">Жеткізу</a><a href="#faq">Сұрақтар</a></nav>
+  <a class="btn g s" href="https://clck.ru/3Vxmfm" target="_blank" rel="noopener">Тапсырыс беру</a>
+</div></header>
+
+<section class="hero"><div class="w">
+  <div>
+    <span class="tag">🌿 Табиғи өсімдік сығындылары</span>
+    <h1>Бүйрек пен зәр шығару жолдарының <span>саулығына</span> арналған табиғи кешен</h1>
+    <p class="lead">NEPHORA — алты емдік өсімдіктің сығындысын бір капсулаға біріктірген биологиялық белсенді қоспа. Күнделікті күтімге арналған, ыңғайлы әрі табиғи.</p>
+    <ul class="chips"><li>🌱 6 өсімдік</li><li>💊 60 капсула</li><li>☪️ Халал</li><li>🚚 Үйге дейін жеткізу</li></ul>
+    <div class="cta">
+      <a class="btn g" href="https://clck.ru/3Vxmfm" target="_blank" rel="noopener">Тапсырыс беру →</a>
+      <a class="btn o" href="https://clck.ru/3Vxmfm" target="_blank" rel="noopener">Тегін кеңес алу</a>
+    </div>
+  </div>
+  <div class="pic">
+    <img src="/site/hero.jpg" alt="NEPHORA қаптамасы, 60 капсула" onerror="this.style.visibility='hidden'">
+    <div class="badge"><span style="font-size:30px">💳</span><div><b>0-0-24</b>Kaspi бөліп төлеу</div></div>
+  </div>
+</div></section>
+
+<section id="why"><div class="w">
+  <h2>Неге NEPHORA таңдайды?</h2>
+  <p class="sub">Сапаға, табиғи құрамға және ыңғайлы қызметке мән береміз</p>
+  <div class="grid g4">
+    <div class="card"><div class="ic">🌿</div><h3>Табиғи құрам</h3><p>Алты өсімдіктің сығындысы бір кешенде — ғасырлар бойы халық тәжірибесінде қолданылып келген шөптер.</p></div>
+    <div class="card"><div class="ic">✅</div><h3>Сертификатталған</h3><p>Өнім сертификатталған және Халал талаптарына сай өндірілген.</p></div>
+    <div class="card"><div class="ic">🏭</div><h3>Өз өндірісіміз</h3><p>Өнім біздің серіктес фабрикада бақылаумен шығарылады.</p></div>
+    <div class="card"><div class="ic">💬</div><h3>Тегін кеңес</h3><p>Маманымыз қабылдау тәртібін түсіндіріп, барлық сұрағыңызға жауап береді.</p></div>
+  </div>
+</div></section>
+
+<section id="sostav" class="alt"><div class="w">
+  <h2>Құрамында не бар?</h2>
+  <p class="sub">Бір кешенде — бірнеше өсімдік компоненті. Әр шөп дәстүрлі түрде несеп-жыныс жүйесін күтуге қолданылады.</p>
+  <div class="grid g3">
+    <div class="card plant"><div class="ic">🌼</div><h3>Алтыншыбық<small>Solidago</small></h3><p>Табиғи флавоноидтар мен сапониндер көзі. Дәстүрлі түрде зәр шығару жолдарын қолдауға қолданылады.</p></div>
+    <div class="card plant"><div class="ic">🌻</div><h3>Шайқурай<small>Hypericum</small></h3><p>Табиғи өсімдік компоненті, халық тәжірибесінде жиі пайдаланылатын шөп.</p></div>
+    <div class="card plant"><div class="ic">🌱</div><h3>Құс таран<small>Polygonum aviculare</small></h3><p>Кремнийге және табиғи антиоксиданттарға бай өсімдік.</p></div>
+    <div class="card plant"><div class="ic">🌳</div><h3>Қайың бүршігі<small>Betula</small></h3><p>Өсімдік тектес табиғи компонент, дәстүрлі түрде сұйықтықтың шығуын қолдау үшін қолданылады.</p></div>
+    <div class="card plant"><div class="ic">🌽</div><h3>Жүгері шашақтары<small>Stigmata maydis</small></h3><p>Өсімдік тектес табиғи компонент, несеп жүйесіне арналған жиындардың кең тараған құрамдасы.</p></div>
+    <div class="card plant"><div class="ic">🪵</div><h3>Андыз тамыры<small>Inula helenium</small></h3><p>Өсімдік тектес табиғи компонент, халық медицинасында белгілі тамыр.</p></div>
+  </div>
+</div></section>
+
+<section id="kimge"><div class="w split">
+  <img src="/site/people.jpg" alt="NEPHORA қолданушысы" onerror="this.style.display='none'">
+  <div>
+    <h2 style="text-align:left">Кімге арналған?</h2>
+    <p style="color:var(--mut)">NEPHORA бүйрек пен зәр шығару жолдарының саулығына көңіл бөлгісі келетін ересектерге арналған. Әсіресе мына жағдайларда назар аударыңыз:</p>
+    <ul class="list">
+      <li>Суық түскенде дәретке жиі шығу немесе ыңғайсыздық сезімі</li>
+      <li>Кешке қарай аяқтың ісініп, ауырлап кетуі</li>
+      <li>Бел тұсындағы ауырлық, тез шаршау</li>
+      <li>Су аз ішу, тұзды және майлы тағамға әуестік</li>
+      <li>Бүйрек саулығын алдын ала күткісі келетіндер</li>
+    </ul>
+    <div class="note">⚠️ Бұл белгілер түрлі себептерден болуы мүмкін. Алдымен дәрігерге қаралып, тексерілуді ұмытпаңыз — NEPHORA күнделікті күтімнің қосымшасы ретінде қолданылады.</div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="w">
+  <h2>Қалай қабылдайды?</h2>
+  <p class="sub">Қаптамада — 60 капсула. Қабылдау тәртібі қаптамадағы нұсқаулықта көрсетілген, ал маманымыз оны тегін түсіндіріп береді.</p>
+  <div class="grid g3 steps">
+    <div class="card"><h3>Тапсырыс беріңіз</h3><p>Сілтеме арқылы өтіп, өтінім қалдырыңыз — маманымыз хабарласады.</p></div>
+    <div class="card"><h3>Кеңес алыңыз</h3><p>Маман жасыңызға, жағдайыңызға қарай қабылдау курсын түсіндіреді.</p></div>
+    <div class="card"><h3>Үйде алыңыз</h3><p>Өнімді есігіңізге дейін жеткіземіз, төлемді ыңғайлы тәсілмен жасайсыз.</p></div>
+  </div>
+</div></section>
+
+<section id="deliv"><div class="w">
+  <div class="big">
+    <div>
+      <h2>Қазақстан бойынша жеткізу</h2>
+      <p>Барлық қалалар мен өңірлерге жеткіземіз. Жылдам жеткізу, есігіңізге дейін. Kaspi арқылы 0-0-24 бөліп төлеуге болады.</p>
+      <div class="cta"><a class="btn g" href="https://clck.ru/3Vxmfm" target="_blank" rel="noopener">Тапсырыс беру →</a><a class="btn o" href="https://www.instagram.com/nephora.kzz/" target="_blank" rel="noopener">Instagram</a></div>
+    </div>
+    <div class="stat">
+      <div><b>🚚</b>Барлық қалаларға</div>
+      <div><b>⏱</b>Жылдам жеткізу</div>
+      <div><b>🏠</b>Үйге дейін</div>
+      <div><b>0-0-24</b>Kaspi бөліп төлеу</div>
+    </div>
+  </div>
+</div></section>
+
+<section id="faq" class="alt"><div class="w" style="max-width:860px">
+  <h2>Жиі қойылатын сұрақтар</h2>
+  <p class="sub">Басқа сұрағыңыз болса — маманымызға жазыңыз</p>
+  <details><summary>NEPHORA — дәрі ме?</summary><p>Жоқ. NEPHORA — тағамға биологиялық белсенді қоспа (ББҚ), дәрілік зат емес. Ол дәрігер тағайындаған емнің орнын баспайды, күнделікті күтімге қосымша ретінде қолданылады.</p></details>
+  <details><summary>Құрамында не бар?</summary><p>Алтыншыбық, шайқурай, құс таран, қайың бүршігі, жүгері шашақтары және андыз тамырының сығындылары. Бір қаптамада — 60 капсула.</p></details>
+  <details><summary>Қалай қабылдау керек?</summary><p>Қаптамадағы нұсқаулыққа сай. Курстың ұзақтығы мен мөлшерін маманымыз тегін түсіндіреді.</p></details>
+  <details><summary>Кімге қабылдауға болмайды?</summary><p>Құрамындағы компоненттерге жеке төзімсіздік болса, жүкті және емізетін әйелдерге, балаларға ұсынылмайды. Созылмалы ауруыңыз болса немесе дәрі қабылдап жүрсеңіз, алдымен дәрігермен кеңесіңіз.</p></details>
+  <details><summary>Жеткізу мен төлем қалай?</summary><p>Қазақстанның барлық қалаларына үйге дейін жеткіземіз. Kaspi арқылы 0-0-24 бөліп төлеуге болады.</p></details>
+  <details><summary>Бағасы қанша?</summary><p>Өзекті баға мен акциялар туралы маманымыз хабарлайды — сілтеме арқылы өтінім қалдырыңыз.</p></details>
+</div></section>
+
+<footer><div class="w">
+  <div><a class="logo" href="#" style="color:#fff"><i>◆</i>NEPHORA</a><p style="margin:10px 0 0">Safa Group компаниясының өнімі.<br>Бүйрек пен зәр шығару жолдарының саулығына табиғи қолдау.</p></div>
+  <div><h4>Байланыс</h4><a href="https://clck.ru/3Vxmfm" target="_blank" rel="noopener">Тапсырыс беру / кеңес алу</a><br><a href="https://www.instagram.com/nephora.kzz/" target="_blank" rel="noopener">Instagram: @nephora.kzz</a></div>
+  <div><h4>Бөлімдер</h4><a href="#sostav">Құрамы</a><br><a href="#deliv">Жеткізу</a><br><a href="#faq">Сұрақтар</a></div>
+  <div class="disc">Тағамға биологиялық белсенді қоспа. Дәрілік зат болып табылмайды. Қолданар алдында маманмен кеңесіңіз. Жеке төзімсіздік болуы мүмкін.</div>
+</div></footer>
+
+<div class="float"><a class="btn g" href="https://clck.ru/3Vxmfm" target="_blank" rel="noopener">Тапсырыс беру →</a></div>
+</body>
+</html>

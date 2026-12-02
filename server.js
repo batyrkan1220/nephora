@@ -562,6 +562,20 @@ async function handle(req, res) {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Set-Cookie': `tvs=${x.sid}; Path=/; Max-Age=157680000; HttpOnly; SameSite=Lax` });
     return res.end(JSON.stringify({ ok: true }));
   }
+  // публичная главная страница nephora.kz — о продукте (на казахском); кабинет — /admin
+  if (p === '/' || p === '/index.html') return file(res, 'site.html');
+  if ((m = p.match(/^\/site\/(\w+)\.jpg$/))) {
+    const x = store.get('site:img:' + m[1]); if (!x) return send(res, 404, 'нет');
+    res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' }); return res.end(Buffer.from(x, 'base64'));
+  }
+  // разовая загрузка фото продукта для сайта (по одноразовому ключу, действует до 03.12.2026)
+  if (p === '/api/site-img' && req.method === 'POST') {
+    const k = url.searchParams.get('k') || '', n = url.searchParams.get('n') || '';
+    if (Date.now() > Date.parse('2026-12-03T23:59:00+05:00') || require('crypto').createHash('sha256').update(k).digest('hex') !== 'd7cb779643f84b66414b4895f803c22caeabb85b5bddb3ac67d9a5ba72181f58' || !/^\w{1,20}$/.test(n)) return send(res, 403, 'нет');
+    const b = String(await readBody(req, 3e6) || '').replace(/^data:image\/\w+;base64,/, '');
+    if (b.length < 1000) return send(res, 400, 'пусто');
+    await store.set('site:img:' + n, b); res.writeHead(200, { 'Access-Control-Allow-Origin': '*' }); return res.end('ok');
+  }
   // ИИ завод — публичная ссылка без входа (только показ, данные выдуманные)
   if (p === '/office' || p === '/zavod' || p === '/ai') return file(res, 'office.html');
   if (/^\/b\/[\w-]+\/?$/.test(p)) { res.writeHead(302, { Location: '/tv' }); return res.end(); } // старые ссылки — на вход по QR
@@ -716,7 +730,6 @@ async function handle(req, res) {
   // --- «Касса группы»: все менеджеры, секторы, история по дням (только для руководства) ---
   if (p === '/api/admin/group') return groupApi(res, url, scope);
   // --- кабинет ---
-  if (p === '/' || p === '/index.html') { res.writeHead(302, { Location: '/admin' }); return res.end(); }
   if (p === '/admin' || p.startsWith('/admin/')) return file(res, 'admin.html');
 
   if (p === '/api/admin/state') {
