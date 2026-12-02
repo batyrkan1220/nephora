@@ -18,6 +18,8 @@ EXT_FROM=101; EXT_TO=130
 TELE2_IPS="217.76.70.8,217.76.70.108,185.57.74.8,185.57.74.108,212.96.77.188,212.96.77.238,212.96.68.158,212.96.68.168"
 
 export DEBIAN_FRONTEND=noninteractive
+# временно открыть 80 порт для сертификата (Oracle Cloud)
+iptables -I INPUT -p tcp --dport 80 -j ACCEPT 2>/dev/null || true
 apt-get update -y
 apt-get install -y asterisk certbot ufw openssl curl
 PUBIP="$(curl -4 -s https://api.ipify.org)"
@@ -179,6 +181,11 @@ exten => incoming,1,Set(REC=/var/spool/asterisk/monitor/\${STRFTIME(\${EPOCH},,%
 EOF
 
 # --- firewall ---
+# образы Oracle Cloud приходят со своими правилами iptables, которые режут всё, кроме SSH
+if dpkg -l netfilter-persistent >/dev/null 2>&1; then
+  iptables -P INPUT ACCEPT; iptables -F; netfilter-persistent save >/dev/null 2>&1 || true
+  apt-get remove -y netfilter-persistent iptables-persistent >/dev/null 2>&1 || true
+fi
 ufw --force reset >/dev/null
 ufw default deny incoming; ufw default allow outgoing
 ufw allow 22/tcp; ufw allow 80/tcp; ufw allow 8089/tcp
