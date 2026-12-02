@@ -7,7 +7,8 @@
 <meta name="description" content="NEPHORA — 6 өсімдік сығындысынан жасалған биологиялық белсенді қоспа. 60 капсула. Қазақстан бойынша үйге дейін жеткізу, Kaspi 0-0-24 бөліп төлеу.">
 <meta property="og:title" content="NEPHORA — бүйрек саулығына табиғи қолдау">
 <meta property="og:description" content="6 өсімдік сығындысы · 60 капсула · Қазақстан бойынша жеткізу">
-<meta property="og:image" content="/site/hero.jpg">
+<meta property="og:image" content="https://nephora.kz/site/hero.jpg">
+<link rel="icon" href="/site/logo.jpg">
 <style>
 :root{--navy:#0f2a5c;--navy2:#16367a;--gold:#d9a521;--green:#1f7a3d;--green2:#2e9d55;--ink:#13233f;--mut:#5b6b85;--bg:#f6f8f4;--card:#fff;--line:#e3e9e1}
 *{box-sizing:border-box}
@@ -19,6 +20,8 @@ img{max-width:100%;display:block}
 /* шапка */
 .hd{position:sticky;top:0;z-index:20;background:rgba(246,248,244,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .hd .w{display:flex;align-items:center;gap:22px;height:66px}
+.lg{display:block;height:46px;width:84px;background:url(/site/logo.jpg) 0 0/162px auto no-repeat;mix-blend-mode:multiply}
+footer .lg{filter:invert(1) hue-rotate(180deg) brightness(1.4);mix-blend-mode:screen}
 .logo{font-weight:900;font-size:24px;letter-spacing:.08em;color:var(--navy);text-decoration:none;display:flex;align-items:center;gap:8px}
 .logo i{font-style:normal;color:var(--gold);font-size:20px}
 .nav{display:flex;gap:20px;margin-left:auto;font-size:15px;font-weight:600}
@@ -106,7 +109,7 @@ footer a{color:#dfe8fa;text-decoration:none}
 </head>
 <body>
 <header class="hd"><div class="w">
-  <a class="logo" href="#"><i>◆</i>NEPHORA</a>
+  <a class="logo" href="#" aria-label="NEPHORA"><span class="lg"></span></a>
   <nav class="nav"><a href="#why">Неге Nephora</a><a href="#sostav">Құрамы</a><a href="#kimge">Кімге</a><a href="#deliv">Жеткізу</a><a href="#faq">Сұрақтар</a></nav>
   <a class="btn g s" href="https://clck.ru/3Vxmfm" target="_blank" rel="noopener">Тапсырыс беру</a>
 </div></header>
@@ -123,7 +126,7 @@ footer a{color:#dfe8fa;text-decoration:none}
     </div>
   </div>
   <div class="pic">
-    <img src="/site/hero.jpg" alt="NEPHORA қаптамасы, 60 капсула" onerror="this.style.visibility='hidden'">
+    <img src="/site/hero.jpg" alt="NEPHORA қаптамасы, 60 капсула" style="object-position:27% 0" onerror="this.style.visibility='hidden'">
     <div class="badge"><span style="font-size:30px">💳</span><div><b>0-0-24</b>Kaspi бөліп төлеу</div></div>
   </div>
 </div></section>
@@ -153,7 +156,7 @@ footer a{color:#dfe8fa;text-decoration:none}
 </div></section>
 
 <section id="kimge"><div class="w split">
-  <img src="/site/people.jpg" alt="NEPHORA қолданушысы" onerror="this.style.display='none'">
+  <img src="/site/people.jpg" alt="NEPHORA" style="object-position:0 0" onerror="this.style.display='none'">
   <div>
     <h2 style="text-align:left">Кімге арналған?</h2>
     <p style="color:var(--mut)">NEPHORA бүйрек пен зәр шығару жолдарының саулығына көңіл бөлгісі келетін ересектерге арналған. Әсіресе мына жағдайларда назар аударыңыз:</p>
@@ -206,7 +209,7 @@ footer a{color:#dfe8fa;text-decoration:none}
 </div></section>
 
 <footer><div class="w">
-  <div><a class="logo" href="#" style="color:#fff"><i>◆</i>NEPHORA</a><p style="margin:10px 0 0">Safa Group компаниясының өнімі.<br>Бүйрек пен зәр шығару жолдарының саулығына табиғи қолдау.</p></div>
+  <div><a class="logo" href="#" aria-label="NEPHORA"><span class="lg" style="height:56px;width:102px;background-size:197px auto"></span></a><p style="margin:10px 0 0">Safa Group компаниясының өнімі.<br>Бүйрек пен зәр шығару жолдарының саулығына табиғи қолдау.</p></div>
   <div><h4>Байланыс</h4><a href="https://clck.ru/3Vxmfm" target="_blank" rel="noopener">Тапсырыс беру / кеңес алу</a><br><a href="https://www.instagram.com/nephora.kzz/" target="_blank" rel="noopener">Instagram: @nephora.kzz</a></div>
   <div><h4>Бөлімдер</h4><a href="#sostav">Құрамы</a><br><a href="#deliv">Жеткізу</a><br><a href="#faq">Сұрақтар</a></div>
   <div class="disc">Тағамға биологиялық белсенді қоспа. Дәрілік зат болып табылмайды. Қолданар алдында маманмен кеңесіңіз. Жеке төзімсіздік болуы мүмкін.</div>

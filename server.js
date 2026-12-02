@@ -568,21 +568,6 @@ async function handle(req, res) {
     const x = store.get('site:img:' + m[1]); if (!x) return send(res, 404, 'нет');
     res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' }); return res.end(Buffer.from(x, 'base64'));
   }
-  if (p === '/site-up') { // страница разовой загрузки фото для сайта (ключ в адресе)
-    return send(res, 200, `<!doctype html><meta charset="utf-8"><title>site-up</title><body style="font:16px system-ui;padding:20px">
-${['hero','people','logo'].map(n => `<p><b>${n}</b> <input type="file" accept="image/*" data-n="${n}"> <span id="s_${n}"></span></p>`).join('')}
-<script>const K=new URLSearchParams(location.search).get('k');document.querySelectorAll('input[type=file]').forEach(i=>i.onchange=async()=>{const f=i.files[0];if(!f)return;const n=i.dataset.n,el=document.getElementById('s_'+n);
-const bm=await createImageBitmap(f),W=Math.min(1100,bm.width),H=Math.round(bm.height*W/bm.width),c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(bm,0,0,W,H);
-const r=await fetch('/api/site-img?k='+K+'&n='+n,{method:'POST',body:c.toDataURL('image/jpeg',.88)});el.textContent=r.status===200?'✅ '+W+'×'+H:'❌ '+r.status;});</script>`, 'text/html; charset=utf-8');
-  }
-  // разовая загрузка фото продукта для сайта (по одноразовому ключу, действует до 03.12.2026)
-  if (p === '/api/site-img' && req.method === 'POST') {
-    const k = url.searchParams.get('k') || '', n = url.searchParams.get('n') || '';
-    if (Date.now() > Date.parse('2026-12-03T23:59:00+05:00') || require('crypto').createHash('sha256').update(k).digest('hex') !== 'd7cb779643f84b66414b4895f803c22caeabb85b5bddb3ac67d9a5ba72181f58' || !/^\w{1,20}$/.test(n)) return send(res, 403, 'нет');
-    const b = String(await readBody(req, 3e6) || '').replace(/^data:image\/\w+;base64,/, '');
-    if (b.length < 1000) return send(res, 400, 'пусто');
-    await store.set('site:img:' + n, b); res.writeHead(200, { 'Access-Control-Allow-Origin': '*' }); return res.end('ok');
-  }
   // ИИ завод — публичная ссылка без входа (только показ, данные выдуманные)
   if (p === '/office' || p === '/zavod' || p === '/ai') return file(res, 'office.html');
   if (/^\/b\/[\w-]+\/?$/.test(p)) { res.writeHead(302, { Location: '/tv' }); return res.end(); } // старые ссылки — на вход по QR
