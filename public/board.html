@@ -12,6 +12,7 @@
 #fsAsk div{display:flex;flex-direction:column;align-items:center;gap:1.4vh;padding:4vh 6vw;border-radius:3vh;background:rgba(10,30,80,.92);border:2px solid rgba(120,200,255,.6);color:#eaf6ff;font-family:inherit;text-align:center}
 #fsAsk b{font-size:9vh;line-height:1}#fsAsk span{font-size:4.4vh;font-weight:800}#fsAsk small{font-size:2.6vh;color:#a9d2ff}
 
+.clock .cdate{display:block;font-size:.62em;font-weight:600;letter-spacing:.06em;opacity:.8;margin-bottom:.15em}.clock b{font-weight:inherit;display:block;line-height:1.1}
 /* жарыс жолағы */
 .hd .ttl{flex:none}.hd .dtl{white-space:nowrap}
 .prz{display:flex;align-items:stretch;gap:.55em;flex:1 1 0;min-width:0;justify-content:center;margin:0 .2em}
@@ -1436,7 +1437,7 @@ function render0() {
   $('#app').innerHTML = `
     <div class="hd">
       <img class="slogo" src="/logo.png?v=1" alt="Safa Group" decoding="async">
-      <div class="ttl"><h1>${esc(D.board.name.split(' ').slice(0, -1).join(' '))} <b>${esc(D.board.name.split(' ').slice(-1)[0])}</b></h1><div class="dtl">${new Date(D.period.today + 'T12:00:00Z').toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}</div>${D.error ? `<div class="per num"><span class="err">Bitrix24: ${esc(D.error)}</span></div>` : ''}</div>
+      <div class="ttl"><h1>${esc(D.board.name.split(' ').slice(0, -1).join(' '))} <b>${esc(D.board.name.split(' ').slice(-1)[0])}</b></h1>${D.error ? `<div class="per num"><span class="err">Bitrix24: ${esc(D.error)}</span></div>` : ''}</div>
       ${prizes()}
       ${prOn ? `<div class="prb"><span class="prs s1">✦</span><span class="prs s2">✦</span><span class="prs s3">✦</span>
         <div class="prt">${esc(PR.title || '')}</div><div class="prbig num">${esc(PR.big || '')}</div>
@@ -1445,7 +1446,7 @@ function render0() {
         : `<div class="stat kp"><small>${prOn ? 'Касса сегодня' : 'Касса сегодня · вся компания'}</small><b class="num dlk" data-scope="day" data-nm="Вся компания" title="Сделки и что не попало в кассу">${CU('h-day', T.daySum)}</b></div>`}
       ${T.plan ? `<div class="stat plan kb"><small>Касса за месяц · план ${short(T.plan)} ₸</small><b class="num">${CU('h-sum', T.sum)}</b>${bar(T.sum, T.plan)}</div>`
         : `<div class="stat kb"><small>${prOn ? 'Касса за месяц' : 'Касса за месяц · вся компания'}</small><b class="num">${CU('h-sum', T.sum)}</b></div>`}
-      <span class="clock num" id="clock"></span>
+      <div class="clock num"><small class="cdate">${fd(D.period.today)}</small><b id="clock"></b></div>
       ${D.board.screen.testBtn ? '<button class="tbtn tsale" id="tSale" title="Тестовый заказ: окно и звук только на этом экране">🔊<span>Тест<br>продажа</span></button>' : ''}
       
       
