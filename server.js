@@ -650,6 +650,10 @@ async function handle(req, res) {
     res.writeHead(200, { 'Content-Type': 'image/' + m[2], 'Cache-Control': 'public, max-age=604800' });
     return res.end(fs.readFileSync(path.join(PUB, m[1] + '.' + m[2])));
   }
+  if ((m = p.match(/^\/prize\/([a-z0-9-]+)\.webp$/))) {
+    const f = path.join(PUB, 'prize', m[1] + '.webp'); if (!fs.existsSync(f)) return send(res, 404, 'no', 'text/plain');
+    res.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=604800' }); return res.end(fs.readFileSync(f));
+  }
   if (p === '/logo.png') {
     res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=31536000, immutable' });
     return res.end(fs.readFileSync(path.join(PUB, 'logo.png')));
