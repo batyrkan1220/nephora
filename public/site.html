@@ -279,6 +279,30 @@ footer .bt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 30
 .art b{font-family:Onest,sans-serif;font-size:19px;line-height:1.25;padding:20px 22px 6px}
 .art .ad{padding:0 22px 22px;color:var(--amber);font-weight:600;font-size:14.5px;margin-top:auto}
 @media(max-width:900px){.arts{grid-template-columns:minmax(0,1fr);gap:10px}.art .ai{aspect-ratio:16/9}.art b{font-size:16px;padding:16px 16px 4px}.art .ad{padding:0 16px 16px}}
+
+/* натуральный состав */
+.tag.nt{background:#e3ecd9;color:#3c5a33}.tag.nt i{background:#6f9a5c}
+.nat{display:grid;grid-template-columns:1.25fr .9fr .9fr;grid-template-rows:auto auto;gap:18px}
+.nbig{grid-row:span 3;position:relative;overflow:hidden;border-radius:var(--r);padding:42px;color:#eef5e8;background:radial-gradient(120% 90% at 85% 0%,#5f8f4e 0,#2f5a35 45%,#1c3a24 100%);display:flex;flex-direction:column;min-height:540px}
+.nbig .lv{position:absolute;right:-40px;top:-30px;width:300px;height:300px;fill:rgba(255,255,255,.06);stroke:rgba(222,240,200,.28);stroke-width:1.4;stroke-linecap:round}
+.nk{display:inline-block;align-self:flex-start;padding:7px 14px;border-radius:99px;background:rgba(255,255,255,.12);font-size:13px;font-weight:600;letter-spacing:.03em}
+.nnum{font-family:Onest,sans-serif;font-weight:800;font-size:clamp(110px,13vw,180px);line-height:.85;letter-spacing:-.06em;margin-top:auto;background:linear-gradient(160deg,#fff,#d9ecc4 55%,#a9cf86);-webkit-background-clip:text;background-clip:text;color:transparent;display:flex;align-items:flex-end;gap:14px}
+.nnum small{font-size:30px;letter-spacing:-.02em;font-weight:700;margin-bottom:16px;-webkit-text-fill-color:#d9ecc4}
+.nbig p{margin:10px 0 24px;font-size:18px;color:#c9dcbb;max-width:380px}
+.hchips{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.hchips li{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:99px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);font-size:14px;font-weight:500}
+.hchips .ic{width:15px;height:15px;color:#b9dc98}
+.nph{grid-column:span 2;position:relative;border-radius:var(--r);overflow:hidden;min-height:280px;background:#e9e2d4}
+.nph picture,.nph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.nlbl{position:absolute;left:18px;bottom:18px;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:99px;background:rgba(255,253,248,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:600;font-size:14.5px;color:#2f5a35}
+.nlbl .ic{width:18px;height:18px;color:#5f8f4e}
+.nc{border-radius:var(--r);padding:26px;background:linear-gradient(160deg,#f4f8ee,#e6efdc);box-shadow:inset 0 0 0 1px rgba(63,99,52,.12);position:relative;overflow:hidden}
+.nc::after{content:"";position:absolute;right:-26px;bottom:-26px;width:90px;height:90px;border-radius:60% 0 60% 0;background:rgba(111,154,92,.12);transform:rotate(12deg)}
+.nc .ico{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#fff;color:#4f7a41;box-shadow:0 6px 16px -8px rgba(47,90,53,.5)}
+.nc h3{font-size:18px;margin:18px 0 6px;color:#1f3b25}
+.nc p{margin:0;font-size:14.5px;color:#5b6b55;line-height:1.5}
+@media(max-width:1080px){.nat{grid-template-columns:repeat(2,minmax(0,1fr))}.nbig{grid-column:1/-1;grid-row:auto;min-height:0}.nph{grid-column:1/-1}}
+@media(max-width:600px){.nat{gap:10px}.nbig{padding:28px 22px}.nbig .lv{width:200px;height:200px}.nnum small{font-size:22px;margin-bottom:10px}.nbig p{font-size:16px}.hchips li{font-size:13px;padding:8px 12px}.nph{min-height:0;aspect-ratio:4/3}.nc{padding:18px}.nc h3{font-size:15.5px;margin-top:12px}.nc p{font-size:13px}.nc .ico{width:40px;height:40px}}
 </style>
 </head>
 <body>
@@ -315,13 +339,19 @@ footer .bt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 30
 </section>
 
 <section id="why"><div class="w">
-  <div class="sh rv"><div><span class="tag"><i></i>Почему NEPHORA</span><h2>Сила природы — в продуманном составе</h2></div><p>Каждый компонент традиционно используется в народной практике для заботы о мочеполовой системе.</p></div>
-  <div class="bento">
-    <div class="b big rv"><div class="leaves"></div><div class="num">6</div><h3>растительных экстрактов в одной капсуле</h3><p>Золотарник, зверобой, спорыш, берёзовые почки, кукурузные рыльца и корень девясила.</p></div>
-    <div class="b rv"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M5 19l7-7"/></svg></span><h3>Натуральный состав</h3><p>Компоненты растительного происхождения.</p></div>
-    <div class="b sage rv"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>Сертифицировано</h3><p>Производится под контролем качества.</p></div>
-    <div class="b gold rv"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span><h3>Халал</h3><p>Соответствует стандартам Халал.</p></div>
-    <div class="b rv"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1-5.2A8 8 0 1 1 21 12z"/></svg></span><h3>Бесплатная консультация</h3><p>Специалист объяснит схему приёма.</p></div>
+  <div class="sh rv"><div><span class="tag nt"><i></i>Натуральный состав</span><h2>Сила природы — в каждой капсуле</h2></div><p>Только растительные экстракты, которые традиционно используются в народной практике для заботы о почках и мочевыводящих путях.</p></div>
+  <div class="nat">
+    <div class="nbig rv"><svg class="lv" viewBox="0 0 200 200" aria-hidden="true"><path d="M30 170C30 80 90 30 175 25c-5 85-55 145-145 145z"/><path d="M30 170L130 70M70 130l-4-36M95 105l-3-34M70 130l36 4M95 105l34 3"/></svg>
+      <span class="nk">Растительный комплекс</span>
+      <div class="nnum">6<small>трав</small></div>
+      <p>в одной капсуле — для ежедневной мягкой поддержки почек</p>
+      <ul class="hchips"><li><svg class="ic" viewBox="0 0 24 24"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M5 19l7-7"/></svg>Золотарник</li><li><svg class="ic" viewBox="0 0 24 24"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M5 19l7-7"/></svg>Спорыш</li><li><svg class="ic" viewBox="0 0 24 24"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M5 19l7-7"/></svg>Берёзовые почки</li><li><svg class="ic" viewBox="0 0 24 24"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M5 19l7-7"/></svg>Кукурузные рыльца</li><li><svg class="ic" viewBox="0 0 24 24"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M5 19l7-7"/></svg>Зверобой</li><li><svg class="ic" viewBox="0 0 24 24"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M5 19l7-7"/></svg>Корень девясила</li></ul>
+    </div>
+    <div class="nph rv"><picture><source srcset="/p/g4.webp?v=1" type="image/webp"><img src="/p/g4.jpg?v=1" alt="Натуральный состав NEPHORA" loading="lazy" width="1086" height="1448"></picture><span class="nlbl"><svg class="ic" viewBox="0 0 24 24"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M5 19l7-7"/></svg>Только растительные экстракты</span></div>
+    <div class="nc rv"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M5 19l7-7"/></svg></span><h3>Натуральный состав</h3><p>Компоненты растительного происхождения.</p></div>
+    <div class="nc rv"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>Сертифицировано</h3><p>Производится под контролем качества.</p></div>
+    <div class="nc rv"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span><h3>Халал</h3><p>Соответствует стандартам Халал.</p></div>
+    <div class="nc rv"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1-5.2A8 8 0 1 1 21 12z"/></svg></span><h3>Консультация</h3><p>Специалист бесплатно объяснит схему приёма.</p></div>
   </div>
 </div></section>
 
