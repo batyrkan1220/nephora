@@ -14,6 +14,12 @@
 
 .clock .cdate{display:block;font-size:.62em;font-weight:600;letter-spacing:.06em;opacity:.8;margin-bottom:.15em}.clock b{font-weight:inherit;display:block;line-height:1.1}
 html.neo3:not(.pt) .slst .scd{max-height:none}html.neo3:not(.pt) .slst.many .scd{max-height:none}
+
+/* ===== жылдамдық: ТВ-ға ауыр эффектілер өшірілді ===== */
+#aurora,.aura,#neoBg,#neoWave,#neoGlobe,#fx3{display:none!important}
+html.neo .pop,html.neo3 .pop,.pop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:radial-gradient(circle at 50% 45%,rgba(20,60,170,.6),rgba(2,8,28,.9))}
+.pop .rays{will-change:transform}
+html.neo .pop .card::before{will-change:transform}
 /* жарыс жолағы */
 .hd .ttl{flex:none}.hd .dtl{white-space:nowrap}
 .hd .ttl:not(:has(.err)){display:none}
@@ -1464,7 +1470,7 @@ function render0() {
     </div>
     ${REC.length && !PH ? (() => { const tSum = (D.team && D.team.daySum) || REC.reduce((a, x) => a + (+x.sum || 0), 0), tCnt = (D.team && D.team.dayCnt) || REC.length, ini = n => esc(String(n || '?').split(' ').map(w => w[0]).slice(0, 2).join(''));
       const item = x => { const c = x.sector ? secColor(x.sector) : '#3bc4ff';
-        return `<span class="ti2"><span class="tav" style="${x.photo ? `background-image:url('${esc(x.photo)}')` : `background:${c}`}">${x.photo ? '' : ini(x.name)}</span><b>${esc(x.name)}</b>${x.sectorName || x.dep ? `<i style="color:${c};border-color:${c}">${esc(x.sectorName || x.dep)}</i>` : ''}<em class="num">+${money(x.sum)}</em></span><span class="tsep">✦</span>`; };
+        return `<span class="ti2"><span class="tav" style="${x.photo ? `background-image:url('${esc(pimg(x.photo))}')` : `background:${c}`}">${x.photo ? '' : ini(x.name)}</span><b>${esc(x.name)}</b>${x.sectorName || x.dep ? `<i style="color:${c};border-color:${c}">${esc(x.sectorName || x.dep)}</i>` : ''}<em class="num">+${money(x.sum)}</em></span><span class="tsep">✦</span>`; };
       return `<div class="tickr tk2" data-k="${esc(REC.map(x => x.name + x.sum).join('|'))}"><div class="tw2"><div class="tm" style="--d:${Math.max(30, REC.length * 6)}s">${[...REC, ...REC].map(item).join('')}</div></div></div>`; })() : ''}`;
   tick();
   if (!introDone) { $('#app').classList.add('intro'); introDone = true; setTimeout(() => $('#app') && $('#app').classList.remove('intro'), 4000); }
@@ -1843,17 +1849,7 @@ let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(ren
 load();
 </script>
 
-<script>
-// фон NEO: лёгкая «сеть» светящихся частиц (мало точек, 30 fps — не грузит ТВ)
-(() => { const c = document.getElementById('neoBg'); if (!c) return; const x = c.getContext('2d'); let W, H, P = [];
-  const fit = () => { W = c.width = innerWidth; H = c.height = innerHeight; P = Array.from({ length: Math.min(30, Math.round(W * H / 70000)) }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, r: Math.random() * 1.6 + .4 })); };
-  fit(); addEventListener('resize', fit); let last = 0;
-  const step = t => { requestAnimationFrame(step); const h = document.documentElement; if (!h.classList.contains('neo') || h.classList.contains('lite') || document.hidden || t - last < 42) return; last = t; x.clearRect(0, 0, W, H);
-    for (const p of P) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; }
-    x.lineWidth = .6; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j], d = Math.hypot(a.x - b.x, a.y - b.y); if (d < 120) { x.strokeStyle = `rgba(90,170,255,${(1 - d / 120) * .22})`; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); } }
-    for (const p of P) { x.fillStyle = 'rgba(150,210,255,.8)'; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); } };
-  requestAnimationFrame(step); })();
-</script>
+
 
 <script>
 // авто-облегчение: первые 6 секунд меряем плавность; если меньше ~35 кадров/с — выключаем фоновые эффекты
