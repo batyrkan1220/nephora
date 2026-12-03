@@ -14,35 +14,27 @@
 
 /* жарыс жолағы */
 .hd .ttl{flex:none}.hd .dtl{white-space:nowrap}
-.prz{display:flex;align-items:stretch;gap:.5em;flex:1 1 0;min-width:0;justify-content:center;margin:0 .2em}
-.przt{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 .6em;border-radius:14px;background:linear-gradient(135deg,rgba(255,210,90,.18),rgba(255,210,90,.04));border:1px solid rgba(255,210,90,.45);color:#ffd25a;line-height:1.05;text-align:center}
-.przt span{font-size:1.5em}.przt b{font-size:.92em;text-transform:uppercase;letter-spacing:.06em}.przt small{font-size:.7em;opacity:.75;text-transform:uppercase;letter-spacing:.06em}
-.pz{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:.6em;padding:.45em .8em .45em .45em;border-radius:14px;background:linear-gradient(135deg,rgba(28,44,104,.9),rgba(12,22,58,.95));border:1px solid color-mix(in srgb,var(--zc) 55%,transparent);box-shadow:0 0 18px -6px color-mix(in srgb,var(--zc) 70%,transparent),inset 0 1px 1px rgba(255,255,255,.18);position:relative;overflow:hidden;color:#eef3ff}
-.pz::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%);transform:translateX(-120%);animation:pzsh 6s ease-in-out infinite}
-.pz:nth-child(2)::after{animation-delay:2s}.pz:nth-child(3)::after{animation-delay:4s}
-@keyframes pzsh{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
-.pz.got{background:linear-gradient(135deg,color-mix(in srgb,var(--zc) 30%,#1c2c68),#0c163a);box-shadow:0 0 26px -4px var(--zc)}
-.pzi{flex:none;display:flex;align-items:center;height:3em}
-.pzi img{width:3em;height:3em;border-radius:12px;object-fit:cover;background:#fff;box-shadow:0 4px 10px rgba(0,0,0,.35)}
-.pzi.n3 img{width:2.5em;height:2.5em;border-radius:9px;border:2px solid #142257}.pzi.n3 img{width:2.2em;height:2.2em}.pzi.n3 img+img{margin-left:-1em}
-.pzc{flex:none;width:3em;height:3em;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle at 30% 20%,#fff3c4,#e9c46a 60%,#b8862b)}
-.pzc svg{width:2.6em}
-.pzx{min-width:0;flex:1;display:flex;flex-direction:column;justify-content:center;gap:.1em}
-.pzm{font-size:.8em;font-weight:700;color:#fff;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pzh{display:flex;align-items:baseline;gap:.3em;white-space:nowrap;min-width:0;flex:none}
-.pzh b{font-size:1.35em;font-weight:800;color:var(--zc);letter-spacing:-.02em}
-.pzh small{font-size:.8em;color:var(--zc);font-weight:700}
-.pzh span{font-size:.9em;font-weight:600;overflow:hidden;text-overflow:ellipsis;color:#dfe8ff;margin-left:.2em}
-.pzt{font-size:.78em;color:#a9b9e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pzt b{color:#fff}
-.pzn,.pzw{flex:1}.pzn{display:flex;align-items:center;gap:.5em;min-width:0}.pzn .pzt{flex:none;max-width:55%}
-.pzb{flex:1;height:.42em;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;min-width:2em}.pzb i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--zc),#fff)}
-.pzp{font-size:.72em;font-weight:700;color:var(--zc)}
-.pzw{display:flex;align-items:center;min-width:0}
-.pzw .av.pza{width:1.6em;height:1.6em;font-size:.6em;border:2px solid var(--zc);margin-right:-.35em;flex:none}
-.pzw em{font-style:normal;font-size:.7em;font-weight:700;margin-left:.6em;color:var(--zc)}
-.pzw .pzt{margin-left:.8em;color:#fff;font-weight:600}
+.prz{display:flex;align-items:stretch;gap:.55em;flex:1 1 0;min-width:0;justify-content:center;margin:0 .2em}
+.pz{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:.65em;padding:.45em 1em .45em .45em;border-radius:16px;position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(140deg,color-mix(in srgb,var(--zc) 26%,#16245e) 0%,#0e1a48 55%,#0a1236 100%);
+  border:1px solid color-mix(in srgb,var(--zc) 70%,transparent);
+  box-shadow:0 0 22px -8px var(--zc),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -12px 24px -14px color-mix(in srgb,var(--zc) 60%,transparent)}
+.pz::before{content:"";position:absolute;left:-30%;top:-60%;width:80%;height:120%;background:radial-gradient(circle,color-mix(in srgb,var(--zc) 35%,transparent),transparent 65%);pointer-events:none}
+.pz::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.16) 50%,transparent 62%);transform:translateX(-120%);animation:pzsh 7s ease-in-out infinite;pointer-events:none}
+.pz.r2::after{animation-delay:2.3s}.pz.r3::after{animation-delay:4.6s}
+@keyframes pzsh{0%,72%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.pzr{position:absolute;top:.3em;left:.3em;z-index:2;width:1.25em;height:1.25em;border-radius:50%;display:grid;place-items:center;font-size:.72em;font-weight:800;color:#1a1300;
+  background:radial-gradient(circle at 35% 30%,#fff,var(--zc) 55%,color-mix(in srgb,var(--zc) 60%,#000));box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.pzi{flex:none;display:flex;align-items:center;height:3.4em;position:relative}
+.pzi img{width:3.4em;height:3.4em;border-radius:12px;object-fit:cover;background:#fff;box-shadow:0 0 0 2px color-mix(in srgb,var(--zc) 75%,transparent),0 6px 14px rgba(0,0,0,.4)}
+.pzi.n3 img{width:2.45em;height:2.45em;border-radius:10px}.pzi.n3 img+img{margin-left:-.85em}.pzi.n3 img:nth-child(2){transform:translateY(-.35em)}
+.pzx{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.05em;position:relative}
+.pzh{display:flex;align-items:baseline;gap:.25em;white-space:nowrap}
+.pzh b{font-size:1.45em;font-weight:800;letter-spacing:-.02em;background:linear-gradient(180deg,#fff,var(--zc));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--zc) 50%,transparent))}
+.pzh small{font-size:.85em;font-weight:800;color:var(--zc)}
+.pzm{font-size:.8em;font-weight:700;color:#eaf0ff;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:9.5em}
 html.pt .prz{order:5;flex-basis:100%;margin:0}html.pt .pz{flex:1 1 0}
-@media(max-width:600px){.prz{flex-basis:100%;flex-wrap:wrap;max-width:none}.przt{flex-direction:row;gap:.3em;flex-basis:100%;justify-content:flex-start}.pz{flex-basis:100%}}
+@media(max-width:600px){.prz{flex-basis:100%;flex-wrap:wrap}.pz{flex-basis:100%}}
 </style>
 <style>
 :root{
@@ -1346,14 +1338,13 @@ addEventListener('load', placeOrbs);
 /* ===== жарыс: жүлделер за месячную кассу менеджера (10 / 8 / 5 млн) ===== */
 const PRIZES = [
   { t: 10e6, lbl: '10 млн', name: 'iPhone 18 Pro', img: ['iphone'], c: '#ffd25a' },
-  { t: 8e6, lbl: '8 млн', name: 'Сертификат на 1000 $', cert: 1, c: '#e9c46a' },
-  { t: 5e6, lbl: '5 млн', name: 'Dyson · PS5 · iPad', img: ['dyson', 'ps5', 'ipad'], c: '#cfd8e8' },
+  { t: 8e6, lbl: '8 млн', name: 'Сертификат на 1000 $', img: ['cert'], c: '#dfe6f2' },
+  { t: 5e6, lbl: '5 млн', name: 'Dyson · PS5 · iPad', img: ['dyson', 'ps5', 'ipad'], c: '#f0a56b' },
 ];
 function prizes() {
   const card = (z, k) => {
-    const pic = z.cert ? `<span class="pzc"><svg viewBox="0 0 60 40"><defs><linearGradient id="pzg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a6b"/><stop offset="1" stop-color="#0b1440"/></linearGradient></defs><rect x="1" y="4" width="58" height="34" rx="5" fill="url(#pzg)" stroke="#e9c46a" stroke-width="1.4"/><path d="M16 4v34M1 20h58" stroke="#e9c46a" stroke-width="2.4" opacity=".9"/><circle cx="16" cy="20" r="4" fill="#f5d77a"/><text x="38" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#f5d77a" font-family="Arial">$1000</text></svg></span>`
-      : `<span class="pzi n${z.img.length}">${z.img.map(n => `<img src="/prize/${n}.webp?v=1" alt="">`).join('')}</span>`;
-    return `<div class="pz" style="--zc:${z.c}">${pic}<div class="pzx"><div class="pzh"><b class="num">${z.lbl}</b><small>₸</small></div><span class="pzm">${esc(z.name)}</span></div></div>`;
+    const pic = `<span class="pzi n${z.img.length}">${z.img.map(n => `<img src="/prize/${n}.webp?v=3" alt="">`).join('')}</span>`;
+    return `<div class="pz r${k + 1}" style="--zc:${z.c}"><span class="pzr num">${k + 1}</span>${pic}<div class="pzx"><div class="pzh"><b class="num">${z.lbl}</b><small>₸</small></div><span class="pzm">${esc(z.name)}</span></div></div>`;
   };
   return `<div class="prz">${PRIZES.map(card).join('')}</div>`;
 }
