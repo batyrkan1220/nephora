@@ -17,7 +17,7 @@
 .hd .ttl{flex:none}.hd .dtl{white-space:nowrap}
 .hd .ttl:not(:has(.err)){display:none}
 .prz{display:flex;align-items:stretch;gap:.7em;flex:1 1 0;min-width:0;margin:0 .3em}
-.pz{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:.8em;padding:.45em 1em .45em .55em;border-radius:16px;position:relative;overflow:hidden;color:#fff;
+.pz{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:.7em;padding:.45em 1em .45em .7em;border-radius:16px;position:relative;overflow:hidden;color:#fff;
   background:linear-gradient(140deg,color-mix(in srgb,var(--zc) 26%,#16245e) 0%,#0e1a48 55%,#0a1236 100%);
   border:1px solid color-mix(in srgb,var(--zc) 70%,transparent);
   box-shadow:0 0 22px -8px var(--zc),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -12px 24px -14px color-mix(in srgb,var(--zc) 60%,transparent)}
@@ -25,16 +25,15 @@
 .pz::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.16) 50%,transparent 62%);transform:translateX(-120%);animation:pzsh 7s ease-in-out infinite;pointer-events:none}
 .pz.r2::after{animation-delay:2.3s}.pz.r3::after{animation-delay:4.6s}
 @keyframes pzsh{0%,72%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
-.pzr{position:absolute;top:.3em;left:.3em;z-index:2;width:1.25em;height:1.25em;border-radius:50%;display:grid;place-items:center;font-size:.72em;font-weight:800;color:#1a1300;
-  background:radial-gradient(circle at 35% 30%,#fff,var(--zc) 55%,color-mix(in srgb,var(--zc) 60%,#000));box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.pzr{flex:none;align-self:center;width:1.7em;height:1.7em;border-radius:50%;display:grid;place-items:center;font-size:1em;font-weight:800;line-height:1;color:#1a1300;background:radial-gradient(circle at 35% 30%,#fff,var(--zc) 55%,color-mix(in srgb,var(--zc) 60%,#000));box-shadow:0 0 0 2px rgba(255,255,255,.18),0 3px 8px rgba(0,0,0,.45),0 0 12px -2px var(--zc);position:relative;z-index:2}
 .pzi{flex:none;display:flex;align-items:center;height:4.1em;position:relative}
 .pzi img{width:4.1em;height:4.1em;border-radius:14px;object-fit:cover;background:#fff;box-shadow:0 0 0 2px color-mix(in srgb,var(--zc) 75%,transparent),0 6px 14px rgba(0,0,0,.4)}
-.pzi.n3 img{width:2.9em;height:2.9em;border-radius:11px}.pzi.n3 img+img{margin-left:-.85em}.pzi.n3 img:nth-child(2){transform:translateY(-.35em)}
+.pzi.n3 img{width:2.7em;height:2.7em;border-radius:10px}.pzi.n3 img+img{margin-left:-1.1em}.pzi.n3 img:nth-child(2){transform:translateY(-.35em)}
 .pzx{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.05em;position:relative}
 .pzh{display:flex;align-items:baseline;gap:.25em;white-space:nowrap}
 .pzh b{font-size:1.6em;font-weight:800;letter-spacing:-.02em;background:linear-gradient(180deg,#fff,var(--zc));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--zc) 50%,transparent))}
 .pzh small{font-size:.85em;font-weight:800;color:var(--zc)}
-.pzm{font-size:.85em;font-weight:700;color:#eaf0ff;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pzm{font-size:.85em;font-weight:700;color:#eaf0ff;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 html.pt .prz{order:5;flex-basis:100%;margin:0}html.pt .pz{flex:1 1 0}
 @media(max-width:600px){.prz{flex-basis:100%;flex-wrap:wrap}.pz{flex-basis:100%}}
 </style>
