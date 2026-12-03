@@ -1141,6 +1141,7 @@ html.neo3 .scd.lead .ring.ok,html.neo3 .scd .ring.ok{background:radial-gradient(
 /* слой эффектов (не пересоздаётся при обновлении) */
 #fx3{position:fixed;inset:0;pointer-events:none;z-index:4}
 html:not(.neo3) #fx3{display:none}
+#fx3{display:none!important}
 #fx3 .orb3{position:absolute;left:0;top:0;width:5.6vmin;height:5.6vmin;margin:-2.8vmin 0 0 -2.8vmin;border-radius:50%;mix-blend-mode:screen;transition:transform .8s cubic-bezier(.2,.8,.2,1);
   background:radial-gradient(circle at 34% 28%,#fff 0%,rgba(165,240,255,.95) 10%,rgba(42,155,255,.7) 38%,rgba(18,65,215,.45) 66%,transparent 74%);
   box-shadow:0 0 26px rgba(45,180,255,.9),0 0 56px rgba(25,110,255,.6),inset 0 0 18px rgba(190,245,255,.9)}
@@ -1315,7 +1316,7 @@ setInterval(() => STV.forEach(v => { if (v.isConnected && v.paused) v.play().cat
 const FX = (() => { const L = document.createElement('div'); L.id = 'fx3'; document.body.appendChild(L);
   const g = document.createElement('canvas'); g.id = 'globe3'; g.className = 'globe3'; L.appendChild(g);
   return { L, g, orbs: [] }; })();
-function placeOrbs() {
+function placeOrbs() { FX.L.style.display = 'none'; return; // шарлар өшірілген: табло жеңіл жүруі үшін
   const l = document.getElementById('l1'), cp = document.querySelector('.col.cp');
   if (!document.documentElement.classList.contains('neo3') || !l) { FX.L.style.display = 'none'; return; } FX.L.style.display = '';
   const C = [...l.querySelectorAll('.scd')];
@@ -1333,7 +1334,6 @@ function render() { const r = render0(); prTick(); setTimeout(ribbons, 0); strip
 addEventListener('resize', () => setTimeout(placeOrbs, 100));
 // табло теперь перерисовывается только при новых данных — поэтому шары сами следят за карточками
 // (после загрузки шрифтов/фото раскладка сдвигается); стиль пишется только если позиция изменилась
-setInterval(placeOrbs, 1000);
 try { document.fonts && document.fonts.ready.then(placeOrbs); } catch {}
 addEventListener('load', placeOrbs);
 /* ===== жарыс: жүлделер за месячную кассу менеджера (10 / 8 / 5 млн) ===== */
@@ -1863,17 +1863,6 @@ load();
   setTimeout(() => requestAnimationFrame(f), 9000); })();
 </script>
 
-<script>
-// 3D-глобус из точек в колонке «Топ месяца» (canvas создаётся заново при каждом обновлении — находим его на каждом кадре)
-(() => { let rot = 0, last = 0; const dots = []; for (let i = 0; i <= 18; i++) { const th = i / 18 * Math.PI; for (let j = 0; j < 32; j++) { const ph = j / 32 * Math.PI * 2, n = Math.sin(th * 3) * Math.cos(ph * 2) + Math.sin(ph * 4 + th * 2); if (n > -.25) dots.push({ th, ph, b: n > .45 }); } }
-  const frame = t => { requestAnimationFrame(frame); const h = document.documentElement; if (!h.classList.contains('neo3') || document.hidden || t - last < 42) return; last = t;
-    const c = document.getElementById('globe3'); if (!c || !c.clientWidth) return; const S = c.clientWidth; if (c.width !== S) { c.width = S; c.height = S; }
-    const x = c.getContext('2d'), cx = S / 2, cy = S / 2, R = S * .35; x.clearRect(0, 0, S, S);
-    const g = x.createRadialGradient(cx, cy, R * .2, cx, cy, R * 1.25); g.addColorStop(0, 'rgba(65,195,255,.42)'); g.addColorStop(.6, 'rgba(20,110,255,.24)'); g.addColorStop(1, 'rgba(10,45,150,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R * 1.25, 0, 7); x.fill();
-    x.strokeStyle = 'rgba(80,195,255,.22)'; x.lineWidth = .7; for (let m = 0; m < 6; m++) { const a = rot + m * Math.PI / 6; x.beginPath(); x.ellipse(cx, cy, Math.abs(Math.cos(a)) * R, R, 0, 0, 7); x.stroke(); }
-    for (const d of dots) { const p = d.ph + rot, X = R * Math.sin(d.th) * Math.cos(p), Y = R * Math.cos(d.th), Z = R * Math.sin(d.th) * Math.sin(p); if (Z > -15) { const sc = (Z + R * 1.6) / (R * 2.6), al = Math.max(.15, (Z + R) / (2 * R)); x.beginPath(); x.arc(cx + X, cy + Y, (d.b ? 1.8 : 1.1) * sc * S / 280, 0, 7); x.fillStyle = d.b ? `rgba(175,242,255,${al})` : `rgba(56,172,255,${al * .85})`; x.fill(); } }
-    rot += .006 * 1.4; };
-  requestAnimationFrame(frame); })();
-</script>
+
 </body>
 </html>
