@@ -655,6 +655,10 @@ async function handle(req, res) {
     return res.end(fs.readFileSync(path.join(PUB, 'logo.png')));
   }
   if (p === '/img') return imgProxy(url.searchParams.get('u') || '', res);
+  if ((m = p.match(/^\/p\/([a-z0-9_-]+)\.(jpg|webp)$/))) {
+    const f = path.join(PUB, 'p', m[1] + '.' + m[2]); if (!fs.existsSync(f)) return send(res, 404, 'no', 'text/plain');
+    res.writeHead(200, { 'Content-Type': m[2] === 'jpg' ? 'image/jpeg' : 'image/webp', 'Cache-Control': 'public, max-age=31536000, immutable' }); return res.end(fs.readFileSync(f));
+  }
   if (p === '/pbx-setup.sh') { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(__dirname, 'deploy', 'pbx', 'setup.sh'))); }
   if (p === '/jssip.min.js') { res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }); return res.end(fs.readFileSync(path.join(PUB, 'jssip.min.js'))); }
   if (p === '/sale.mp3' || p === '/overtake.mp3') {
