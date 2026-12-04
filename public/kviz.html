@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Бел ауырсынуы — сұрақтар квизі | NEPHORA</title>
+<link rel="icon" href="/nephora-logo.svg?v=1796208619">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f5fb;color:#141a33;-webkit-font-smoothing:antialiased}
+.w{max-width:760px;margin:0 auto;padding:22px 18px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.top h1{font-size:19px;margin:0}
+.top small{display:block;color:#6b7390;font-weight:500;font-size:13px;margin-top:2px}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;background:#e6e9f5;color:#141a33}
+.btn:hover{filter:brightness(.97)}
+.bar{height:6px;border-radius:9px;background:#e3e7f3;overflow:hidden;margin-bottom:16px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4b4fe8,#7c8bff);transition:width .3s}
+.card{background:#fff;border-radius:20px;padding:24px;box-shadow:0 10px 30px -18px rgba(20,26,51,.35)}
+.st{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4b4fe8;background:#eef0ff;padding:5px 10px;border-radius:99px;margin-bottom:12px}
+.q{font-size:22px;font-weight:700;line-height:1.3;margin:0 0 6px}
+.hint{color:#6b7390;font-size:14.5px;margin:0 0 16px}
+ul.ask{margin:0 0 18px;padding:0;list-style:none;display:grid;gap:8px}
+ul.ask li{background:#f5f7fd;border-radius:12px;padding:11px 14px;font-size:15.5px}
+ul.ask li::before{content:"❓ "}
+.ans{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.ans button{border:2px solid #dfe3f2;background:#fff;border-radius:14px;padding:16px;font-family:inherit;font-weight:700;font-size:17px;cursor:pointer;color:#141a33;transition:border-color .15s,background .15s}
+.ans button:hover{border-color:#4b4fe8;background:#f5f6ff}
+.ans button.y{border-color:#bfe8cf}.ans button.n{border-color:#f2d0d0}
+.res{border-left:6px solid var(--c);}
+.res h2{margin:4px 0 6px;font-size:26px;color:var(--c)}
+.res .tag2{font-size:13px;color:#6b7390}
+.blk{margin-top:18px}
+.blk h3{font-size:15px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em;color:#4b4fe8}
+.blk p{margin:0;font-size:15.5px;line-height:1.55;background:#f7f8fd;border-radius:12px;padding:14px 16px}
+.warn{margin-top:16px;background:#fff6e5;border:1px solid #ffd98a;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5}
+.path{margin-top:18px;font-size:13px;color:#6b7390}
+.path b{color:#141a33;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn.p{background:#4b4fe8;color:#fff}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top"><div><h1>Бел ауырсынуы — сұрақтар квизі</h1><small>Клиентке кезекпен сұрақ қойып, жауабын басыңыз</small></div><button class="btn" id="back">← Артқа</button></div>
+  <div class="bar"><i id="bar" style="width:0"></i></div>
+  <div class="card" id="box"></div>
+</div>
+<script>
+const R = {
+  pielo: { t: 'Пиелонефрит', c: '#e03131',
+    risk: 'Пиелонефрит уақытында емделмесе, инфекция бүйректен қанға өтуі (уросепсис), іріңді ошақ пайда болуы, кейін созылмалы бүйрек жеткіліксіздігі дамуы мүмкін. Ерте басталған ем асқынулардың алдын алып, бүйректің қызметін сақтауға мүмкіндік береді.',
+    pres: 'Шайқурай, алтыншыбық және андыз қабынуды азайтуға, қайың бүршігі, құс таран және жүгері шашақтары зәр арқылы бактериялардың шығуына көмектеседі. Бел аймағындағы жайсыздық пен ісінуді азайтуы мүмкін. Антибиотиктің орнын баспайды — дәрігер тағайындаған емді толықтырады.' },
+  stone: { t: 'Бүйрек тас ауруы', c: '#e0a800',
+    risk: 'Тас зәр шығару жолын бітесе, бел қатты ауырады, зәрдің ағуы қиындайды. Инфекция қосылса, қызу көтеріліп, қауіпті жағдай болуы мүмкін. Тас ұзақ шықпаса, бүйрек біртіндеп зақымданады.',
+    pres: 'Құс таран, қайың бүршігі және жүгері шашақтары зәрдің бөлінуін арттырып, ұсақ құм мен майда тастардың шығуын жеңілдетеді. Алтыншыбық пен шайқурай қабынудың алдын алуға көмектеседі. Үлкен тасты ерітпейді — тас зәр жолын бітесе, дәрігер емі міндетті.' },
+  cyst: { t: 'Бүйрек кистасы', c: '#2f9e44',
+    risk: 'Киста көбіне қауіпсіз, бірақ үлкейсе немесе қабынса, бел ауырады, қызу көтеріледі, қысым жоғарылап, бүйрек қызметі төмендеуі мүмкін. Уақытында бақылау асқынудың алдын алады.',
+    pres: 'Кистаны жоймайды және кішірейтпейді. Бірақ шайқурай, алтыншыбық және андыз қабынудың алдын алуға, қайың бүршігі, жүгері шашақтары, құс таран бүйректің қалыпты жұмысын қолдауға көмектеседі.' },
+  hbzh: { t: 'Созылмалы бүйрек жеткіліксіздігі (ХБЖ)', c: '#1c7ed6',
+    risk: 'Бүйректің тазарту қызметі біртіндеп әлсірейді: ағзада артық су мен зиянды заттар жиналады, аяқ ісінеді, қысым көтеріледі, әлсіздік пайда болады. Асқынса, диализ қажет болуы мүмкін.',
+    pres: 'ХБЖ кезінде өнімді тек нефрологпен кеңесіп, дәрігердің бақылауымен қабылдау керек — бүйрек сүзу қызметі әлсіз болғандықтан, шөптердің әсері әр адамда әртүрлі. Клиентке осыны міндетті түрде айтыңыз.' },
+  none: { t: 'Нақты сәйкестік жоқ', c: '#868e96',
+    risk: 'Жауаптар бойынша бүйрек ауруларының бірі нақты анықталмады. Белдің ауыруы омыртқадан, бұлшықеттен немесе басқа себептен болуы мүмкін.',
+    pres: 'Клиентке дәрігерге қаралып, УДЗ мен несеп анализін тапсыруды ұсыныңыз. Бүйрек саулығын алдын ала қолдау үшін NEPHORA туралы жалпы ақпарат беруге болады, бірақ нақты ауруды емдеймін деп уәде бермеңіз.' },
+};
+const N = {
+  a: { st: 'Анамнез', q: 'Клиенттен мына сұрақтарды сұраңыз', ask: ['Артық салмақ бар ма?', 'Спортпен айналысасыз ба?', 'Тамақтану, тәбет қалай?', 'Тұзды көп тұтынасыз ба?', 'Алкоголь тұтыну бар ма?', 'Бұрын бүйрек тасы болған ба?', 'Қан қысымы көтеріле ме?', 'Қант диабеті немесе гипертония бар ма?'], a: [['Жауаптарды алдым →', 'c']] },
+  c: { st: 'Дене қызуы', q: 'Дене қызуы жоғары ма? (38°C және одан жоғары)', a: [['Ия', 'd', 'y'], ['Жоқ', 'l', 'n']] },
+  d: { st: 'Пиелонефрит белгілері', q: 'Мына белгілер бар ма?', ask: ['Қалтырау бар ма?', 'Әлсіздік бар ма?', 'Зәр шығарғанда ашу, ауырсыну, жиі немесе кенеттен шығу бар ма?', 'Белді жеңіл соққанда ауырсына ма?'], a: [['Иә, сәйкес', 'f', 'y'], ['Жоқ, сәйкес емес', 'l', 'n']] },
+  f: { st: 'Анализ', q: 'Анализ тапсырылған ба?', hint: 'Иә болса — нәтижесін сұраңыз: несепте лейкоцит >25, бактериурия, ақуыз >0,03; қанда лейкоцитоз, CRP жоғары, ЭТЖ >15; УДЗ-да бүйрек паренхимасының қабынуы.', a: [['Иә, көрсеткіштері сәйкес', '=pielo', 'y'], ['Анализ жоқ', '=pielo', 'n']] },
+  l: { st: 'Ауырсыну сипаты', q: 'Ауырсыну қандай?', ask: ['Кенет басталды ма?', 'Өте қатты ма?', 'Толғақ тәрізді ме (келіп-кетіп тұрады ма)?', 'Бір орында жата алмай ма?'], a: [['Иә, ұстама тәрізді', 'n', 'y'], ['Жоқ, ұстама емес', 's', 'n']] },
+  n: { st: 'Тас белгісі', q: 'Ауырсыну шапқа немесе сыртқы жыныс мүшесіне тарай ма?', hint: 'Несепте қан болды ма, КТ/УДЗ-да тас көрінді ме — сұраңыз.', a: [['Ия', '=stone', 'y'], ['Жоқ', 's', 'n']] },
+  s: { st: 'УДЗ', q: 'УДЗ-да сұйықтыққа толған, дөңгелек, жұқа қабырғалы қуыс (киста) анықталды ма?', hint: 'Қызба, лейкоцитоз, интоксикация болмауы керек.', a: [['Ия', '=cyst', 'y'], ['Жоқ / УДЗ жасалмаған', 'w', 'n']] },
+  w: { st: 'Қан биохимиясы', q: 'Креатинин мен мочевина жоғары, eGFR төмен ба — және бұл 3 айдан артық сақталған ба?', hint: 'Қосымша белгілер: аяқтың ісінуі, қысым жоғары, анемия, әлсіздік, түнде жиі зәр шығару.', a: [['Ия', '=hbzh', 'y'], ['Жоқ / білмейді', '=none', 'n']] },
+};
+const ORDER = ['a', 'c', 'd', 'f', 'l', 'n', 's', 'w'];
+let hist = [], path = [];
+const box = document.getElementById('box'), bar = document.getElementById('bar');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function go(id, label) {
+  if (label != null) path.push(label);
+  hist.push(id);
+  if (id[0] === '=') return result(id.slice(1));
+  const n = N[id];
+  bar.style.width = Math.min(90, (ORDER.indexOf(id) + 1) / ORDER.length * 100) + '%';
+  box.className = 'card';
+  box.innerHTML = `<span class="st">${esc(n.st)}</span><p class="q">${esc(n.q)}</p>${n.hint ? `<p class="hint">${esc(n.hint)}</p>` : ''}${n.ask ? `<ul class="ask">${n.ask.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<div class="ans">${n.a.map((x, i) => `<button class="${x[2] || ''}" data-i="${i}">${esc(x[0])}</button>`).join('')}</div>`;
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { const x = n.a[+b.dataset.i]; go(x[1], n.st + ': ' + x[0]); });
+}
+function result(k) {
+  const r = R[k]; bar.style.width = '100%';
+  box.className = 'card res'; box.style.setProperty('--c', r.c);
+  box.innerHTML = `<span class="tag2">Жауаптар бойынша ықтимал жағдай</span><h2>${esc(r.t)}</h2>
+    <div class="blk"><h3>Қаупін түсіндіру</h3><p>${esc(r.risk)}</p></div>
+    <div class="blk"><h3>NEPHORA қалай көмектеседі</h3><p>${esc(r.pres)}</p></div>
+    <div class="warn">⚠️ Бұл — дәрігердің диагнозы емес, тек сөйлесуге бағдар. Клиентке айтыңыз: «Беліңіз қатты ауырса, қызу көтерілсе, зәрде қан болса немесе зәр шықпаса — дереу дәрігерге қаралыңыз.» NEPHORA — ББҚ, дәрі емес.</div>
+    <div class="path">Жауаптар: ${path.map(p => `<b>${esc(p)}</b>`).join(' → ')}</div>
+    <div class="row"><button class="btn p" id="again">Қайта бастау</button></div>`;
+  document.getElementById('again').onclick = start;
+}
+function start() { hist = []; path = []; go('a'); }
+document.getElementById('back').onclick = () => { if (hist.length < 2) return; hist.pop(); path.pop(); const prev = hist.pop(); go(prev); };
+start();
+</script>
+</body>
+</html>
