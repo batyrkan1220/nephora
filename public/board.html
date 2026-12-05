@@ -20,6 +20,7 @@ html.neo3:not(.pt) .slst .scd{max-height:none}html.neo3:not(.pt) .slst.many .scd
 html.neo .pop,html.neo3 .pop,.pop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:radial-gradient(circle at 50% 45%,rgba(20,60,170,.6),rgba(2,8,28,.9))}
 .pop .rays{will-change:transform}
 html.neo .pop .card::before{will-change:transform}
+.stat .fc{margin-top:.3em;font-size:.68em;line-height:1.2;font-weight:700;white-space:nowrap;opacity:.95;color:#cfe0ff}.stat .fc b,.stat .fc b.num{display:inline;font-size:1em!important;line-height:1;color:#fff!important;-webkit-text-fill-color:#fff;background:none!important;letter-spacing:0;margin:0}.stat .fc.ok{color:#7CF0A9}.stat .fc.lo{color:#ffd27a}
 /* жарыс жолағы */
 .hd .ttl{flex:none}.hd .dtl{white-space:nowrap}
 .hd .ttl:not(:has(.err)){display:none}
@@ -1356,6 +1357,19 @@ function prizes() {
   };
   return `<div class="prz">${PRIZES.map(card).join('')}</div>`;
 }
+/* прогноз кассы на конец месяца: темп прошедших рабочих дней × все рабочие дни (сегодня — не меньше темпа) */
+function forecastMonth(T) {
+  const P = D.period || {}; if (!P.workdays || !(P.today >= P.from && P.today <= P.to)) return 0;
+  const left = Math.max(1, P.daysLeft || 1), gone = Math.max(0, P.workdays - left), today = +T.daySum || 0, past = Math.max(0, (+T.sum || 0) - today);
+  if (!gone) return Math.round(today * P.workdays);
+  const pace = past / gone;
+  return Math.round(past + Math.max(today, pace) + pace * (left - 1));
+}
+function fcLine(T) {
+  const f = forecastMonth(T); if (!f) return '';
+  const pp = T.plan ? Math.round(f / T.plan * 100) : 0;
+  return `<div class="fc ${T.plan ? (pp >= 100 ? 'ok' : 'lo') : ''}">📈 Прогноз: <b class="num">${short(f)} ₸</b>${T.plan ? ` · ${pp}% плана` : ''}</div>`;
+}
 function render0() {
   if (!D) return;
   setRotation();
@@ -1451,8 +1465,8 @@ function render0() {
         <div class="prsub">${esc(PR.sub || '')}${PR.to ? ` · <span id="prcd" data-to="${PR.to}"></span>` : ''}</div></div>` : ''}
       ${T.dayPlan ? `<div class="stat plan kp"><small>${prOn ? 'Касса сегодня' : 'Касса сегодня'} · план ${short(T.dayPlan)} ₸</small><b class="num dlk" data-scope="day" data-nm="Вся компания" title="Сделки и что не попало в кассу">${CU('h-day', T.daySum)}</b>${bar(T.daySum, T.dayPlan)}</div>`
         : `<div class="stat kp"><small>${prOn ? 'Касса сегодня' : 'Касса сегодня · вся компания'}</small><b class="num dlk" data-scope="day" data-nm="Вся компания" title="Сделки и что не попало в кассу">${CU('h-day', T.daySum)}</b></div>`}
-      ${T.plan ? `<div class="stat plan kb"><small>Касса за месяц · план ${short(T.plan)} ₸</small><b class="num">${CU('h-sum', T.sum)}</b>${bar(T.sum, T.plan)}</div>`
-        : `<div class="stat kb"><small>${prOn ? 'Касса за месяц' : 'Касса за месяц · вся компания'}</small><b class="num">${CU('h-sum', T.sum)}</b></div>`}
+      ${T.plan ? `<div class="stat plan kb"><small>Касса за месяц · план ${short(T.plan)} ₸</small><b class="num">${CU('h-sum', T.sum)}</b>${bar(T.sum, T.plan)}${fcLine(T)}</div>`
+        : `<div class="stat kb"><small>${prOn ? 'Касса за месяц' : 'Касса за месяц · вся компания'}</small><b class="num">${CU('h-sum', T.sum)}</b>${fcLine(T)}</div>`}
       <div class="clock num"><small class="cdate">${fd(D.period.today)}</small><b id="clock"></b></div>
       ${D.board.screen.testBtn ? '<button class="tbtn tsale" id="tSale" title="Тестовый заказ: окно и звук только на этом экране">🔊<span>Тест<br>продажа</span></button>' : ''}
       
