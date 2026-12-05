@@ -1370,6 +1370,16 @@ function fcLine(T) {
   const pp = T.plan ? Math.round(f / T.plan * 100) : 0;
   return `<div class="fc ${T.plan ? (pp >= 100 ? 'ok' : 'lo') : ''}">📈 Прогноз: <b class="num">${short(f)} ₸</b>${T.plan ? ` · ${pp}% плана` : ''}</div>`;
 }
+/* прогноз кассы на конец дня: касса ÷ прошедшая доля рабочего дня (10:00–20:00, Алматы) */
+const WORK_H = [10, 20];
+function fcDay(T) {
+  const P = D.period || {}; if (!T.daySum) return '';
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Almaty', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  const h = +p.hour + +p.minute / 60, part = (h - WORK_H[0]) / (WORK_H[1] - WORK_H[0]);
+  if (part < 0.1 || part >= 1) return ''; // в первый час прогноз неточный, после 20:00 — уже итог
+  const f = Math.round(T.daySum / part), pp = T.dayPlan ? Math.round(f / T.dayPlan * 100) : 0;
+  return `<div class="fc ${T.dayPlan ? (pp >= 100 ? 'ok' : 'lo') : ''}">📈 Прогноз дня: <b class="num">${short(f)} ₸</b>${T.dayPlan ? ` · ${pp}% плана` : ''}</div>`;
+}
 function render0() {
   if (!D) return;
   setRotation();
@@ -1463,8 +1473,8 @@ function render0() {
       ${prOn ? `<div class="prb"><span class="prs s1">✦</span><span class="prs s2">✦</span><span class="prs s3">✦</span>
         <div class="prt">${esc(PR.title || '')}</div><div class="prbig num">${esc(PR.big || '')}</div>
         <div class="prsub">${esc(PR.sub || '')}${PR.to ? ` · <span id="prcd" data-to="${PR.to}"></span>` : ''}</div></div>` : ''}
-      ${T.dayPlan ? `<div class="stat plan kp"><small>${prOn ? 'Касса сегодня' : 'Касса сегодня'} · план ${short(T.dayPlan)} ₸</small><b class="num dlk" data-scope="day" data-nm="Вся компания" title="Сделки и что не попало в кассу">${CU('h-day', T.daySum)}</b>${bar(T.daySum, T.dayPlan)}</div>`
-        : `<div class="stat kp"><small>${prOn ? 'Касса сегодня' : 'Касса сегодня · вся компания'}</small><b class="num dlk" data-scope="day" data-nm="Вся компания" title="Сделки и что не попало в кассу">${CU('h-day', T.daySum)}</b></div>`}
+      ${T.dayPlan ? `<div class="stat plan kp"><small>${prOn ? 'Касса сегодня' : 'Касса сегодня'} · план ${short(T.dayPlan)} ₸</small><b class="num dlk" data-scope="day" data-nm="Вся компания" title="Сделки и что не попало в кассу">${CU('h-day', T.daySum)}</b>${bar(T.daySum, T.dayPlan)}${fcDay(T)}</div>`
+        : `<div class="stat kp"><small>${prOn ? 'Касса сегодня' : 'Касса сегодня · вся компания'}</small><b class="num dlk" data-scope="day" data-nm="Вся компания" title="Сделки и что не попало в кассу">${CU('h-day', T.daySum)}</b>${fcDay(T)}</div>`}
       ${T.plan ? `<div class="stat plan kb"><small>Касса за месяц · план ${short(T.plan)} ₸</small><b class="num">${CU('h-sum', T.sum)}</b>${bar(T.sum, T.plan)}${fcLine(T)}</div>`
         : `<div class="stat kb"><small>${prOn ? 'Касса за месяц' : 'Касса за месяц · вся компания'}</small><b class="num">${CU('h-sum', T.sum)}</b>${fcLine(T)}</div>`}
       <div class="clock num"><small class="cdate">${fd(D.period.today)}</small><b id="clock"></b></div>
