@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Работа менеджером по продажам — Safa Group | Калькулятор зарплаты</title>
+<meta name="description" content="Вакансия менеджера отдела продаж Safa Group (NEPHORA). До 18% от кассы, еженедельная зарплата, ежедневные премии. Посчитайте свой доход в калькуляторе.">
+<link rel="icon" href="/nephora-logo.svg?v=1796208619">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#0d1433;--mut:#5f6788;--line:#e4e7f2;--bg:#f4f5fb;--pri:#4338ff;--pri2:#eceaff;--gold:#f5a623;--ok:#0f9d58}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Onest,Inter,sans-serif;letter-spacing:-.02em;margin:0;line-height:1.12}
+.w{max-width:1120px;margin:0 auto;padding:0 20px}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:16px 24px;font-family:inherit;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;background:var(--pri);color:#fff;box-shadow:0 12px 26px -12px var(--pri)}
+.btn.wa{background:#25d366;box-shadow:0 12px 26px -12px #25d366}
+.btn.l{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+header{padding:18px 0}
+header .w{display:flex;align-items:center;gap:14px}
+.lg{width:84px;height:42px;background:url(/logo.png?v=1) left center/contain no-repeat}
+header .sp{flex:1}
+.hero{padding:30px 0 40px}
+.hero .w{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+.tag{display:inline-block;padding:7px 14px;border-radius:99px;background:var(--pri2);color:var(--pri);font-weight:700;font-size:14px}
+.hero h1{font-size:clamp(34px,5vw,58px);margin:16px 0 14px}
+.hero h1 span{color:var(--pri)}
+.hero p{color:var(--mut);font-size:19px;margin:0 0 24px;max-width:560px}
+.hl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hl div{background:#fff;border-radius:20px;padding:20px;box-shadow:0 14px 34px -24px rgba(13,20,51,.4)}
+.hl b{display:block;font-family:Onest,sans-serif;font-size:30px;color:var(--pri);line-height:1.1}
+.hl span{color:var(--mut);font-size:15px}
+section{padding:40px 0}
+.sh{margin-bottom:22px}.sh h2{font-size:clamp(28px,3.6vw,40px)}.sh p{color:var(--mut);margin:8px 0 0}
+/* калькулятор */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:#fff;border-radius:24px;padding:28px;box-shadow:0 16px 40px -28px rgba(13,20,51,.45)}
+.fld{margin-bottom:26px}
+.fld label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;margin-bottom:10px}
+.fld label output{font-family:Onest,sans-serif;font-size:28px;color:var(--pri)}
+.fld small{display:block;color:var(--mut);font-size:14px;margin-top:6px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:9px;background:linear-gradient(90deg,var(--pri) var(--p,30%),#e3e6f3 var(--p,30%));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--pri);box-shadow:0 4px 12px rgba(67,56,255,.4);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--pri);cursor:pointer}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.presets button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink)}
+.presets button.on,.presets button:hover{border-color:var(--pri);color:var(--pri)}
+.days{display:flex;gap:8px}
+.days button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 0;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;color:var(--ink)}
+.days button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--mut);cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--pri);margin-top:2px;flex:none}
+.res{background:linear-gradient(150deg,#2a22c9,#4338ff 55%,#6a5cff);color:#fff}
+.res .lvl{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.16);font-weight:700;font-size:14px}
+.big{display:flex;align-items:baseline;gap:10px;margin:14px 0 2px;flex-wrap:wrap}
+.big b{font-family:Onest,sans-serif;font-size:clamp(40px,6vw,60px);line-height:1}
+.big span{opacity:.8}
+.sub{opacity:.85;margin:0 0 18px}
+.rows{border-top:1px solid rgba(255,255,255,.2)}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.14);font-size:16px}
+.rows div b{white-space:nowrap}
+.mon{margin-top:18px;background:rgba(255,255,255,.12);border-radius:16px;padding:16px 18px}
+.mon small{opacity:.8}.mon b{display:block;font-family:Onest,sans-serif;font-size:32px;margin-top:2px}
+.next{margin-top:14px;background:#fff;color:var(--ink);border-radius:14px;padding:12px 16px;font-size:15px;font-weight:600}
+.next em{font-style:normal;color:var(--pri)}
+/* таблицы */
+.grid3{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+tr.elite td:first-child::after{content:"ЭЛИТ";margin-left:8px;font-size:11px;font-weight:800;color:#fff;background:var(--gold);padding:2px 7px;border-radius:6px;vertical-align:2px}
+tr.cur{background:var(--pri2)}
+td b{color:var(--pri)}
+.note{color:var(--mut);font-size:14px;margin-top:12px}
+.info{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.info div{background:#fff;border-radius:20px;padding:20px;box-shadow:0 14px 34px -26px rgba(13,20,51,.4)}
+.info .ic{font-size:26px}.info b{display:block;margin:8px 0 2px;font-size:17px}.info span{color:var(--mut);font-size:15px}
+.cta{background:var(--ink);color:#fff;border-radius:28px;padding:40px;text-align:center}
+.cta h2{font-size:clamp(28px,4vw,42px)}.cta p{color:#b6bdd8;margin:12px auto 24px;max-width:520px}
+footer{padding:30px 0 50px;color:var(--mut);font-size:14px;text-align:center}
+@media(max-width:900px){.hero .w,.calc,.grid3{grid-template-columns:minmax(0,1fr)}.info{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:22px}.cta{padding:30px 20px}}
+@media(max-width:420px){.hl b{font-size:24px}.fld label output{font-size:22px}.btn{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="w"><span class="lg" role="img" aria-label="Safa Group"></span><span class="sp"></span><a class="btn wa" href="https://wa.me/77008457207?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%D1%82%D1%8C%20%D0%BC%D0%B5%D0%BD%D0%B5%D0%B4%D0%B6%D0%B5%D1%80%D0%BE%D0%BC%20%D0%BF%D0%BE%20%D0%BF%D1%80%D0%BE%D0%B4%D0%B0%D0%B6%D0%B0%D0%BC" target="_blank" rel="noopener">Откликнуться</a></div></header>
+
+<section class="hero"><div class="w">
+  <div>
+    <span class="tag">Вакансия · Safa Group</span>
+    <h1>Менеджер отдела продаж — <span>до 18%</span> от кассы</h1>
+    <p>Зарплата каждую неделю, ежедневные премии и оклад. Посчитайте ниже, сколько вы будете зарабатывать.</p>
+    <a class="btn" href="#calc">Посчитать зарплату ↓</a>
+  </div>
+  <div class="hl">
+    <div><b>до 18%</b><span>от вашей кассы</span></div>
+    <div><b>каждую неделю</b><span>выплата зарплаты</span></div>
+    <div><b>до 10 000 ₸</b><span>премия каждый день</span></div>
+    <div><b>80 000 ₸</b><span>фиксированный оклад</span></div>
+  </div>
+</div></section>
+
+<section id="calc"><div class="w">
+  <div class="sh"><h2>Калькулятор зарплаты</h2><p>Двигайте ползунок — сколько касс в день вы планируете делать.</p></div>
+  <div class="calc">
+    <div class="card">
+      <div class="fld">
+        <label for="day">Ваша касса в день <output id="dayO"></output></label>
+        <input type="range" id="day" min="0" max="1000000" step="10000" value="200000">
+        <div class="presets" id="pre"></div>
+        <small>Касса — сумма заказов, которые вы оформили за день.</small>
+      </div>
+      <div class="fld">
+        <label>Рабочих дней в неделю</label>
+        <div class="days" id="days"></div>
+        <small>График 6/1: понедельник выходной.</small>
+      </div>
+      <label class="chk"><input type="checkbox" id="perm" checked> Работаю на постоянной основе по графику (оклад 80 000 ₸ при кассе от 1 000 000 ₸ в месяц)</label>
+    </div>
+    <div class="card res" aria-live="polite">
+      <span class="lvl" id="lvl"></span>
+      <div class="big"><b id="wk"></b><span>в неделю</span></div>
+      <p class="sub" id="wkK"></p>
+      <div class="rows" id="rows"></div>
+      <div class="mon"><small>Примерно в месяц (26 рабочих дней)</small><b id="mo"></b></div>
+      <div class="next" id="next"></div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="w grid3">
+  <div class="card">
+    <h3>Сетка заработной платы</h3>
+    <p class="note" style="margin-top:6px">Процент считается от всей кассы за неделю. Зарплата выплачивается еженедельно.</p>
+    <table id="tbl"><thead><tr><th>Касса за неделю</th><th>Процент</th><th>Премия</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div class="card">
+    <h3>Ежедневная премия</h3>
+    <p class="note" style="margin-top:6px">За кассу за день. Выплачивается на следующий день.</p>
+    <table id="tbl2"><thead><tr><th>Касса за день</th><th>Премия</th></tr></thead><tbody></tbody></table>
+  </div>
+</div></section>
+
+<section><div class="w">
+  <div class="sh"><h2>Условия работы</h2></div>
+  <div class="info">
+    <div><span class="ic">🗓️</span><b>График 6/1</b><span>10:00–20:00, понедельник выходной</span></div>
+    <div><span class="ic">🍽️</span><b>Обед и перерыв</b><span>Обед 13:00–14:00, перерыв 17:00–17:30</span></div>
+    <div><span class="ic">⏰</span><b>Опоздание</b><span>Штраф 3 000 ₸</span></div>
+    <div><span class="ic">🚫</span><b>Пропуск без предупреждения</b><span>Штраф 10 000 ₸</span></div>
+  </div>
+</div></section>
+
+<section><div class="w"><div class="cta">
+  <h2>Готовы зарабатывать?</h2>
+  <p>Напишите нам в WhatsApp — расскажем подробнее и пригласим на собеседование.</p>
+  <a class="btn wa" href="https://wa.me/77008457207?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%D1%82%D1%8C%20%D0%BC%D0%B5%D0%BD%D0%B5%D0%B4%D0%B6%D0%B5%D1%80%D0%BE%D0%BC%20%D0%BF%D0%BE%20%D0%BF%D1%80%D0%BE%D0%B4%D0%B0%D0%B6%D0%B0%D0%BC" target="_blank" rel="noopener">Откликнуться в WhatsApp</a>
+</div></div></section>
+<footer>© 2026 Safa Group · Расчёт в калькуляторе ориентировочный; итоговая сумма зависит от фактической кассы, графика и штрафов.</footer>
+
+<script>
+const TIERS = [ // касса за неделю → процент + премия
+  { from: 0, pct: 10, bonus: 0, name: 'Менеджер' },
+  { from: 500000, pct: 12, bonus: 0, name: 'Менеджер' },
+  { from: 800000, pct: 14, bonus: 10000, name: 'Элит менеджер' },
+  { from: 1500000, pct: 15, bonus: 20000, name: 'Элит менеджер' },
+  { from: 2500000, pct: 18, bonus: 40000, name: 'Элит менеджер' },
+];
+const DAILY = [[800000, 10000], [700000, 9000], [600000, 7000], [500000, 5000], [400000, 4000], [300000, 3000], [200000, 2000]];
+const OKLAD = 80000, OKLAD_MIN = 1000000, MONTH_DAYS = 26;
+const fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/,/g, ' ') + ' ₸';
+const tierOf = w => [...TIERS].reverse().find(t => w >= t.from);
+const dailyOf = d => (DAILY.find(x => d >= x[0]) || [0, 0])[1];
+const $ = id => document.getElementById(id);
+let days = 6;
+$('pre').innerHTML = [100000, 200000, 300000, 500000, 800000].map(v => `<button data-v="${v}">${v / 1000} тыс</button>`).join('');
+$('days').innerHTML = [3, 4, 5, 6].map(d => `<button data-d="${d}">${d}</button>`).join('');
+$('tbl').querySelector('tbody').innerHTML = TIERS.map((t, i) => `<tr data-i="${i}" class="${t.bonus ? 'elite' : ''}"><td>${i ? 'от ' + fmt(t.from) : 'до ' + fmt(TIERS[1].from)}</td><td><b>${t.pct}%</b></td><td>${t.bonus ? '+' + fmt(t.bonus) : '—'}</td></tr>`).join('');
+$('tbl2').querySelector('tbody').innerHTML = [...DAILY].reverse().map(x => `<tr data-d="${x[0]}"><td>от ${fmt(x[0])}</td><td><b>${fmt(x[1])}</b></td></tr>`).join('');
+function calc() {
+  const r = $('day'), d = +r.value;
+  r.style.setProperty('--p', (d / r.max * 100) + '%');
+  $('dayO').textContent = fmt(d);
+  const W = d * days, t = tierOf(W), pctPay = W * t.pct / 100, dBonus = dailyOf(d), dTotal = dBonus * days;
+  const week = pctPay + t.bonus + dTotal;
+  const wPerMonth = MONTH_DAYS / days, monthK = W * wPerMonth;
+  const okl = $('perm').checked && days === 6 && monthK >= OKLAD_MIN ? OKLAD : 0;
+  const month = week * wPerMonth + okl;
+  $('lvl').textContent = (t.bonus ? '⭐ ' : '') + t.name + ' · ' + t.pct + '%';
+  $('wk').textContent = fmt(week);
+  $('wkK').textContent = `Касса за неделю: ${fmt(W)}`;
+  $('rows').innerHTML = `<div><span>${t.pct}% от кассы ${fmt(W)}</span><b>${fmt(pctPay)}</b></div>` +
+    (t.bonus ? `<div><span>Премия элит менеджера</span><b>${fmt(t.bonus)}</b></div>` : '') +
+    `<div><span>Ежедневная премия ${dBonus ? fmt(dBonus) + ' × ' + days + ' дн.' : '(от 200 000 ₸ в день)'}</span><b>${fmt(dTotal)}</b></div>`;
+  $('mo').innerHTML = fmt(month) + (okl ? '<small style="display:block;font-family:Inter,sans-serif;font-size:14px;font-weight:600;opacity:.85">включая оклад 80 000 ₸</small>' : '');
+  const nt = TIERS.find(x => x.from > W), nd = [...DAILY].reverse().find(x => x[0] > d);
+  const tips = [];
+  if (nt) tips.push(`ещё <em>${fmt((nt.from - W) / days)}</em> в день — и будет <em>${nt.pct}%${nt.bonus ? ' + ' + fmt(nt.bonus) : ''}</em>`);
+  if (nd) tips.push(`касса <em>${fmt(nd[0])}</em> в день — премия <em>${fmt(nd[1])}</em> каждый день`);
+  $('next').innerHTML = tips.length ? '🚀 ' + tips.join('; ') : '🏆 Максимальный уровень!';
+  document.querySelectorAll('#tbl tbody tr').forEach(tr => tr.classList.toggle('cur', TIERS[+tr.dataset.i] === t));
+  document.querySelectorAll('#tbl2 tbody tr').forEach(tr => tr.classList.toggle('cur', dBonus && +tr.dataset.d === DAILY.find(x => d >= x[0])[0]));
+  document.querySelectorAll('#pre button').forEach(b => b.classList.toggle('on', +b.dataset.v === d));
+  document.querySelectorAll('#days button').forEach(b => b.classList.toggle('on', +b.dataset.d === days));
+}
+$('day').oninput = calc; $('perm').onchange = calc;
+$('pre').onclick = e => { const v = e.target.dataset.v; if (v) { $('day').value = v; calc(); } };
+$('days').onclick = e => { const v = e.target.dataset.d; if (v) { days = +v; calc(); } };
+calc();
+</script>
+</body>
+</html>
