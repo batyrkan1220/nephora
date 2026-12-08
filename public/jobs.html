@@ -83,16 +83,45 @@ td b{color:var(--pri)}
 footer{padding:30px 0 50px;color:var(--mut);font-size:14px;text-align:center}
 @media(max-width:900px){.hero .w,.calc,.grid3{grid-template-columns:minmax(0,1fr)}.info{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:22px}.cta{padding:30px 20px}}
 @media(max-width:420px){.hl b{font-size:24px}.fld label output{font-size:22px}.btn{width:100%}}
+
+.hl2{font-weight:600;text-decoration:none;color:var(--mut);margin-right:6px}.hl2:hover{color:var(--ink)}
+.prod{display:grid;grid-template-columns:.8fr 1.2fr;gap:20px;align-items:stretch}
+.pimg{border-radius:24px;overflow:hidden;min-height:360px;position:relative;background:#e9e2d4}
+.pimg picture,.pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pm{color:var(--mut);margin:0 0 14px}
+.pl{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.pl li{padding-left:28px;position:relative}
+.pl li::before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--pri2);color:var(--pri);font-weight:800;font-size:12px;display:grid;place-items:center}
+.lnk{display:inline-block;margin-top:18px;font-weight:700;color:var(--pri);text-decoration:none}
+.steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.steps4 div{background:#fff;border-radius:20px;padding:22px;box-shadow:0 14px 34px -26px rgba(13,20,51,.4)}
+.steps4 span{font-family:Onest,sans-serif;font-weight:800;font-size:34px;color:#d7d4ff;line-height:1}
+.steps4 b{display:block;font-size:18px;margin:12px 0 6px}.steps4 p{margin:0;color:var(--mut);font-size:15px}
+.gets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.gets div{background:#fff;border-radius:20px;padding:20px;box-shadow:0 14px 34px -26px rgba(13,20,51,.4)}
+.gets .ic{font-size:26px}.gets b{display:block;margin:8px 0 2px;font-size:17px}.gets span{color:var(--mut);font-size:15px}
+.ol{margin:14px 0 0;padding:0;list-style:none;counter-reset:o;display:grid;gap:12px}
+.ol li{counter-increment:o;padding-left:44px;position:relative}
+.ol li::before{content:counter(o);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--pri);color:#fff;font-weight:800;display:grid;place-items:center}
+.ol b{display:block}.ol span{color:var(--mut);font-size:15px}
+.faq{display:grid;gap:10px}
+.faq details{background:#fff;border-radius:16px;padding:0 20px;box-shadow:0 10px 26px -22px rgba(13,20,51,.4)}
+.faq summary{cursor:pointer;font-weight:700;padding:18px 0;list-style:none}.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:right;color:var(--pri);font-size:20px;line-height:1}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:0 0 18px;color:var(--mut)}
+@media(max-width:900px){.prod{grid-template-columns:minmax(0,1fr)}.pimg{min-height:0;aspect-ratio:4/3}.steps4,.gets{grid-template-columns:repeat(2,minmax(0,1fr))}.hl2{display:none}}
+@media(max-width:560px){.steps4,.gets{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<header><div class="w"><span class="lg" role="img" aria-label="Safa Group"></span><span class="sp"></span><a class="btn wa" href="https://wa.me/77008457207?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%D1%82%D1%8C%20%D0%BC%D0%B5%D0%BD%D0%B5%D0%B4%D0%B6%D0%B5%D1%80%D0%BE%D0%BC%20%D0%BF%D0%BE%20%D0%BF%D1%80%D0%BE%D0%B4%D0%B0%D0%B6%D0%B0%D0%BC" target="_blank" rel="noopener">Откликнуться</a></div></header>
+<header><div class="w"><span class="lg" role="img" aria-label="Safa Group"></span><span class="sp"></span><a class="hl2" href="#product">О продукте</a><a class="hl2" href="#calc">Калькулятор</a><a class="btn wa" href="https://wa.me/77008457207?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0%D1%82%D1%8C%20%D0%BC%D0%B5%D0%BD%D0%B5%D0%B4%D0%B6%D0%B5%D1%80%D0%BE%D0%BC%20%D0%BF%D0%BE%20%D0%BF%D1%80%D0%BE%D0%B4%D0%B0%D0%B6%D0%B0%D0%BC" target="_blank" rel="noopener">Откликнуться</a></div></header>
 
 <section class="hero"><div class="w">
   <div>
     <span class="tag">Вакансия · Safa Group</span>
     <h1>Менеджер отдела продаж — <span>до 18%</span> от кассы</h1>
-    <p>Зарплата каждую неделю, ежедневные премии и оклад. Посчитайте ниже, сколько вы будете зарабатывать.</p>
+    <p>Продаём NEPHORA — натуральный комплекс для почек от Safa Group. Тёплые заявки, готовый скрипт, зарплата каждую неделю и ежедневные премии. Посчитайте ниже, сколько вы будете зарабатывать.</p>
     <a class="btn" href="#calc">Посчитать зарплату ↓</a>
   </div>
   <div class="hl">
@@ -130,6 +159,70 @@ footer{padding:30px 0 50px;color:var(--mut);font-size:14px;text-align:center}
   </div>
 </div></section>
 
+<section id="product"><div class="w">
+  <div class="sh"><h2>Что мы продаём</h2><p>Вы будете работать с флагманским продуктом компании — комплексом NEPHORA.</p></div>
+  <div class="prod">
+    <div class="pimg"><picture><source srcset="/p/studio.webp?v=1" type="image/webp"><img src="/p/studio.jpg?v=1" alt="NEPHORA — натуральный комплекс для почек" loading="lazy" width="1086" height="1448"></picture></div>
+    <div class="card">
+      <span class="tag">NEPHORA · Safa Group</span>
+      <h3 style="font-size:28px;margin:14px 0 10px">Натуральный комплекс для здоровья почек</h3>
+      <p class="pm">NEPHORA — биологически активная добавка из шести растительных экстрактов для ежедневной поддержки почек и мочевыводящих путей. Сертифицирована, соответствует стандартам Халал.</p>
+      <ul class="pl">
+        <li><b>Состав:</b> золотарник, зверобой, спорыш, берёзовые почки, кукурузные рыльца, корень девясила</li>
+        <li><b>Упаковка:</b> 60 капсул — на 1 месяц, 2 раза в день</li>
+        <li><b>Курс:</b> 6 месяцев — 240 000 ₸, рассрочка 12 месяцев по 20 000 ₸</li>
+        <li><b>Доставка:</b> по всему Казахстану, до двери; Kaspi 0-0-24</li>
+        <li><b>Клиенты:</b> взрослые, которые заботятся о почках: камни, кисты, воспаления, отёки, профилактика</li>
+      </ul>
+      <a class="lnk" href="/" target="_blank" rel="noopener">Подробнее о продукте на nephora.kz →</a>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="w">
+  <div class="sh"><h2>Чем вы будете заниматься</h2></div>
+  <div class="steps4">
+    <div><span>01</span><b>Звонить по заявкам</b><p>Клиенты сами оставляют заявки с рекламы — холодных звонков нет.</p></div>
+    <div><span>02</span><b>Выяснять ситуацию</b><p>Задавать вопросы по готовому опроснику и понимать, что беспокоит клиента.</p></div>
+    <div><span>03</span><b>Предлагать курс</b><p>Рассказывать о NEPHORA по скрипту и подбирать удобный вариант оплаты.</p></div>
+    <div><span>04</span><b>Оформлять заказ</b><p>Вносить сделку в CRM Битрикс24 — касса засчитывается вам автоматически.</p></div>
+  </div>
+</div></section>
+
+<section><div class="w">
+  <div class="sh"><h2>Что вы получаете</h2></div>
+  <div class="gets">
+    <div><span class="ic">📞</span><b>Тёплые заявки</b><span>Звоните тем, кто уже интересуется продуктом</span></div>
+    <div><span class="ic">📋</span><b>Готовый скрипт и опросник</b><span>Подсказки прямо во время звонка: что спросить и что ответить</span></div>
+    <div><span class="ic">📊</span><b>Прозрачная касса</b><span>Ваши продажи в реальном времени на лидерборде офиса</span></div>
+    <div><span class="ic">💸</span><b>Еженедельная зарплата</b><span>Плюс ежедневная премия уже на следующий день</span></div>
+    <div><span class="ic">🏆</span><b>Конкурс месяца</b><span>За кассу 5, 8 и 10 млн ₸ — Dyson, PS5, iPad, сертификат 1000 $, iPhone 18 Pro</span></div>
+    <div><span class="ic">📈</span><b>Рост до Элит менеджера</b><span>Чем больше касса — тем выше процент: до 18% + 40 000 ₸ в неделю</span></div>
+  </div>
+</div></section>
+
+<section><div class="w grid3">
+  <div class="card">
+    <h3>Кого мы ищем</h3>
+    <ul class="pl" style="margin-top:14px">
+      <li>Грамотная речь на казахском и русском языках</li>
+      <li>Умение общаться по телефону, вежливость и терпение</li>
+      <li>Желание зарабатывать и расти в продажах</li>
+      <li>Готовность работать по графику 6/1 в офисе</li>
+      <li>Опыт продаж — плюс, но не обязателен</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Как устроиться</h3>
+    <ol class="ol">
+      <li><b>Напишите в WhatsApp</b><span>Кнопка «Откликнуться» на этой странице</span></li>
+      <li><b>Собеседование</b><span>Расскажем о работе и ответим на вопросы</span></li>
+      <li><b>Знакомство с продуктом и скриптом</b><span>Покажем, как вести звонок и работать в CRM</span></li>
+      <li><b>Первые звонки</b><span>Начинаете зарабатывать с первой продажи</span></li>
+    </ol>
+  </div>
+</div></section>
+
 <section><div class="w grid3">
   <div class="card">
     <h3>Сетка заработной платы</h3>
@@ -150,6 +243,17 @@ footer{padding:30px 0 50px;color:var(--mut);font-size:14px;text-align:center}
     <div><span class="ic">🍽️</span><b>Обед и перерыв</b><span>Обед 13:00–14:00, перерыв 17:00–17:30</span></div>
     <div><span class="ic">⏰</span><b>Опоздание</b><span>Штраф 3 000 ₸</span></div>
     <div><span class="ic">🚫</span><b>Пропуск без предупреждения</b><span>Штраф 10 000 ₸</span></div>
+  </div>
+</div></section>
+
+<section><div class="w">
+  <div class="sh"><h2>Частые вопросы</h2></div>
+  <div class="faq">
+    <details><summary>Нужен ли опыт в продажах?</summary><p>Нет. Есть готовый скрипт, опросник и подсказки во время звонка. Опыт — плюс, но не обязателен.</p></details>
+    <details><summary>Как считается касса?</summary><p>Касса — сумма заказов, которые вы оформили. Процент начисляется от всей кассы за неделю по сетке: чем больше касса, тем выше процент.</p></details>
+    <details><summary>Когда выплачивается зарплата?</summary><p>Зарплата — каждую неделю. Ежедневная премия — на следующий день после продажи.</p></details>
+    <details><summary>Кому платят оклад 80 000 ₸?</summary><p>Тем, кто работает на постоянной основе по графику и сделал кассу от 1 000 000 ₸ за месяц.</p></details>
+    <details><summary>Какой график?</summary><p>6/1, с 10:00 до 20:00, понедельник — выходной. Обед 13:00–14:00, перерыв 17:00–17:30.</p></details>
   </div>
 </div></section>
 
