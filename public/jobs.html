@@ -114,9 +114,8 @@ footer{padding:30px 0 50px;color:var(--mut);font-size:14px;text-align:center}
         <small>Касса — сумма заказов, которые вы оформили за день.</small>
       </div>
       <div class="fld">
-        <label>Рабочих дней в неделю</label>
-        <div class="days" id="days"></div>
-        <small>График 6/1: понедельник выходной.</small>
+        <label>Рабочих дней в неделю <output>6 дней</output></label>
+        <small>График 6/1: вторник–воскресенье, 10:00–20:00, понедельник выходной.</small>
       </div>
       <label class="chk"><input type="checkbox" id="perm" checked> Работаю на постоянной основе по графику (оклад 80 000 ₸ при кассе от 1 000 000 ₸ в месяц)</label>
     </div>
@@ -175,9 +174,8 @@ const fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/,/g, ' ') + ' �
 const tierOf = w => [...TIERS].reverse().find(t => w >= t.from);
 const dailyOf = d => (DAILY.find(x => d >= x[0]) || [0, 0])[1];
 const $ = id => document.getElementById(id);
-let days = 6;
+const days = 6;
 $('pre').innerHTML = [100000, 200000, 300000, 500000, 800000].map(v => `<button data-v="${v}">${v / 1000} тыс</button>`).join('');
-$('days').innerHTML = [3, 4, 5, 6].map(d => `<button data-d="${d}">${d}</button>`).join('');
 $('tbl').querySelector('tbody').innerHTML = TIERS.map((t, i) => `<tr data-i="${i}" class="${t.bonus ? 'elite' : ''}"><td>${i ? 'от ' + fmt(t.from) : 'до ' + fmt(TIERS[1].from)}</td><td><b>${t.pct}%</b></td><td>${t.bonus ? '+' + fmt(t.bonus) : '—'}</td></tr>`).join('');
 $('tbl2').querySelector('tbody').innerHTML = [...DAILY].reverse().map(x => `<tr data-d="${x[0]}"><td>от ${fmt(x[0])}</td><td><b>${fmt(x[1])}</b></td></tr>`).join('');
 function calc() {
@@ -204,11 +202,9 @@ function calc() {
   document.querySelectorAll('#tbl tbody tr').forEach(tr => tr.classList.toggle('cur', TIERS[+tr.dataset.i] === t));
   document.querySelectorAll('#tbl2 tbody tr').forEach(tr => tr.classList.toggle('cur', dBonus && +tr.dataset.d === DAILY.find(x => d >= x[0])[0]));
   document.querySelectorAll('#pre button').forEach(b => b.classList.toggle('on', +b.dataset.v === d));
-  document.querySelectorAll('#days button').forEach(b => b.classList.toggle('on', +b.dataset.d === days));
 }
 $('day').oninput = calc; $('perm').onchange = calc;
 $('pre').onclick = e => { const v = e.target.dataset.v; if (v) { $('day').value = v; calc(); } };
-$('days').onclick = e => { const v = e.target.dataset.d; if (v) { days = +v; calc(); } };
 calc();
 </script>
 </body>
