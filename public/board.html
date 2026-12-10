@@ -1374,6 +1374,19 @@ html.kz .kzv .dlk,html.kz .kzv a{pointer-events:auto}
 .kzli .av{width:4.2vh;height:4.2vh;font-size:1.5vh}
 .kzli .kzt b{font-size:2.2vh}.kzli .kzs{font-size:2.4vh}
 .kzempty{flex:1;display:grid;place-items:center;text-align:center;font-size:2.6vh;font-weight:700;color:#e6f6fa;border:1px dashed rgba(255,226,122,.5);border-radius:2vh;background:rgba(0,32,54,.55)}
+
+/* 🇰🇿 окно новой продажи в праздничном дизайне */
+html.kz .pop,html.kz.neo .pop{background:radial-gradient(circle at 50% 45%,rgba(0,70,100,.45),rgba(0,22,38,.82))!important}
+html.kz .pop .card,html.kz.neo .pop .card{width:min(44vw,760px);padding:6vh 3vw 4vh;border-radius:3.4vh;background:linear-gradient(165deg,rgba(0,74,108,.97),rgba(0,38,64,.98))!important;border:2px solid #FEC50C!important;box-shadow:0 0 0 .6vh rgba(254,197,12,.18),0 0 9vh rgba(254,197,12,.45),0 4vh 9vh rgba(0,15,28,.6)!important}
+html.kz .pop .card::after{content:"";position:absolute;left:8%;right:8%;top:1.6vh;height:2.6vh;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23FEC50C%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M32%2022V13C32%206%2025%202.5%2019.5%205.5C15%208%2016.5%2014%2021%2013.5C24%2013%2024%209.5%2021.5%209.5%22/%3E%3Cpath%20d%3D%22M32%2013C32%206%2039%202.5%2044.5%205.5C49%208%2047.5%2014%2043%2013.5C40%2013%2040%209.5%2042.5%209.5%22/%3E%3Cpath%20d%3D%22M2%2022H62%22%20opacity%3D%22.55%22/%3E%3Ccircle%20cx%3D%224%22%20cy%3D%2212%22%20r%3D%221.6%22%20fill%3D%22%23FEC50C%22%20stroke%3D%22none%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2212%22%20r%3D%221.6%22%20fill%3D%22%23FEC50C%22%20stroke%3D%22none%22/%3E%3C/g%3E%3C/svg%3E") center/4.4vh 1.7vh repeat-x;-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+html.kz .pop .kzpt{display:block;margin:-.6vh 0 1.6vh;font-size:2vh;font-weight:900;letter-spacing:.3em;text-transform:uppercase;color:#FFE27A}
+html.kz .pop .psec,html.kz .pop .tag,html.kz.neo .pop .psec,html.kz.neo .pop .tag{background:linear-gradient(180deg,#FFF0A8,#FEC50C 55%,#E0A000)!important;color:#00344a!important;box-shadow:0 0 3vh rgba(254,197,12,.55)!important;border-radius:2.2vh}
+html.kz .pop .av,html.kz.neo .pop .av{border-radius:50%!important;background:#0b4d68!important;color:#FFE27A!important;box-shadow:0 0 0 .7vh #FEC50C,0 0 5vh rgba(254,197,12,.7)!important}
+html.kz .pop .pav::before,html.kz .pop .pav::after{border-radius:50%!important;border-color:rgba(255,226,122,.9)!important}
+html.kz .pop .nm,html.kz.neo .pop .nm{color:#fff;font-weight:800}
+html.kz .pop .sm,html.kz.neo .pop .sm{color:#FFE27A!important;font-weight:900;text-shadow:0 0 3vh rgba(254,197,12,.6)!important}
+html.kz .pop .tt,html.kz.neo .pop .tt{color:#bfe9f3}
+html.kz .pop .pl,html.kz.neo .pop .pl{background:rgba(0,30,50,.6)!important;border:1px solid rgba(254,197,12,.6)!important;color:#FFE27A}
 </style>
 </head>
 <body>
@@ -1908,7 +1921,8 @@ function next() {
   if (e.kind === 'overtake') { if (OVT_OFF) return next(); return overtakeShow(e); }
   const el = document.createElement('div'); el.className = 'pop';
   const PRm = document.documentElement.classList.contains('promo') ? (D.board.screen.promo || {}) : null;
-  el.innerHTML = `<div class="rays"></div><div class="card">${PRm ? `<div class="pprm"><b>${esc(PRm.title || '')}</b><span class="num">${esc(PRm.big || '')}</span></div><div class="pwm num">${esc(PRm.big || '')}</div>` : ''}${e.sector ? `<div class="psec">${/^сектор/i.test(e.sector) ? esc(e.sector) : 'Сектор ' + esc(e.sector)}</div>` : '<span class="tag">🎉 Новая продажа</span>'}<div class="pav">${av(e)}</div><div class="nm">${esc(e.name)}</div>
+  const KZm = document.documentElement.classList.contains('kz');
+  el.innerHTML = `<div class="rays"></div><div class="card">${KZm ? '<span class="kzpt">Новая продажа</span>' : ''}${PRm ? `<div class="pprm"><b>${esc(PRm.title || '')}</b><span class="num">${esc(PRm.big || '')}</span></div><div class="pwm num">${esc(PRm.big || '')}</div>` : ''}${e.sector ? `<div class="psec">${/^сектор/i.test(e.sector) ? esc(e.sector) : 'Сектор ' + esc(e.sector)}</div>` : '<span class="tag">🎉 Новая продажа</span>'}<div class="pav">${av(e)}</div><div class="nm">${esc(e.name)}</div>
     <div class="sm num">+<span id="psum">0 ₸</span></div>${e.title ? `<div class="tt">${esc(e.title)}</div>` : ''}
     ${e.place ? `<div class="pl">${e.place} место · ${money(e.total)} за месяц</div>` : ''}</div>`;
   document.body.appendChild(el); document.documentElement.classList.add('popping');
@@ -1917,7 +1931,7 @@ function next() {
   { const t0 = performance.now(), to = Math.round(e.sum || 0), ps = el.querySelector('#psum');
     let last = 0; const st = n => { const p = Math.min(1, (n - t0) / 1400); if (p >= 1 || n - last > 66) { last = n; ps.textContent = money(Math.round(to * (1 - Math.pow(1 - p, 4)))); } if (p < 1) requestAnimationFrame(st); };
     requestAnimationFrame(st); }
-  const colors = document.documentElement.classList.contains('promo') ? ['#F14635', '#ffffff', '#FFC93C', '#C9281C', '#ffffff', '#FF8A7A'] : ['#4B4FE8', '#8B8EF6', '#ffffff', '#7CEB9B', '#FBBF24', '#C7C9FA'];
+  const colors = document.documentElement.classList.contains('kz') ? ['#FEC50C', '#FFE27A', '#ffffff', '#00AFCA', '#FEC50C', '#7FE3F2'] : document.documentElement.classList.contains('promo') ? ['#F14635', '#ffffff', '#FFC93C', '#C9281C', '#ffffff', '#FF8A7A'] : ['#4B4FE8', '#8B8EF6', '#ffffff', '#7CEB9B', '#FBBF24', '#C7C9FA'];
   const lite = document.documentElement.classList.contains('lite'), CF = lite ? 14 : 32, frag = document.createDocumentFragment(), cfs = [];
   for (let i = 0; i < CF; i++) {
     const c = document.createElement('i'); c.className = 'cf';
