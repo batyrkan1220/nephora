@@ -1491,6 +1491,13 @@ html.ny .ovt-by b{color:#FFD27A}
 @keyframes nyIdle{0%{transform:translate(105vw,0) rotate(-3deg)}50%{transform:translate(40vw,-3vh) rotate(-6deg)}100%{transform:translate(-45vw,1vh) rotate(-3deg)}}
 @keyframes nyIdleR{0%{transform:translate(-45vw,0) scaleX(-1) rotate(-3deg)}50%{transform:translate(40vw,-3vh) scaleX(-1) rotate(-6deg)}100%{transform:translate(105vw,1vh) scaleX(-1) rotate(-3deg)}}
 html.popping .nyidle{display:none}
+
+/* «Топ сегодня»: имя и бейджи в одну строку — строки не обрезаются на невысоких экранах */
+html.neo3 .cd .lst .li .w{display:flex;align-items:center;gap:.5em;min-width:0}
+html.neo3 .cd .lst .li .w .nm{flex:0 1 auto;min-width:0}
+html.neo3 .cd .lst .li .w .dp{flex:0 1 auto;min-width:0;margin-top:0;display:flex;gap:.3em}
+html.neo3 .cd .lst .li{max-height:3.6em}
+html.neo3 .cd .lst .li .av{width:2.3em;height:2.3em}
 </style>
 </head>
 <body>
