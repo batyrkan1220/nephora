@@ -1263,8 +1263,8 @@ html.kz.neo3 .col,html.kz.neo3 .col.cd,html.kz.neo3 .col.cp,html.kz.neo3 .col.cs
 html.kz.neo3 .col::after{content:"";position:absolute;left:1.2em;right:1.2em;top:-1px;height:14px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23FEC50C%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M32%2022V13C32%206%2025%202.5%2019.5%205.5C15%208%2016.5%2014%2021%2013.5C24%2013%2024%209.5%2021.5%209.5%22/%3E%3Cpath%20d%3D%22M32%2013C32%206%2039%202.5%2044.5%205.5C49%208%2047.5%2014%2043%2013.5C40%2013%2040%209.5%2042.5%209.5%22/%3E%3Cpath%20d%3D%22M2%2022H62%22%20opacity%3D%22.55%22/%3E%3Ccircle%20cx%3D%224%22%20cy%3D%2212%22%20r%3D%221.6%22%20fill%3D%22%23FEC50C%22%20stroke%3D%22none%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2212%22%20r%3D%221.6%22%20fill%3D%22%23FEC50C%22%20stroke%3D%22none%22/%3E%3C/g%3E%3C/svg%3E") center top/56px 21px repeat-x;opacity:.9;pointer-events:none;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 html.kz.neo3 .ch b,html.kz.neo3 .cs .ch b,html.kz.neo3 .cd .ch b,html.kz.neo3 .cp .ch b{color:#fff;text-shadow:0 2px 10px rgba(0,30,50,.6)}
 html.kz.neo3 .ch .ci,html.kz.neo3 .cs .ch .ci,html.kz.neo3 .cd .ch .ci,html.kz.neo3 .cp .ch .ci{background:linear-gradient(180deg,#FFE27A,#E8A500);border:0;box-shadow:0 0 10px rgba(254,197,12,.6);color:#00384f}
-html.kz.neo3 .cs .ch{position:relative}
-html.kz.neo3 .cs .ch::before{content:"Тәуелсіздік күні құтты болсын!";position:absolute;left:.4em;top:50%;transform:translateY(-50%);font-weight:800;font-size:1.1em;color:var(--kg2);letter-spacing:.01em;text-shadow:0 2px 8px rgba(0,30,50,.7);white-space:nowrap}
+html.kz.neo3 .cd .ch{position:relative}
+html.kz.neo3 .cd .ch::before{content:"Тәуелсіздік күні құтты болсын!";position:absolute;left:.4em;top:50%;transform:translateY(-50%);font-weight:800;font-size:1.1em;color:var(--kg2);letter-spacing:.01em;text-shadow:0 2px 8px rgba(0,30,50,.7);white-space:nowrap}
 /* шапка */
 html.kz .pz{background:linear-gradient(140deg,rgba(3,52,80,.9),rgba(2,36,60,.9))!important;border:1.5px solid rgba(254,197,12,.75)!important;box-shadow:0 10px 28px rgba(0,25,42,.45),inset 0 1px 0 rgba(255,226,122,.4)!important}
 html.kz.neo3 .stat,html.kz.neo3 .stat.kp,html.kz.neo3 .stat.kb,html.kz.neo3 .clock{background:linear-gradient(150deg,rgba(3,52,80,.9),rgba(2,36,60,.9))!important;border:1.5px solid rgba(254,197,12,.6)!important;box-shadow:0 10px 28px rgba(0,25,42,.45)!important}
@@ -1305,6 +1305,10 @@ html.kz .tickr{background:linear-gradient(90deg,rgba(3,44,70,.94),rgba(2,34,56,.
 html.kz .ti b,html.kz .ti2 b{color:#fff!important}html.kz .ti em,html.kz .ti2 em{color:#FFD43B!important;-webkit-text-fill-color:#FFD43B}
 html.kz .ti .sp,html.kz .ti small{color:#bff3fb!important}
 html.kz.neo3 .wnp,html.kz.neo3 .wnp.first{background:linear-gradient(180deg,rgba(3,52,80,.96),rgba(2,36,60,.96))!important}
+/* Тәуелсіздік: только «Топ-10 сегодня» по центру, по бокам — флаг */
+html.kz .cols3{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr)}
+html.kz .col.cs,html.kz .col.cp{visibility:hidden}html.kz .tickr{display:none!important}
+html.kz.neo3 .cd .lst .li{max-height:5.4em}html.kz.neo3 .cd .lst{justify-content:space-between}
 html.kz.neo3 .sc3 .pnum,html.kz.neo3 .sc3 .pnum.one{fill:#FFE27A;stroke:#00445f}
 </style>
 </head>
