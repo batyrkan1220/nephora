@@ -1459,6 +1459,33 @@ html.ny #nysn{display:block;position:fixed;inset:0;z-index:14;pointer-events:non
 #nysn i{position:absolute;top:-4vh;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff 0 40%,rgba(255,255,255,.0) 72%);opacity:var(--o);animation:nysnf var(--d) linear infinite;animation-delay:var(--l)}
 @keyframes nysnf{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(var(--x),55vh,0)}100%{transform:translate3d(0,110vh,0)}}
 html.ny #app{padding-top:5vh}html.ny.neo3 .cd .podium3{font-size:.9em}
+
+/* 🎄 Аяз ата на санях с оленями пролетает в окне продажи и в «ОБГОН!» */
+.nyfly{position:absolute;left:0;top:var(--t,7vh);width:34vw;height:11vw;z-index:30;pointer-events:none;transform:translateX(105vw);animation:nyflyX var(--fd,5s) cubic-bezier(.45,.05,.55,.95) .25s forwards}
+.nyfly>i{position:absolute;inset:0;background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MjAgMTcwIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnZCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRjNDNCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjRkZEMjdBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRThBMjFGIi8+PC9saW5lYXJHcmFkaWVudD48ZyBpZD0iciIgZmlsbD0idXJsKCNnZCkiIHN0cm9rZT0idXJsKCNnZCkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiA8ZWxsaXBzZSBjeD0iMCIgY3k9IjAiIHJ4PSIyNiIgcnk9IjExIi8+CiA8cGF0aCBkPSJNMjAgLTYgTDM0IC0yMiBMNDQgLTIwIEw0MCAtMTQgTDI4IC00IFoiLz4KIDxwYXRoIGQ9Ik0zNiAtMjIgTDM0IC0zNiBNMzQgLTMwIEwyOCAtMzggTTM1IC0yNyBMNDIgLTM2IE00MCAtMjAgTDQ2IC0zNCBNNDUgLTI4IEw1MiAtMzIiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMi40Ii8+CiA8cGF0aCBkPSJNMTQgNiBMMzAgMjAgTDQwIDE4IE04IDggTDIwIDI0IE0tMTYgNiBMLTMwIDE4IEwtNDAgMTQgTS0yMiA0IEwtMzggMjIiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iNCIvPgogPHBhdGggZD0iTS0yNiAtMiBMLTM0IC04IiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjQiLz4KPC9nPjwvZGVmcz4KPGcgZmlsbD0idXJsKCNnZCkiIHN0cm9rZT0idXJsKCNnZCkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CjwhLS0gcmVpbnMgLS0+CjxwYXRoIGQ9Ik0zNzIgOTIgQzMyMCA4NCAyOTAgODAgMjYyIDc2IEMyMjAgNzIgMTkwIDcyIDEwNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjwhLS0gcmVpbmRlZXIgKHgzKSAtLT4KCjx1c2UgaHJlZj0iI3IiIHg9IjAiIHk9IjAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDgwIDY0KSBzY2FsZSgtMSAxKSIvPgo8dXNlIGhyZWY9IiNyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNjAgNzApIHNjYWxlKC0xIDEpIi8+Cjx1c2UgaHJlZj0iI3IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI0MCA3NCkgc2NhbGUoLTEgMSkiLz4KPGNpcmNsZSBjeD0iMzYiIGN5PSI0NCIgcj0iNC41IiBmaWxsPSIjZmY0YjNhIiBzdHJva2U9Im5vbmUiLz4KPCEtLSBzbGVpZ2ggLS0+CjxwYXRoIGQ9Ik0zMzAgMTEyIEMzMzAgODQgMzUwIDc0IDM3MiA3NCBMNDQwIDc0IEM0NTYgNzQgNDYyIDYyIDQ3MCA1NiBMNDc2IDYwIEM0NzAgNzYgNDcwIDk4IDQ1NiAxMTIgWiIvPgo8cGF0aCBkPSJNMzEyIDEyOCBMNDYwIDEyOCBDNDc0IDEyOCA0ODIgMTIwIDQ4NiAxMTAiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iNSIvPgo8cGF0aCBkPSJNMzUwIDExMiBMMzQ2IDEyOCBNNDMwIDExMiBMNDM0IDEyOCIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CjwhLS0gc2FudGEgLS0+CjxwYXRoIGQ9Ik0zOTIgNzYgQzM5MiA1NiA0MDQgNDYgNDE4IDQ2IEM0MzAgNDYgNDM4IDU2IDQzOCA3NiBaIiBmaWxsPSIjZDgyMzFhIiBzdHJva2U9Im5vbmUiLz4KPGNpcmNsZSBjeD0iNDE2IiBjeT0iMzgiIHI9IjkiIGZpbGw9IiNmZmUwYzgiIHN0cm9rZT0ibm9uZSIvPgo8cGF0aCBkPSJNNDA2IDQwIEM0MDYgNTIgNDI2IDU0IDQyOCA0MiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSJub25lIi8+CjxwYXRoIGQ9Ik00MDYgMzQgQzQwOCAyMCA0MjQgMTggNDMyIDI2IEw0MzggMzYgWiIgZmlsbD0iI2Q4MjMxYSIgc3Ryb2tlPSJub25lIi8+CjxjaXJjbGUgY3g9IjQ0MCIgY3k9IjM3IiByPSI0IiBmaWxsPSIjZmZmIiBzdHJva2U9Im5vbmUiLz4KPHBhdGggZD0iTTQwNCAzNCBMNDI4IDMyIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIvPgo8cGF0aCBkPSJNMzk2IDY2IEwzNjYgODAiIHN0cm9rZT0iI2Q4MjMxYSIgc3Ryb2tlLXdpZHRoPSI3IiBmaWxsPSJub25lIi8+CjwhLS0gc2FjayAtLT4KPHBhdGggZD0iTTQ0NCA3MiBDNDQwIDUwIDQ1MiAzOCA0NjIgNDIgQzQ3MCA0NiA0NjggNjIgNDYyIDc0IFoiIGZpbGw9IiM4YjVhMmIiIHN0cm9rZT0ibm9uZSIvPgo8L2c+Cjwvc3ZnPgo=") center/contain no-repeat;filter:drop-shadow(0 0 14px rgba(255,210,122,.75)) drop-shadow(0 6px 10px rgba(0,0,0,.45));animation:nyflyY 1.1s ease-in-out infinite}
+.nyfly>b{position:absolute;left:92%;top:58%;width:34vw;height:1.2vw;margin-top:-.6vw;border-radius:1vw;background:linear-gradient(90deg,rgba(255,236,170,.95),rgba(255,210,122,.45) 35%,transparent);filter:blur(3px);transform-origin:0 50%;animation:nyflyY 1.1s ease-in-out infinite}
+.nyfly>s{position:absolute;left:var(--x);top:var(--y);width:var(--z);height:var(--z);background:#fff;border-radius:50%;box-shadow:0 0 8px 3px rgba(255,226,150,.9);opacity:0;animation:nyspk 1.6s ease-out infinite;animation-delay:var(--l)}
+@keyframes nyflyX{0%{transform:translateX(105vw) rotate(-4deg)}100%{transform:translateX(-45vw) rotate(-9deg)}}
+@keyframes nyflyY{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.4vw)}}
+@keyframes nyspk{0%{opacity:0;transform:scale(.3)}20%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translate(4vw,3vw) scale(.2)}}
+html.ny .pop .kzpt{display:block;margin:-.6vh 0 1.6vh;font-size:2vh;font-weight:900;letter-spacing:.3em;text-transform:uppercase;color:#FFE29A}
+html.ny .ovt-r{background:linear-gradient(rgba(2,26,18,.5),rgba(2,22,15,.78)),url(/nybg.jpg?v=2) center/cover!important}
+html.ny .ovt-l{opacity:.92}
+html.ny .ovt-tag{background:linear-gradient(180deg,#ff7a5a,#d42a18)!important;color:#fff!important;box-shadow:0 0 3vh rgba(255,90,60,.6)}
+html.ny .ovt-h{background:linear-gradient(180deg,#FFF6D0 0%,#FFD27A 45%,#F5A524 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 .06em 0 rgba(90,40,0,.5)) drop-shadow(0 0 .3em rgba(255,200,90,.5))}
+html.ny .ovt-p,html.ny .ovt-s{color:#fff}html.ny .ovt-q{color:#c9f7e3}
+html.ny .ovt-by{border-color:rgba(255,210,122,.6)!important}
+html.ny .ovt-by b{color:#FFD27A}
+
+/* 🎄 сани пролетают по табло туда-обратно */
+.nyidle{--sl:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MjAgMTcwIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnZCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRjNDNCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjRkZEMjdBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRThBMjFGIi8+PC9saW5lYXJHcmFkaWVudD48ZyBpZD0iciIgZmlsbD0idXJsKCNnZCkiIHN0cm9rZT0idXJsKCNnZCkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiA8ZWxsaXBzZSBjeD0iMCIgY3k9IjAiIHJ4PSIyNiIgcnk9IjExIi8+CiA8cGF0aCBkPSJNMjAgLTYgTDM0IC0yMiBMNDQgLTIwIEw0MCAtMTQgTDI4IC00IFoiLz4KIDxwYXRoIGQ9Ik0zNiAtMjIgTDM0IC0zNiBNMzQgLTMwIEwyOCAtMzggTTM1IC0yNyBMNDIgLTM2IE00MCAtMjAgTDQ2IC0zNCBNNDUgLTI4IEw1MiAtMzIiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMi40Ii8+CiA8cGF0aCBkPSJNMTQgNiBMMzAgMjAgTDQwIDE4IE04IDggTDIwIDI0IE0tMTYgNiBMLTMwIDE4IEwtNDAgMTQgTS0yMiA0IEwtMzggMjIiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iNCIvPgogPHBhdGggZD0iTS0yNiAtMiBMLTM0IC04IiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjQiLz4KPC9nPjwvZGVmcz4KPGcgZmlsbD0idXJsKCNnZCkiIHN0cm9rZT0idXJsKCNnZCkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CjwhLS0gcmVpbnMgLS0+CjxwYXRoIGQ9Ik0zNzIgOTIgQzMyMCA4NCAyOTAgODAgMjYyIDc2IEMyMjAgNzIgMTkwIDcyIDEwNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjwhLS0gcmVpbmRlZXIgKHgzKSAtLT4KCjx1c2UgaHJlZj0iI3IiIHg9IjAiIHk9IjAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDgwIDY0KSBzY2FsZSgtMSAxKSIvPgo8dXNlIGhyZWY9IiNyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNjAgNzApIHNjYWxlKC0xIDEpIi8+Cjx1c2UgaHJlZj0iI3IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI0MCA3NCkgc2NhbGUoLTEgMSkiLz4KPGNpcmNsZSBjeD0iMzYiIGN5PSI0NCIgcj0iNC41IiBmaWxsPSIjZmY0YjNhIiBzdHJva2U9Im5vbmUiLz4KPCEtLSBzbGVpZ2ggLS0+CjxwYXRoIGQ9Ik0zMzAgMTEyIEMzMzAgODQgMzUwIDc0IDM3MiA3NCBMNDQwIDc0IEM0NTYgNzQgNDYyIDYyIDQ3MCA1NiBMNDc2IDYwIEM0NzAgNzYgNDcwIDk4IDQ1NiAxMTIgWiIvPgo8cGF0aCBkPSJNMzEyIDEyOCBMNDYwIDEyOCBDNDc0IDEyOCA0ODIgMTIwIDQ4NiAxMTAiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iNSIvPgo8cGF0aCBkPSJNMzUwIDExMiBMMzQ2IDEyOCBNNDMwIDExMiBMNDM0IDEyOCIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CjwhLS0gc2FudGEgLS0+CjxwYXRoIGQ9Ik0zOTIgNzYgQzM5MiA1NiA0MDQgNDYgNDE4IDQ2IEM0MzAgNDYgNDM4IDU2IDQzOCA3NiBaIiBmaWxsPSIjZDgyMzFhIiBzdHJva2U9Im5vbmUiLz4KPGNpcmNsZSBjeD0iNDE2IiBjeT0iMzgiIHI9IjkiIGZpbGw9IiNmZmUwYzgiIHN0cm9rZT0ibm9uZSIvPgo8cGF0aCBkPSJNNDA2IDQwIEM0MDYgNTIgNDI2IDU0IDQyOCA0MiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSJub25lIi8+CjxwYXRoIGQ9Ik00MDYgMzQgQzQwOCAyMCA0MjQgMTggNDMyIDI2IEw0MzggMzYgWiIgZmlsbD0iI2Q4MjMxYSIgc3Ryb2tlPSJub25lIi8+CjxjaXJjbGUgY3g9IjQ0MCIgY3k9IjM3IiByPSI0IiBmaWxsPSIjZmZmIiBzdHJva2U9Im5vbmUiLz4KPHBhdGggZD0iTTQwNCAzNCBMNDI4IDMyIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIvPgo8cGF0aCBkPSJNMzk2IDY2IEwzNjYgODAiIHN0cm9rZT0iI2Q4MjMxYSIgc3Ryb2tlLXdpZHRoPSI3IiBmaWxsPSJub25lIi8+CjwhLS0gc2FjayAtLT4KPHBhdGggZD0iTTQ0NCA3MiBDNDQwIDUwIDQ1MiAzOCA0NjIgNDIgQzQ3MCA0NiA0NjggNjIgNDYyIDc0IFoiIGZpbGw9IiM4YjVhMmIiIHN0cm9rZT0ibm9uZSIvPgo8L2c+Cjwvc3ZnPgo=");position:fixed;left:0;top:var(--t);width:19vw;height:6.2vw;z-index:13;pointer-events:none;animation:nyIdle var(--fd,11s) linear forwards}
+.nyidle.lr{animation-name:nyIdleR}
+.nyidle>i{position:absolute;inset:0;background:var(--sl) center/contain no-repeat;filter:drop-shadow(0 0 12px rgba(255,210,122,.7)) drop-shadow(0 5px 8px rgba(0,0,0,.45));animation:nyflyY 1.2s ease-in-out infinite}
+.nyidle>b{position:absolute;left:90%;top:58%;width:22vw;height:.8vw;margin-top:-.4vw;border-radius:1vw;background:linear-gradient(90deg,rgba(255,236,170,.85),rgba(255,210,122,.35) 35%,transparent);filter:blur(3px);animation:nyflyY 1.2s ease-in-out infinite}
+.nyidle>s{position:absolute;left:var(--x);top:var(--y);width:var(--z);height:var(--z);background:#fff;border-radius:50%;box-shadow:0 0 7px 3px rgba(255,226,150,.9);opacity:0;animation:nyspk 1.6s ease-out infinite;animation-delay:var(--l)}
+@keyframes nyIdle{0%{transform:translate(105vw,0) rotate(-3deg)}50%{transform:translate(40vw,-3vh) rotate(-6deg)}100%{transform:translate(-45vw,1vh) rotate(-3deg)}}
+@keyframes nyIdleR{0%{transform:translate(-45vw,0) scaleX(-1) rotate(-3deg)}50%{transform:translate(40vw,-3vh) scaleX(-1) rotate(-6deg)}100%{transform:translate(105vw,1vh) scaleX(-1) rotate(-3deg)}}
+html.popping .nyidle{display:none}
 </style>
 </head>
 <body>
@@ -1995,17 +2022,40 @@ document.addEventListener('fullscreenchange', () => { const b = document.getElem
 } catch {} }, { passive: true }));
 const queue = []; let showing = false;
 function popup(e) { queue.push(e); if (!showing) next(); }
+/* 🎄 пролёт саней: только в новогоднем дизайне */
+function nyFly(host, top) {
+  if (!document.documentElement.classList.contains('ny')) return;
+  let sp = ''; for (let i = 0; i < 9; i++) sp += `<s style="--x:${(95 + Math.random() * 40).toFixed(0)}%;--y:${(40 + Math.random() * 40).toFixed(0)}%;--z:${(4 + Math.random() * 6).toFixed(0)}px;--l:${(Math.random() * 1.6).toFixed(2)}s"></s>`;
+  const f = document.createElement('div'); f.className = 'nyfly'; f.style.setProperty('--t', top || '7vh');
+  f.innerHTML = '<b></b><i></i>' + sp; host.appendChild(f);
+}
+/* 🎄 пока табло стоит — Аяз ата на санях пролетает то влево, то вправо (раз в ~20 с) */
+(() => { let dir = 0;
+  const fly = () => {
+    const H = document.documentElement;
+    if (H.classList.contains('ny') && !H.classList.contains('popping') && !document.hidden) {
+      const f = document.createElement('div'); f.className = 'nyidle' + (dir % 2 ? ' lr' : '');
+      const tops = ['18vh', '46vh', '72vh']; f.style.setProperty('--t', tops[Math.floor(dir / 2) % tops.length]);
+      let sp = ''; for (let i = 0; i < 7; i++) sp += `<s style="--x:${(95 + Math.random() * 40).toFixed(0)}%;--y:${(40 + Math.random() * 40).toFixed(0)}%;--z:${(3 + Math.random() * 5).toFixed(0)}px;--l:${(Math.random() * 1.6).toFixed(2)}s"></s>`;
+      f.innerHTML = '<b></b><i></i>' + sp; document.body.appendChild(f); dir++;
+      setTimeout(() => f.remove(), 11500);
+    }
+    setTimeout(fly, 20000);
+  };
+  setTimeout(fly, 4000);
+})();
 function next() {
   const e = queue.shift(); if (!e) { showing = false; return; }
   showing = true;
   if (e.kind === 'overtake') { if (OVT_OFF) return next(); return overtakeShow(e); }
   const el = document.createElement('div'); el.className = 'pop';
   const PRm = document.documentElement.classList.contains('promo') ? (D.board.screen.promo || {}) : null;
-  const KZm = document.documentElement.classList.contains('kz');
+  const KZm = document.documentElement.classList.contains('kz') || document.documentElement.classList.contains('ny');
   el.innerHTML = `<div class="rays"></div><div class="card">${KZm ? '<span class="kzpt">Новая продажа</span>' : ''}${PRm ? `<div class="pprm"><b>${esc(PRm.title || '')}</b><span class="num">${esc(PRm.big || '')}</span></div><div class="pwm num">${esc(PRm.big || '')}</div>` : ''}${e.sector ? `<div class="psec">${/^сектор/i.test(e.sector) ? esc(e.sector) : 'Сектор ' + esc(e.sector)}</div>` : '<span class="tag">🎉 Новая продажа</span>'}<div class="pav">${av(e)}</div><div class="nm">${esc(e.name)}</div>
     <div class="sm num">+<span id="psum">0 ₸</span></div>${e.title ? `<div class="tt">${esc(e.title)}</div>` : ''}
     ${e.place ? `<div class="pl">${e.place} место · ${money(e.total)} за месяц</div>` : ''}</div>`;
   document.body.appendChild(el); document.documentElement.classList.add('popping');
+  nyFly(el, '6vh');
   { const q = el.querySelector('.psec'); // длинное название сектора уменьшаем, пока не влезет
     if (q) { let f = parseFloat(getComputedStyle(q).fontSize); const fits = () => q.scrollWidth <= q.clientWidth + 1 && q.offsetHeight <= f * 1.05 * 2 + 26; if (q.scrollWidth > q.clientWidth + 1) q.style.whiteSpace = 'normal'; while (!fits() && f > 22) { f -= 2; q.style.fontSize = f + 'px'; } } }
   { const t0 = performance.now(), to = Math.round(e.sum || 0), ps = el.querySelector('#psum');
@@ -2064,7 +2114,7 @@ function overtakeShow(e) {
     <div class="ovt-s">${esc(e.sec)}</div><div class="ovt-p">Выходит на ${e.place}-е место дня</div>
     <div class="ovt-q">${esc(e.lost)} → ${e.lostPlace}-е место</div>
     ${e.by ? `<div class="ovt-by">${av(e.by)}<span>${esc(e.by.name)} · <b class="num">+${money(e.by.sum)}</b></span></div>` : ''}</div>`;
-  document.body.appendChild(el);
+  document.body.appendChild(el); nyFly(el, '3vh');
   drumRoll();
   setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); next(); }, 450); }, Math.min(60, Math.max(5, +D.board.screen.popupSec || 8)) * 1000);
 }
