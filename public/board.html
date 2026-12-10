@@ -1254,7 +1254,7 @@ html.lite .pop .pav::before,html.lite .pop .pav::after{display:none}
 #kzbg,#kzsh{display:none}
 html.kz #kzbg{display:block;position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:-2;pointer-events:none}
 html.kz #kzsh{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 0%,transparent 55%,rgba(0,22,38,.28) 100%)}
-html.kz,html.kz body{background:#00a7c4!important}
+html.kz,html.kz body{background:#00a7c4 url(/kzflag.jpg) center/cover no-repeat fixed!important}
 html.kz body{background:transparent!important}
 html.kz body::before,html.kz body::after{display:none!important}
 html.kz{--kg:#FEC50C;--kg2:#FFE27A;--kb:#00AFCA}
@@ -1390,7 +1390,7 @@ html.kz .pop .pl,html.kz.neo .pop .pl{background:rgba(0,30,50,.6)!important;bord
 </style>
 </head>
 <body>
-<video id="kzbg" muted loop playsinline preload="none"></video><div id="kzsh"></div>
+<video id="kzbg" muted loop playsinline preload="none" poster="/kzflag.jpg"></video><div id="kzsh"></div>
 <div class="aura"><i></i><i></i><i></i><i></i></div>
 <div id="aurora"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div><canvas id="neoBg"></canvas><div id="neoGlobe"></div><svg id="neoWave" viewBox="0 0 1920 300" preserveAspectRatio="none"><path class="w1" d="M0,200 C300,120 600,280 960,180 C1320,80 1620,240 1920,160"/><path class="w2" d="M0,230 C360,170 700,300 1000,210 C1300,120 1600,260 1920,200"/></svg>
 <div id="app"><div class="center">Загрузка…</div></div>
@@ -1625,7 +1625,7 @@ function render0() {
   let KZON = false;
   { const KZ = D.board.screen.kz || {}, qs = location.search, kzOn = /[?&]kz=1/.test(qs) || (!/[?&]kz=0/.test(qs) && !prOn && KZ.on && (!KZ.from || D.period.today >= KZ.from) && (!KZ.to || D.period.today <= KZ.to));
     KZON = !!kzOn; document.documentElement.classList.toggle('kz', !!kzOn); const v = document.getElementById('kzbg');
-    if (v) { if (kzOn) { if (!v.src) { v.src = '/kzflag.mp4'; v.autoplay = true; } if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); } }
+    if (v) { if (kzOn) { if (!v.src) { v.src = '/kzflag.mp4?v=2'; v.autoplay = true; } if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); } }
   if (prOn) document.documentElement.style.setProperty('--pr', PR.color || '#E53935');
   $('#app').innerHTML = `
     <div class="hd">

@@ -624,6 +624,7 @@ async function handle(req, res) {
     const month = M.from === from && M.to === to ? { from, to, rows: null } : { ...M, rows: C.computeBoard({ ...b, auto: true }, ctx()).rows };
     return send(res, 200, { ...data, now: Date.now(), build: BUILD, month, members: undefined, _all: undefined, events: ev, seq, syncedAt: cache.syncedAt, error: cache.error, company: cfg.settings.company });
   }
+  if (p === '/kzflag.jpg') { res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800' }); return res.end(fs.readFileSync(path.join(PUB, 'kzflag.jpg'))); }
   if (p === '/kzflag.mp4' || p === '/live.mp4' || p === '/live.webm' || p === '/stripes.mp4' || p === '/stripes.webm') {
     const buf = fs.readFileSync(path.join(PUB, p.slice(1))), type = p.endsWith('webm') ? 'video/webm' : 'video/mp4';
     const rg = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
