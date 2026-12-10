@@ -1387,10 +1387,65 @@ html.kz .pop .nm,html.kz.neo .pop .nm{color:#fff;font-weight:800}
 html.kz .pop .sm,html.kz.neo .pop .sm{color:#FFE27A!important;font-weight:900;text-shadow:0 0 3vh rgba(254,197,12,.6)!important}
 html.kz .pop .tt,html.kz.neo .pop .tt{color:#bfe9f3}
 html.kz .pop .pl,html.kz.neo .pop .pl{background:rgba(0,30,50,.6)!important;border:1px solid rgba(254,197,12,.6)!important;color:#FFE27A}
+
+/* ===== 🎄 Новый год: тёмная ель, огни-боке, искры, ёлочные шары (весь обычный табло на месте) ===== */
+#nysp{display:none}
+html.ny,html.ny body{background:#021a12 url(/nybg.jpg?v=1) center/cover no-repeat fixed!important}
+html.ny body::before,html.ny body::after{display:none!important}
+html.ny #nysp{display:block;position:fixed;inset:0;z-index:15;pointer-events:none}
+#nysp i{position:absolute;width:var(--s);height:var(--s);background:radial-gradient(circle,#fff 0 18%,rgba(190,255,230,.85) 22%,transparent 60%);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(140,255,215,.9));animation:nytw var(--d) ease-in-out infinite;animation-delay:var(--l);opacity:0}
+@keyframes nytw{0%,100%{opacity:0;transform:scale(.4) rotate(0)}45%{opacity:1;transform:scale(1) rotate(20deg)}70%{opacity:.6}}
+html.ny{--ng:#FFD27A}
+html.ny.neo3 .col,html.ny.neo3 .col.cd,html.ny.neo3 .col.cp,html.ny.neo3 .col.cs{position:relative;background:linear-gradient(170deg,rgba(4,48,36,.6),rgba(2,26,20,.72))!important;border:1.5px solid rgba(134,239,197,.38)!important;box-shadow:0 14px 40px rgba(0,10,6,.55),inset 0 1px 0 rgba(190,255,225,.2)!important}
+html.ny.neo3 .col::after{content:"";position:absolute;top:-.25em;left:1.2em;width:2.6em;height:4.2em;z-index:3;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2064%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2235%25%22%20cy%3D%2235%25%22%20r%3D%2270%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.95%22/%3E%3Cstop%20offset%3D%22.18%22%20stop-color%3D%22%23ff6a4a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a8140c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M20%200V14%22%20stroke%3D%22%23e8d9a8%22%20stroke-width%3D%221.2%22/%3E%3Crect%20x%3D%2215%22%20y%3D%2213%22%20width%3D%2210%22%20height%3D%227%22%20rx%3D%222%22%20fill%3D%22%23d9b25c%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2240%22%20r%3D%2219%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M4%2036q16%208%2032%200%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2232%22%20r%3D%223%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.7%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));animation:nysw 4s ease-in-out infinite;transform-origin:50% 0;pointer-events:none}
+html.ny.neo3 .col.cd::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2064%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2235%25%22%20cy%3D%2235%25%22%20r%3D%2270%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.95%22/%3E%3Cstop%20offset%3D%22.18%22%20stop-color%3D%22%23ffd877%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b47a00%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M20%200V14%22%20stroke%3D%22%23e8d9a8%22%20stroke-width%3D%221.2%22/%3E%3Crect%20x%3D%2215%22%20y%3D%2213%22%20width%3D%2210%22%20height%3D%227%22%20rx%3D%222%22%20fill%3D%22%23d9b25c%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2240%22%20r%3D%2219%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M4%2036q16%208%2032%200%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2232%22%20r%3D%223%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.7%22/%3E%3C/svg%3E");animation-delay:-1.3s}
+html.ny.neo3 .col.cp::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2064%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2235%25%22%20cy%3D%2235%25%22%20r%3D%2270%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.95%22/%3E%3Cstop%20offset%3D%22.18%22%20stop-color%3D%22%236ee7e0%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230b6f7a%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M20%200V14%22%20stroke%3D%22%23e8d9a8%22%20stroke-width%3D%221.2%22/%3E%3Crect%20x%3D%2215%22%20y%3D%2213%22%20width%3D%2210%22%20height%3D%227%22%20rx%3D%222%22%20fill%3D%22%23d9b25c%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2240%22%20r%3D%2219%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M4%2036q16%208%2032%200%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2232%22%20r%3D%223%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.7%22/%3E%3C/svg%3E");animation-delay:-2.6s}
+@keyframes nysw{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+html.ny.neo3 .ch b{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+html.ny.neo3 .ch .ci{background:linear-gradient(180deg,#FFE29A,#F5A524);border:0;box-shadow:0 0 12px rgba(255,190,80,.6);color:#073b27}
+html.ny .pz{background:linear-gradient(140deg,rgba(5,56,42,.92),rgba(2,32,24,.94))!important;border:1.5px solid rgba(255,210,122,.65)!important;box-shadow:0 10px 28px rgba(0,10,6,.5)!important}
+html.ny.neo3 .stat,html.ny.neo3 .stat.kp,html.ny.neo3 .stat.kb,html.ny.neo3 .clock{background:linear-gradient(150deg,rgba(5,56,42,.92),rgba(2,32,24,.94))!important;border:1.5px solid rgba(134,239,197,.45)!important;box-shadow:0 10px 28px rgba(0,10,6,.5)!important}
+html.ny.neo3 .stat small{color:#bdf5dc}
+html.ny.neo3 .stat b,html.ny.neo3 .stat b.num,html.ny.neo3 .stat b *,html.ny.neo3 .clock,html.ny.neo3 .clock *{background:none!important;color:var(--ng)!important;-webkit-text-fill-color:var(--ng)!important;text-shadow:0 0 14px rgba(255,200,90,.4)!important}
+html.ny.neo3 .stat .tr{background:rgba(0,20,14,.7)!important}
+html.ny.neo3 .li,html.ny.neo3 .li.m2,html.ny.neo3 .li.m3,html.ny.neo3 .li.m1:not(.first){background:linear-gradient(90deg,rgba(6,56,42,.94),rgba(3,36,28,.92))!important;border:1px solid rgba(167,243,208,.2)!important;box-shadow:0 4px 14px rgba(0,10,6,.45)!important}
+html.ny.neo3 .li .v,html.ny.neo3 .cp .li .v,html.ny.neo3 .li .v *{color:var(--ng)!important;-webkit-text-fill-color:var(--ng)!important;background:none!important;text-shadow:0 0 10px rgba(255,200,90,.35)!important}
+html.ny.neo3 .li .pl{background:linear-gradient(180deg,#ff6a4a,#c41d12);border-color:#ffb3a3;color:#fff}
+html.ny.neo3 .li.first,html.ny.neo3 .li.m1.first,html.ny .li.m1.first{background:linear-gradient(100deg,#FFF0B8,#FFD27A 40%,#F5A524 75%,#E8791F)!important;border:1px solid #fff3c4!important;box-shadow:0 0 26px rgba(255,190,80,.6),0 6px 18px rgba(0,10,6,.5)!important}
+html.ny.neo3 .li.first .nm,html.ny.neo3 .li.first .v,html.ny.neo3 .li.first .v *,html.ny.neo3 .li.first .dp{color:#073b27!important;-webkit-text-fill-color:#073b27!important;text-shadow:none!important}
+html.ny.neo3 .li.first .pl{background:#073b27!important;color:var(--ng)!important;border-color:#073b27}
+html.ny .li .dp .el{background:rgba(255,210,122,.16)!important;color:#FFE29A!important;border:1px solid rgba(255,210,122,.5)!important}
+html.ny .li .dp .sp{background:rgba(110,231,183,.14)!important;color:#c9f7e3!important;border:1px solid rgba(110,231,183,.5)!important}
+html.ny .li.first .dp .el,html.ny .li.first .dp .sp{background:#073b27!important;color:#FFE29A!important;-webkit-text-fill-color:#FFE29A;border-color:#073b27!important}
+html.ny.neo3 .scd{background:linear-gradient(90deg,rgba(6,56,42,.94),rgba(3,36,28,.92))!important;border:1px solid rgba(167,243,208,.2)!important}
+html.ny.neo3 .scd .ring,html.ny.neo3 .scd.lead .ring{background:radial-gradient(closest-side,rgba(2,30,22,.97) 76%,transparent 77% 100%),conic-gradient(var(--ng) calc(var(--p)*1%),rgba(255,210,122,.16) 0)!important}
+html.ny.neo3 .scd .ring.ok{background:radial-gradient(closest-side,rgba(2,30,22,.97) 76%,transparent 77% 100%),conic-gradient(#3ef08b calc(var(--p)*1%),rgba(62,240,139,.16) 0)!important}
+html.ny.neo3 .scd .sr{background:linear-gradient(180deg,#ff6a4a,#c41d12);color:#fff;border:0}
+html.ny .scd .sline b{color:var(--ng)}
+html.ny.neo3 .beams3{background:conic-gradient(from 165deg at 50% 0%,transparent 0deg,rgba(255,220,140,.35) 12deg,transparent 24deg,transparent 336deg,rgba(255,220,140,.35) 348deg,transparent 360deg)!important}
+html.ny.neo3 .halo3{background:radial-gradient(circle,rgba(255,220,140,.45) 0%,rgba(245,165,36,.15) 50%,transparent 70%)!important}
+html.ny.neo3 .war{background:linear-gradient(180deg,#fff6d0 0%,#FFD27A 50%,#a86f00 100%)!important;box-shadow:0 0 22px rgba(255,190,80,.65),0 8px 18px rgba(0,10,6,.6)!important}
+html.ny.neo3 .war.first{background:linear-gradient(180deg,#fff 0%,#FFE29A 35%,#F5A524 70%,#b06a00 100%)!important;box-shadow:0 0 36px rgba(255,190,80,.85),0 10px 22px rgba(0,10,6,.6)!important}
+html.ny.neo3 .war .av,html.ny.neo3 .war .q{background:#073b27!important;color:var(--ng)}
+html.ny.neo3 .wnp,html.ny.neo3 .wnp.first{background:linear-gradient(180deg,rgba(6,60,44,.96),rgba(3,36,28,.96))!important;border:1.5px solid rgba(255,210,122,.7)!important;box-shadow:0 4px 14px rgba(0,10,6,.5)!important}
+html.ny.neo3 .wsum{color:#073b27!important;-webkit-text-fill-color:#073b27;background:linear-gradient(180deg,#FFF0B8,#FFD27A)!important;border:1px solid #fff3c4!important;box-shadow:0 0 16px rgba(255,190,80,.55)!important;text-shadow:none!important}
+html.ny.neo3 .sc3{filter:hue-rotate(-60deg) saturate(.9) drop-shadow(0 12px 24px rgba(0,10,6,.6))!important}
+html.ny.neo3 .sc3 .pnum,html.ny.neo3 .sc3 .pnum.one{fill:#FFE29A;stroke:#073b27}
+html.ny .tickr{background:linear-gradient(90deg,rgba(5,52,40,.95),rgba(2,32,24,.93))!important;border:1.5px solid rgba(255,210,122,.55)!important}
+html.ny .ti b,html.ny .ti2 b{color:#fff!important}html.ny .ti em,html.ny .ti2 em{color:var(--ng)!important;-webkit-text-fill-color:var(--ng)}
+html.ny .pop,html.ny.neo .pop{background:radial-gradient(circle at 50% 45%,rgba(6,70,50,.5),rgba(1,16,11,.85))!important}
+html.ny .pop .card,html.ny.neo .pop .card{background:linear-gradient(165deg,rgba(6,70,52,.97),rgba(2,36,27,.98))!important;border:2px solid #FFD27A!important;box-shadow:0 0 0 .6vh rgba(255,210,122,.16),0 0 9vh rgba(255,190,80,.4),0 4vh 9vh rgba(0,8,5,.6)!important}
+html.ny .pop .psec,html.ny .pop .tag,html.ny.neo .pop .psec,html.ny.neo .pop .tag{background:linear-gradient(180deg,#ff7a5a,#d42a18)!important;color:#fff!important;box-shadow:0 0 3vh rgba(255,90,60,.55)!important}
+html.ny .pop .av,html.ny.neo .pop .av{background:#073b27!important;color:var(--ng)!important;box-shadow:0 0 0 .7vh #FFD27A,0 0 5vh rgba(255,190,80,.65)!important}
+html.ny .pop .pav::before,html.ny .pop .pav::after{border-color:rgba(255,226,150,.9)!important}
+html.ny .pop .nm,html.ny.neo .pop .nm{color:#fff;font-weight:800}
+html.ny .pop .sm,html.ny.neo .pop .sm{color:var(--ng)!important;font-weight:900;text-shadow:0 0 3vh rgba(255,190,80,.6)!important}
+html.ny .pop .tt,html.ny.neo .pop .tt{color:#c9f7e3}
+html.ny .pop .pl,html.ny.neo .pop .pl{background:rgba(0,24,16,.6)!important;border:1px solid rgba(255,210,122,.6)!important;color:#FFE29A}
 </style>
 </head>
 <body>
-<video id="kzbg" muted loop playsinline preload="none" poster="/kzflag.jpg"></video><div id="kzsh"></div>
+<video id="kzbg" muted loop playsinline preload="none" poster="/kzflag.jpg"></video><div id="kzsh"></div><div id="nysp"></div>
 <div class="aura"><i></i><i></i><i></i><i></i></div>
 <div id="aurora"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div><canvas id="neoBg"></canvas><div id="neoGlobe"></div><svg id="neoWave" viewBox="0 0 1920 300" preserveAspectRatio="none"><path class="w1" d="M0,200 C300,120 600,280 960,180 C1320,80 1620,240 1920,160"/><path class="w2" d="M0,230 C360,170 700,300 1000,210 C1300,120 1600,260 1920,200"/></svg>
 <div id="app"><div class="center">Загрузка…</div></div>
@@ -1625,6 +1680,9 @@ function render0() {
   let KZON = false;
   { const KZ = D.board.screen.kz || {}, qs = location.search, kzOn = /[?&]kz=1/.test(qs) || (!/[?&]kz=0/.test(qs) && !prOn && KZ.on && (!KZ.from || D.period.today >= KZ.from) && (!KZ.to || D.period.today <= KZ.to));
     KZON = !!kzOn; document.documentElement.classList.toggle('kz', !!kzOn); const v = document.getElementById('kzbg');
+    const NY = D.board.screen.ny || {}, nyOn = !kzOn && (/[?&]ny=1/.test(qs) || (!/[?&]ny=0/.test(qs) && !prOn && NY.on && (!NY.from || D.period.today >= NY.from) && (!NY.to || D.period.today <= NY.to)));
+    document.documentElement.classList.toggle('ny', !!nyOn);
+    if (nyOn) { const sp = document.getElementById('nysp'); if (sp && !sp.childElementCount) { let h = ''; for (let i = 0; i < 22; i++) h += `<i style="left:${(Math.random() * 98).toFixed(1)}vw;top:${(Math.random() * 96).toFixed(1)}vh;--s:${(12 + Math.random() * 22).toFixed(0)}px;--d:${(2.4 + Math.random() * 3).toFixed(1)}s;--l:${(-Math.random() * 5).toFixed(1)}s"></i>`; sp.innerHTML = h; } }
     if (v) { if (kzOn) { if (!v.src) { v.src = '/kzflag.mp4?v=2'; v.autoplay = true; } if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); } }
   if (prOn) document.documentElement.style.setProperty('--pr', PR.color || '#E53935');
   $('#app').innerHTML = `
@@ -1931,7 +1989,7 @@ function next() {
   { const t0 = performance.now(), to = Math.round(e.sum || 0), ps = el.querySelector('#psum');
     let last = 0; const st = n => { const p = Math.min(1, (n - t0) / 1400); if (p >= 1 || n - last > 66) { last = n; ps.textContent = money(Math.round(to * (1 - Math.pow(1 - p, 4)))); } if (p < 1) requestAnimationFrame(st); };
     requestAnimationFrame(st); }
-  const colors = document.documentElement.classList.contains('kz') ? ['#FEC50C', '#FFE27A', '#ffffff', '#00AFCA', '#FEC50C', '#7FE3F2'] : document.documentElement.classList.contains('promo') ? ['#F14635', '#ffffff', '#FFC93C', '#C9281C', '#ffffff', '#FF8A7A'] : ['#4B4FE8', '#8B8EF6', '#ffffff', '#7CEB9B', '#FBBF24', '#C7C9FA'];
+  const colors = document.documentElement.classList.contains('ny') ? ['#FFD27A', '#ff6a4a', '#ffffff', '#3ef08b', '#F5A524', '#6ee7e0'] : document.documentElement.classList.contains('kz') ? ['#FEC50C', '#FFE27A', '#ffffff', '#00AFCA', '#FEC50C', '#7FE3F2'] : document.documentElement.classList.contains('promo') ? ['#F14635', '#ffffff', '#FFC93C', '#C9281C', '#ffffff', '#FF8A7A'] : ['#4B4FE8', '#8B8EF6', '#ffffff', '#7CEB9B', '#FBBF24', '#C7C9FA'];
   const lite = document.documentElement.classList.contains('lite'), CF = lite ? 14 : 32, frag = document.createDocumentFragment(), cfs = [];
   for (let i = 0; i < CF; i++) {
     const c = document.createElement('i'); c.className = 'cf';
