@@ -1317,6 +1317,63 @@ html.kz .kzo:last-child{transform:scaleX(-1)}
 html.kz.neo3 .cd .podium3{font-size:.8em}html.kz.neo3 .cd .wsum,html.kz.neo3 .cd .wnp b{white-space:nowrap}html.kz .tickr{display:none!important}
 html.kz.neo3 .cd .lst .li{max-height:5.4em}html.kz.neo3 .cd .lst{justify-content:space-between}
 html.kz.neo3 .sc3 .pnum,html.kz.neo3 .sc3 .pnum.one{fill:#FFE27A;stroke:#00445f}
+
+/* ===== 🇰🇿 Тәуелсіздік: отдельный праздничный экран-постер (свой макет поверх видео-флага) ===== */
+html.kz #app>.hd,html.kz #app>.cols3,html.kz .tickr{display:none!important}
+.kzv{display:none}
+html.kz .kzv{display:block;position:fixed;inset:0;z-index:2;color:#fff;font-family:Inter,system-ui,sans-serif;pointer-events:none}
+html.kz .kzv .dlk,html.kz .kzv a{pointer-events:auto}
+.kzv::before{content:"";position:absolute;right:0;top:0;bottom:0;width:46vw;background:linear-gradient(90deg,rgba(0,32,52,0) 0%,rgba(0,32,52,.42) 38%,rgba(0,24,42,.74) 100%)}
+.kzv::after{content:"";position:absolute;left:0;bottom:0;width:70vw;height:42vh;background:radial-gradient(ellipse at 22% 100%,rgba(0,30,50,.55) 0%,rgba(0,30,50,.18) 45%,transparent 70%)}
+.kzv>*{position:absolute;z-index:1}
+.kzbrand{left:15vw;top:4.2vh;display:flex;align-items:center;gap:1.4vw}
+.kzbrand img{height:6.4vh;width:auto;filter:brightness(0) invert(1) drop-shadow(0 .3vh .8vh rgba(0,30,50,.5))}
+.kzdate{display:flex;align-items:center;gap:.8vw;font-size:2vh;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:#FFE27A;text-shadow:0 .2vh .6vh rgba(0,30,50,.7)}
+.kzdate::before{content:"";width:3vw;height:2px;background:linear-gradient(90deg,transparent,#FEC50C)}
+.kzhero{left:15vw;bottom:6.5vh;max-width:52vw}
+.kzh1{font-size:4.5vw;line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:.005em;color:#fff;text-shadow:0 .5vh 0 rgba(0,70,96,.55),0 1.2vh 3.2vh rgba(0,20,35,.55);white-space:nowrap}
+.kzh2{margin-top:.6vh;font-size:4vw;line-height:1.08;font-weight:800;white-space:nowrap;background:linear-gradient(180deg,#FFF7CF 0%,#FFE27A 38%,#FEC50C 68%,#D99200 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 .4vh 0 rgba(0,70,96,.6)) drop-shadow(0 1vh 2.4vh rgba(0,20,35,.45))}
+.kzline{margin-top:1.6vh;width:34vw;height:2.6vh;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23FEC50C%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M32%2022V13C32%206%2025%202.5%2019.5%205.5C15%208%2016.5%2014%2021%2013.5C24%2013%2024%209.5%2021.5%209.5%22/%3E%3Cpath%20d%3D%22M32%2013C32%206%2039%202.5%2044.5%205.5C49%208%2047.5%2014%2043%2013.5C40%2013%2040%209.5%2042.5%209.5%22/%3E%3Cpath%20d%3D%22M2%2022H62%22%20opacity%3D%22.55%22/%3E%3Ccircle%20cx%3D%224%22%20cy%3D%2212%22%20r%3D%221.6%22%20fill%3D%22%23FEC50C%22%20stroke%3D%22none%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2212%22%20r%3D%221.6%22%20fill%3D%22%23FEC50C%22%20stroke%3D%22none%22/%3E%3C/g%3E%3C/svg%3E") left center/4.2vh 1.6vh repeat-x;-webkit-mask:linear-gradient(90deg,#000 60%,transparent);mask:linear-gradient(90deg,#000 60%,transparent)}
+.kzpan{right:2.4vw;top:3vh;bottom:3vh;width:29vw;display:flex;flex-direction:column;gap:1.1vh}
+.kzcash{padding:1.3vh 1.4vw 1.2vh;border-radius:2.2vh;background:linear-gradient(135deg,rgba(0,52,80,.86),rgba(0,32,54,.9));border:1px solid rgba(254,197,12,.55);box-shadow:0 1.2vh 3.6vh rgba(0,20,35,.4)}
+.kzcash small{display:block;font-size:1.65vh;font-weight:600;color:#bfe9f3;letter-spacing:.02em}
+.kzcash b{display:block;margin-top:.3vh;font-size:4.2vh;line-height:1.05;font-weight:900;letter-spacing:-.01em;color:#fff;font-variant-numeric:tabular-nums}
+.kzbr{display:flex;align-items:center;gap:.8vw;margin-top:1vh}
+.kzbar{flex:1;height:.8vh;border-radius:1vh;background:rgba(255,255,255,.14);overflow:hidden}
+.kzbar i{display:block;height:100%;border-radius:1vh;background:linear-gradient(90deg,#FEC50C,#FFE892)}
+.kzbr span{font-size:1.7vh;font-weight:800;color:#FFE27A}
+.kzttl{display:flex;align-items:center;gap:1vw;font-size:2.3vh;font-weight:900;letter-spacing:.26em;text-transform:uppercase;color:#FFE27A;text-shadow:0 .2vh .6vh rgba(0,30,50,.6);white-space:nowrap}
+.kzttl span{flex:1;height:2px;background:linear-gradient(90deg,transparent,rgba(254,197,12,.9))}.kzttl span:last-child{background:linear-gradient(90deg,rgba(254,197,12,.9),transparent)}
+.kzv .av{flex:none;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:#0b4d68;color:#FFE27A;font-weight:800;font-size:1.9vh;border:0;margin:0}
+.kzv .av img{width:100%;height:100%;object-fit:cover;display:block}
+.kztop{display:flex;flex-direction:column;gap:1.1vh}
+.kzc{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1vw;padding:1.3vh 1.3vw;border-radius:2vh;overflow:hidden;background:linear-gradient(100deg,rgba(0,52,80,.92),rgba(0,32,54,.9));border:1px solid rgba(255,226,122,.35)}
+.kzr{position:relative;flex:none}
+.kzc .av{width:6.4vh;height:6.4vh;box-shadow:0 0 0 .35vh var(--rc,#cfd8e3)}
+.kzn{position:absolute;right:-.5vh;bottom:-.5vh;width:2.9vh;height:2.9vh;border-radius:50%;display:grid;place-items:center;font-size:1.6vh;font-weight:900;background:var(--rc,#cfd8e3);color:#00344a;box-shadow:0 .3vh .8vh rgba(0,20,35,.5)}
+.kzt{min-width:0}.kzt b{display:block;font-size:2.3vh;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kzt small{display:block;margin-top:.2vh;font-size:1.45vh;font-weight:600;color:#a9dbe6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kzs{font-size:2.6vh;font-weight:900;color:#FFE27A;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kzc.k1{--rc:#fff;padding:1.6vh 1.5vw;background:linear-gradient(105deg,#FFF0A8 0%,#FFD43B 40%,#F2B200 75%,#D99200 100%);border:1px solid #fff4c7;box-shadow:0 0 4vh rgba(254,197,12,.5),0 1.2vh 3vh rgba(0,20,35,.4);color:#00344a}
+.kzc.k1 .av{width:8.6vh;height:8.6vh;font-size:2.6vh;box-shadow:0 0 0 .5vh #fff,0 .8vh 2vh rgba(120,70,0,.45)}
+.kzc.k1 .kzn{width:3.6vh;height:3.6vh;font-size:2vh;background:#00445f;color:#FFE27A}
+.kzc.k1 .kzt b{font-size:3.1vh;font-weight:900}.kzc.k1 .kzt small{color:#5b4300}
+.kzc.k1{grid-template-columns:auto minmax(0,1fr)}.kzc.k1 .kzt{align-self:end}.kzc.k1 .kzs{grid-column:2;margin-top:-.4vh;font-size:4vh;color:#00344a}
+.kzc.k1::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:kzsh 6s ease-in-out infinite}
+@keyframes kzsh{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.kzcrown{position:absolute;left:50%;top:-1.6vh;width:3.6vh;transform:translateX(-50%) rotate(-8deg);filter:drop-shadow(0 .3vh .5vh rgba(0,0,0,.35))}
+.kz23{display:grid;grid-template-columns:1fr 1fr;gap:.8vw}
+.kz23 .kzc{grid-template-columns:auto minmax(0,1fr);gap:.8vw;padding:.9vh 1vw}
+.kz23 .kzs{grid-column:2;margin-top:-.6vh;font-size:2.4vh}
+.kz23 .kzt{align-self:end}
+.kzc.k2{--rc:#e3eaf2}.kzc.k3{--rc:#e7a46a}
+.kzc.none{opacity:.55}
+.kzlist{flex:1;min-height:0;display:flex;flex-direction:column;gap:.6vh}.kzlist .kzli{flex:1 1 0;min-height:0}
+.kzli{display:grid;grid-template-columns:3.2vh auto minmax(0,1fr) auto;align-items:center;gap:.9vw;padding:.5vh 1.1vw;border-radius:1.6vh;background:linear-gradient(90deg,rgba(0,44,70,.88),rgba(0,30,50,.82));border:1px solid rgba(255,226,122,.2)}
+.kzli .kzpl{font-size:2.2vh;font-weight:900;color:#FFE27A;text-align:center;font-variant-numeric:tabular-nums}
+.kzli .av{width:4.2vh;height:4.2vh;font-size:1.5vh}
+.kzli .kzt b{font-size:2.2vh}.kzli .kzs{font-size:2.4vh}
+.kzempty{flex:1;display:grid;place-items:center;text-align:center;font-size:2.6vh;font-weight:700;color:#e6f6fa;border:1px dashed rgba(255,226,122,.5);border-radius:2vh;background:rgba(0,32,54,.55)}
 </style>
 </head>
 <body>
@@ -1450,6 +1507,24 @@ function fcDay(T) {
   const f = Math.round(T.daySum / part), pp = T.dayPlan ? Math.round(f / T.dayPlan * 100) : 0;
   return `<div class="fc ${T.dayPlan ? (pp >= 100 ? 'ok' : 'lo') : ''}">📈 Прогноз дня: <b class="num">${short(f)} ₸</b>${T.dayPlan ? ` · ${pp}% плана` : ''}</div>`;
 }
+/* ===== 🇰🇿 праздничный экран «Тәуелсіздік күні» ===== */
+function kzView(L, T) {
+  const CROWN = '<svg class="kzcrown" viewBox="0 0 24 16"><path d="M2 14L1 3l6 5 5-7 5 7 6-5-1 11z" fill="#fff6c8" stroke="#c98a00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+  const sub = r => [r.elite ? '★ Элит' : '', r.dep || ''].filter(Boolean).join(' · ');
+  const card = (r, k) => r
+    ? `<div class="kzc k${k + 1}"><div class="kzr">${av(r)}<span class="kzn">${k + 1}</span>${k === 0 ? CROWN : ''}</div><div class="kzt"><b>${esc(k ? String(r.name).split(' ')[0] : r.name)}</b>${sub(r) ? `<small>${esc(sub(r))}</small>` : ''}</div><span class="kzs num dlk" data-uid="${r.uid}" data-scope="day" data-nm="${esc(r.name)}">${CU('kz-' + r.uid, r.daySum)}</span></div>`
+    : `<div class="kzc k${k + 1} none"><div class="kzr"><div class="av">?</div><span class="kzn">${k + 1}</span></div><div class="kzt"><b>—</b></div></div>`;
+  const row = (r, i) => `<div class="kzli"><span class="kzpl">${i + 4}</span>${av(r)}<div class="kzt"><b>${esc(r.name)}</b>${sub(r) ? `<small>${esc(sub(r))}</small>` : ''}</div><span class="kzs num dlk" data-uid="${r.uid}" data-scope="day" data-nm="${esc(r.name)}">${CU('kz-' + r.uid, r.daySum)}</span></div>`;
+  const pct = T && T.dayPlan ? T.daySum / T.dayPlan * 100 : 0;
+  return `<div class="kzv">
+    <div class="kzbrand"><img src="/logo.png?v=1" alt="Safa Group"><span class="kzdate">16 желтоқсан · 35 жыл</span></div>
+    <div class="kzhero"><div class="kzh1">Тәуелсіздік күні</div><div class="kzh2">құтты болсын!</div><div class="kzline"></div></div>
+    <aside class="kzpan">
+      <div class="kzcash"><small>Касса сегодня${T && T.dayPlan ? ` · план ${short(T.dayPlan)} ₸` : ''}</small><b class="num dlk" data-scope="day" data-nm="Вся компания">${CU('kz-day', T ? T.daySum : 0)}</b>${T && T.dayPlan ? `<div class="kzbr"><div class="kzbar"><i style="width:${Math.min(100, pct).toFixed(1)}%"></i></div><span>${Math.floor(pct)}%</span></div>` : ''}</div>
+      <div class="kzttl"><span></span>Топ-10 сегодня<span></span></div>
+      ${L.length ? `<div class="kztop">${card(L[0], 0)}<div class="kz23">${card(L[1], 1)}${card(L[2], 2)}</div></div><div class="kzlist">${L.slice(3, 10).map(row).join('')}</div>` : '<div class="kzempty">Ждём первую продажу дня</div>'}
+    </aside></div>`;
+}
 function render0() {
   if (!D) return;
   setRotation();
@@ -1542,7 +1617,6 @@ function render0() {
   $('#app').innerHTML = `
     <div class="hd">
       <img class="slogo" src="/logo.png?v=1" alt="Safa Group" decoding="async">
-      ${KZON ? '<div class="kzhi"><span class="kzo"></span><b>Тәуелсіздік күні құтты болсын!</b><span class="kzo"></span></div>' : ''}
       <div class="ttl"><h1>${esc(D.board.name.split(' ').slice(0, -1).join(' '))} <b>${esc(D.board.name.split(' ').slice(-1)[0])}</b></h1>${D.error ? `<div class="per num"><span class="err">Bitrix24: ${esc(D.error)}</span></div>` : ''}</div>
       ${prizes()}
       ${prOn ? `<div class="prb"><span class="prs s1">✦</span><span class="prs s2">✦</span><span class="prs s3">✦</span>
@@ -1573,6 +1647,7 @@ function render0() {
       return `<div class="tickr tk2" data-k="${esc(REC.map(x => x.name + x.sum).join('|'))}"><div class="tw2"><div class="tm" style="--d:${Math.max(30, REC.length * 6)}s">${[...REC, ...REC].map(item).join('')}</div></div></div>`; })() : ''}`;
   tick();
   if (!introDone) { $('#app').classList.add('intro'); introDone = true; setTimeout(() => $('#app') && $('#app').classList.remove('intro'), 4000); }
+  if (KZON) $('#app').insertAdjacentHTML('beforeend', kzView(TOPD, T));
   runCounters();
   placesPrev.d = Object.fromEntries(TOPD.map((r, i) => [r.uid, i + 1]));
   placesPrev.p = Object.fromEntries(TOPP.map((r, i) => [r.uid, i + 1]));
