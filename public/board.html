@@ -1498,6 +1498,9 @@ html.neo3 .cd .lst .li .w .nm{flex:0 1 auto;min-width:0}
 html.neo3 .cd .lst .li .w .dp{flex:0 1 auto;min-width:0;margin-top:0;display:flex;gap:.3em}
 html.neo3 .cd .lst .li{max-height:3.6em}
 html.neo3 .cd .lst .li .av{width:2.3em;height:2.3em}
+
+/* 🇰🇿 кнопка «Тест продажа» на праздничном экране */
+html.kz .kzv .kztb{position:absolute;left:2vw;bottom:4vh;z-index:3;pointer-events:auto;font-size:1.7vh;padding:1vh 1.1vw;border-radius:1.6vh;background:linear-gradient(180deg,#FFF0A8,#FEC50C 55%,#E0A000);color:#00344a;border:1px solid #fff3c4;box-shadow:0 0 2.4vh rgba(254,197,12,.6)}
 </style>
 </head>
 <body>
@@ -1642,6 +1645,7 @@ function kzView(L, T) {
   const pct = T && T.dayPlan ? T.daySum / T.dayPlan * 100 : 0;
   return `<div class="kzv">
     <div class="kzbrand"><img src="/logo.png?v=1" alt="Safa Group"><span class="kzdate">16 желтоқсан · 35 жыл</span></div>
+    ${D.board.screen.testBtn ? '<button class="tbtn tsale kztb" title="Тестовый заказ: окно и звук только на этом экране">🔊<span>Тест<br>продажа</span></button>' : ''}
     <div class="kzhero"><div class="kzh1">Тәуелсіздік күні</div><div class="kzh2">құтты болсын!</div><div class="kzline"></div></div>
     <aside class="kzpan">
       <div class="kzcash"><small>Касса сегодня${T && T.dayPlan ? ` · план ${short(T.dayPlan)} ₸` : ''}</small><b class="num dlk" data-scope="day" data-nm="Вся компания">${CU('kz-day', T ? T.daySum : 0)}</b>${T && T.dayPlan ? `<div class="kzbr"><div class="kzbar"><i style="width:${Math.min(100, pct).toFixed(1)}%"></i></div><span>${Math.floor(pct)}%</span></div>` : ''}</div>
@@ -2005,7 +2009,7 @@ let fsAuto = true;
 document.addEventListener('click', e => { if (e.target.closest('#fsBtn')) { fsAuto = false; fsToggle(); } });
 // тест продажи (кнопка включается в настройках табло): берём случайного менеджера из топа, показываем окно и играем звук
 document.addEventListener('click', e => {
-  if (!e.target.closest('#tSale')) return;
+  if (!e.target.closest('#tSale, .tsale')) return;
   try { unmuteKeep && unmuteKeep(); } catch {}
   const L = (D && D.rows) || [], r = L[Math.floor(Math.random() * Math.min(10, L.length || 1))] || { name: 'Тестовый менеджер' };
   popup({ test: true, uid: r.uid, name: r.name, photo: r.photo, dep: r.dep || r.sectorName || '', sum: [60000, 75000, 120000, 220000][Math.floor(Math.random() * 4)], title: 'Тестовый заказ', place: L.indexOf(r) + 1 || null, total: r.sum || 0 });
