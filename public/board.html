@@ -1634,7 +1634,7 @@ function fcDay(T) {
 /* ===== 🇰🇿 праздничный экран «Тәуелсіздік күні» ===== */
 function kzView(L, T) {
   const CROWN = '<svg class="kzcrown" viewBox="0 0 24 16"><path d="M2 14L1 3l6 5 5-7 5 7 6-5-1 11z" fill="#fff6c8" stroke="#c98a00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
-  const sub = r => [r.elite ? '★ Элит' : '', r.dep || ''].filter(Boolean).join(' · ');
+  const sub = r => r.dep || '';
   const card = (r, k) => r
     ? `<div class="kzc k${k + 1}"><div class="kzr">${av(r)}<span class="kzn">${k + 1}</span>${k === 0 ? CROWN : ''}</div><div class="kzt"><b>${esc(k ? String(r.name).split(' ')[0] : r.name)}</b>${sub(r) ? `<small>${esc(sub(r))}</small>` : ''}</div><span class="kzs num dlk" data-uid="${r.uid}" data-scope="day" data-nm="${esc(r.name)}">${CU('kz-' + r.uid, r.daySum)}</span></div>`
     : `<div class="kzc k${k + 1} none"><div class="kzr"><div class="av">?</div><span class="kzn">${k + 1}</span></div><div class="kzt"><b>—</b></div></div>`;
@@ -1696,7 +1696,7 @@ function render0() {
     const mv = !pp ? '' : was === undefined ? '<span class="mv nw">NEW</span>' : was > i + 1 ? `<span class="mv upm">▲${was - i - 1}</span>` : '';
     const crown = i === 0 ? '<svg class="crw" viewBox="0 0 24 16"><path d="M2 14L1 3l6 5 5-7 5 7 6-5-1 11z" fill="#fcd94a" stroke="#d99a00" stroke-width="1.2" stroke-linejoin="round"/></svg>' : '';
     return `<div class="li ${MED[i] || ''} ${i === 0 ? 'first' : ''} ${up} ${mv ? 'moved' : ''}" style="--i:${i}">${place(i)}<span class="avw">${av(r)}${crown}</span>
-      <div class="w"><div class="nm">${esc(r.name)}${mv}</div><div class="dp">${r.elite ? '<span class="el">★ Элит</span>' : ''}${r.dep ? `<span class="sp">${esc(r.dep)}</span>` : ''}</div></div>
+      <div class="w"><div class="nm">${esc(r.name)}${mv}</div><div class="dp">${r.dep ? `<span class="sp">${esc(r.dep)}</span>` : ''}</div></div>
       <span class="v num dlk" data-uid="${r.uid}" data-scope="${today ? 'day' : 'month'}" data-nm="${esc(r.name)}" title="Сделки в CRM">${CU((today ? 'd-' : 'p-') + r.uid, v)}</span>
       <i class="lb" style="width:${w.toFixed(1)}%"></i></div>`;
   };
