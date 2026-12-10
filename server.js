@@ -362,6 +362,8 @@ function tvSession(req) {
   if (now - tvSaveAt > 10 * 60e3) { tvSaveAt = now; store.set('tv:sess', tvS()).catch(() => {}); }
   return sid;
 }
+// табло: подключённый ТВ или владелец, вошедший в кабинет (предпросмотр /tv?kz=1)
+const tvOk = req => { if (tvSession(req)) return true; const u = auth.fromReq(req); return !!(u && u.role === 'owner'); };
 const tvBoardOf = () => cfg.boards.find(x => x.active) || cfg.boards[0] || null;
 const rid = n => require('crypto').randomBytes(n).toString('hex');
 function tvPairPage(pid, qr, back = '/tv') {
@@ -532,7 +534,7 @@ async function handle(req, res) {
   if (/^\/(tv|group)\/?$/i.test(p)) {
     const back = /^\/group/i.test(p) ? '/group' : '/tv';
     if (!tvBoardOf()) return send(res, 404, 'Табло не настроено', 'text/plain; charset=utf-8');
-    if (back === '/tv' && tvSession(req)) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(PUB, 'board.html'))); }
+    if (back === '/tv' && tvOk(req)) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(PUB, 'board.html'))); }
     for (const [k, x] of PAIR) if (Date.now() - x.at > 15 * 60e3) PAIR.delete(k);
     const pid = rid(16); PAIR.set(pid, { at: Date.now(), ok: false, sid: '', tries: 0, ua: String(req.headers['user-agent'] || '').slice(0, 300), ip: ipOf(req) });
     const host = (req.headers['x-forwarded-proto'] || 'https') + '://' + req.headers.host;
@@ -575,7 +577,7 @@ async function handle(req, res) {
   if (/^\/b\/[\w-]+\/?$/.test(p)) { res.writeHead(302, { Location: '/tv' }); return res.end(); } // старые ссылки — на вход по QR
   // сделки за суммой на табло: менеджер или сектор, за день / период / месяц → ссылки в CRM
   if ((m = p.match(/^\/api\/board\/([\w-]+)\/deals$/))) {
-    const b = tvSession(req) ? tvBoardOf() : null;
+    const b = tvOk(req) ? tvBoardOf() : null;
     if (!b || !b.active) return send(res, 404, { error: 'Лидерборд не найден' });
     const q = url.searchParams, scope = q.get('scope') || 'day', uid = q.get('uid') || '', sector = q.get('sector') || '';
     const c = ctx(), data = C.computeBoard(scope === 'month' ? { ...b, auto: true } : b, c), { from, to, today } = data.period;
@@ -607,7 +609,7 @@ async function handle(req, res) {
     return send(res, 200, { from: scope === 'day' ? today : from, to: scope === 'day' ? today : to, sum: list.reduce((a, d) => a + d.sum, 0), deals: list, skipped });
   }
   if ((m = p.match(/^\/api\/board\/([\w-]+)$/))) {
-    const b = tvSession(req) ? tvBoardOf() : null;
+    const b = tvOk(req) ? tvBoardOf() : null;
     if (!b) return send(res, 401, { error: 'Нужен вход', login: true });
     if (!b.active) return send(res, 200, { paused: true, name: b.name });
     if (!cache.syncedAt) await sync();
@@ -622,7 +624,7 @@ async function handle(req, res) {
     const month = M.from === from && M.to === to ? { from, to, rows: null } : { ...M, rows: C.computeBoard({ ...b, auto: true }, ctx()).rows };
     return send(res, 200, { ...data, now: Date.now(), build: BUILD, month, members: undefined, _all: undefined, events: ev, seq, syncedAt: cache.syncedAt, error: cache.error, company: cfg.settings.company });
   }
-  if (p === '/live.mp4' || p === '/live.webm' || p === '/stripes.mp4' || p === '/stripes.webm') {
+  if (p === '/kzflag.mp4' || p === '/live.mp4' || p === '/live.webm' || p === '/stripes.mp4' || p === '/stripes.webm') {
     const buf = fs.readFileSync(path.join(PUB, p.slice(1))), type = p.endsWith('webm') ? 'video/webm' : 'video/mp4';
     const rg = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
     if (rg) { const st = +rg[1] || 0, en = rg[2] ? +rg[2] : buf.length - 1;
