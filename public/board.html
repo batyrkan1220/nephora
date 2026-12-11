@@ -1654,30 +1654,31 @@ function kzView(L, T) {
       ${L.length ? `<div class="kztop">${card(L[0], 0)}<div class="kz23">${card(L[1], 1)}${card(L[2], 2)}</div></div><div class="kzlist">${L.slice(3, 10).map(row).join('')}</div>` : '<div class="kzempty">Ждём первую продажу дня</div>'}
     </aside></div>`;
 }
-/* 🇰🇿 видео-флаг: грузим один раз в память (blob) и следим, чтобы не «чернело» при долгой работе */
-let kzLast = -1, kzStall = 0, kzBlob = null, kzLoading = false;
+/* 🇰🇿 видео-флаг: играет сразу по ссылке (поток), в фоне докачивается в память (blob) — для перезапуска без интернета;
+   сторож: если видео упало или стоит дольше ~25 с — прячем его (виден кадр флага) и перезапускаем */
+let kzLast = -1, kzStall = 0, kzBlob = null, kzFetching = false;
+const KZURL = '/kzflag.mp4?v=2';
 function kzVid(v, on) {
   if (!v) return;
   if (!on) { if (!v.paused) v.pause(); return; }
-  if (!v.getAttribute('src') && !kzLoading) {
-    kzLoading = true;
-    const set = url => { v.src = url; v.autoplay = true; v.play().catch(() => {}); };
-    fetch('/kzflag.mp4?v=2').then(r => { if (!r.ok) throw 0; return r.blob(); })
-      .then(b => { kzBlob = URL.createObjectURL(b); set(kzBlob); })
-      .catch(() => set('/kzflag.mp4?v=2'));
-  } else if (v.getAttribute('src') && v.paused) v.play().catch(() => {});
+  if (!v.getAttribute('src')) {
+    v.src = KZURL; v.autoplay = true;
+    v.addEventListener('timeupdate', () => { kzStall = 0; document.documentElement.classList.remove('kzvdead'); });
+    if (!kzFetching) { kzFetching = true; setTimeout(() => fetch(KZURL).then(r => r.ok ? r.blob() : null).then(b => { if (b && b.size > 1e5) kzBlob = URL.createObjectURL(b); }).catch(() => {}), 15000); }
+  }
+  if (v.paused) v.play().catch(() => {});
 }
 setInterval(() => {
   const H = document.documentElement, v = document.getElementById('kzbg');
   if (!v || !H.classList.contains('kz') || document.hidden || !v.getAttribute('src')) return;
-  const t = v.currentTime, moving = t !== kzLast && !v.error && v.readyState >= 2;
-  kzLast = t;
-  if (moving) { kzStall = 0; H.classList.remove('kzvdead'); return; }
-  kzStall++;
-  if (kzStall >= 2) { // видео встало или упало: прячем его (виден кадр-картинка флага) и перезапускаем
+  const t = v.currentTime;
+  if (t !== kzLast && !v.error) { kzLast = t; kzStall = 0; H.classList.remove('kzvdead'); return; }
+  kzLast = t; kzStall++;
+  if (v.error || kzStall >= 3) {
     H.classList.add('kzvdead');
-    try { if (v.error || kzStall % 3 === 2) { v.src = kzBlob || '/kzflag.mp4?v=2'; v.load(); } v.play().catch(() => {}); } catch {}
-  }
+    try { v.src = kzBlob || KZURL; v.load(); v.play().catch(() => {}); } catch {}
+    kzStall = 0;
+  } else if (v.paused) v.play().catch(() => {});
 }, 8000);
 function render0() {
   if (!D) return;
