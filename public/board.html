@@ -1257,7 +1257,8 @@ html.lite .pop .pav::before,html.lite .pop .pav::after{display:none}
 
 /* ===== 🇰🇿 Тәуелсіздік күні: фон — видео с флагом, золото + небесно-голубой (включается в админке или ?kz=1) ===== */
 #kzbg,#kzsh{display:none}
-html.kz #kzbg{display:block;position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:-2;pointer-events:none}
+html.kz #kzbg{display:block;position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:-2;pointer-events:none;background:transparent}
+html.kz.kzvdead #kzbg{visibility:hidden}
 html.kz #kzsh{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 0%,transparent 55%,rgba(0,22,38,.28) 100%)}
 html.kz,html.kz body{background:#00a7c4 url(/kzflag.jpg) center/cover no-repeat fixed!important}
 html.kz body{background:transparent!important}
@@ -1653,6 +1654,31 @@ function kzView(L, T) {
       ${L.length ? `<div class="kztop">${card(L[0], 0)}<div class="kz23">${card(L[1], 1)}${card(L[2], 2)}</div></div><div class="kzlist">${L.slice(3, 10).map(row).join('')}</div>` : '<div class="kzempty">Ждём первую продажу дня</div>'}
     </aside></div>`;
 }
+/* 🇰🇿 видео-флаг: грузим один раз в память (blob) и следим, чтобы не «чернело» при долгой работе */
+let kzLast = -1, kzStall = 0, kzBlob = null, kzLoading = false;
+function kzVid(v, on) {
+  if (!v) return;
+  if (!on) { if (!v.paused) v.pause(); return; }
+  if (!v.getAttribute('src') && !kzLoading) {
+    kzLoading = true;
+    const set = url => { v.src = url; v.autoplay = true; v.play().catch(() => {}); };
+    fetch('/kzflag.mp4?v=2').then(r => { if (!r.ok) throw 0; return r.blob(); })
+      .then(b => { kzBlob = URL.createObjectURL(b); set(kzBlob); })
+      .catch(() => set('/kzflag.mp4?v=2'));
+  } else if (v.getAttribute('src') && v.paused) v.play().catch(() => {});
+}
+setInterval(() => {
+  const H = document.documentElement, v = document.getElementById('kzbg');
+  if (!v || !H.classList.contains('kz') || document.hidden || !v.getAttribute('src')) return;
+  const t = v.currentTime, moving = t !== kzLast && !v.error && v.readyState >= 2;
+  kzLast = t;
+  if (moving) { kzStall = 0; H.classList.remove('kzvdead'); return; }
+  kzStall++;
+  if (kzStall >= 2) { // видео встало или упало: прячем его (виден кадр-картинка флага) и перезапускаем
+    H.classList.add('kzvdead');
+    try { if (v.error || kzStall % 3 === 2) { v.src = kzBlob || '/kzflag.mp4?v=2'; v.load(); } v.play().catch(() => {}); } catch {}
+  }
+}, 8000);
 function render0() {
   if (!D) return;
   setRotation();
@@ -1748,7 +1774,7 @@ function render0() {
         for (let i = 0; i < N; i++) { const x0 = i / N * 100, x1 = (i + 1) / N * 100; d += ` Q${(x0 + x1) / 2} 38 ${x1} 4`; for (let j = 1; j < 6; j++) { const t = j / 6, x = x0 + (x1 - x0) * t, y = 4 + 2 * 34 * t * (1 - t); h += `<b style="left:${x.toFixed(2)}%;top:${(y + 2).toFixed(1)}px;--c:${C[k % C.length]};--l:${(-(k % 3) * .8).toFixed(1)}s"></b>`; k++; } }
         gl.innerHTML = `<svg viewBox="0 0 100 48" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#24352b" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>` + h; }
       const sn = document.getElementById('nysn'); if (sn && !sn.childElementCount) { const lite = document.documentElement.classList.contains('lite'); let h = ''; for (let i = 0; i < (lite ? 26 : 50); i++) h += `<i style="left:${(Math.random() * 100).toFixed(1)}vw;--s:${(4 + Math.random() * 7).toFixed(1)}px;--o:${(.45 + Math.random() * .5).toFixed(2)};--d:${(9 + Math.random() * 10).toFixed(1)}s;--l:${(-Math.random() * 19).toFixed(1)}s;--x:${(Math.random() * 6 - 3).toFixed(1)}vw"></i>`; sn.innerHTML = h; }
-    if (v) { if (kzOn) { if (!v.src) { v.src = '/kzflag.mp4?v=2'; v.autoplay = true; } if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); } }
+    kzVid(v, kzOn); }
   if (prOn) document.documentElement.style.setProperty('--pr', PR.color || '#E53935');
   $('#app').innerHTML = `
     <div class="hd">
@@ -1803,11 +1829,11 @@ function render0() {
 const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c; };
 
 /* ===== звук и попап ===== */
-/* звук продажи: public/sale.mp3 (звук заказа: домбыра ZhakSoul 4,80–9,43 с: ровно 2 такта, обрыв перед следующей сильной долей, файл владельца), через Web Audio — после одного клика на экране */
+/* звук продажи: public/sale.mp3 (звук заказа: «Crisp, bright digital», 3 с, файл владельца), через Web Audio — после одного клика на экране */
 let saleBuf = null, saleLoading = null;
 // файлы звуков скачиваются сразу при открытии страницы (до первого касания), декодируются один раз
 // звуки качаются после того, как табло показало данные (не мешают первой загрузке), и один раз — дальше из кэша браузера
-const RAW = {}, SND = { sale: '/sale.mp3?v=11', ovt: '/overtake.mp3?v=3' };
+const RAW = {}, SND = { sale: '/sale.mp3?v=12', ovt: '/overtake.mp3?v=3' };
 const rawGet = k => RAW[k] || (RAW[k] = fetch(SND[k]).then(r => r.ok ? r.arrayBuffer() : null).catch(() => { delete RAW[k]; return null; }));
 setTimeout(() => rawGet('sale'), 2500);
 const rawCopy = k => rawGet(k).then(ab => { if (!ab) throw new Error('нет файла'); return ab.slice(0); });
