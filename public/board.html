@@ -1764,7 +1764,7 @@ function render0() {
   document.documentElement.classList.toggle('neo3', !prOn); // дизайн из safa_sales_leaderboard_dashboard.html
   document.documentElement.classList.toggle('dei', false);
   let KZON = false;
-  { const KZ = D.board.screen.kz || {}, qs = location.search, kzOn = /[?&]kz=1/.test(qs) || (!/[?&]kz=0/.test(qs) && !prOn && KZ.on && (!KZ.from || D.period.today >= KZ.from) && (!KZ.to || D.period.today <= KZ.to));
+  { const KZ = D.board.screen.kz || {}, qs = location.search, kzOn = /[?&]kz=1/.test(qs) || (!/[?&](kz=0|ny=1)/.test(qs) && !prOn && KZ.on && (!KZ.from || D.period.today >= KZ.from) && (!KZ.to || D.period.today <= KZ.to));
     KZON = !!kzOn; document.documentElement.classList.toggle('kz', !!kzOn); const v = document.getElementById('kzbg');
     const NY = D.board.screen.ny || {}, nyOn = !kzOn && (/[?&]ny=1/.test(qs) || (!/[?&]ny=0/.test(qs) && !prOn && NY.on && (!NY.from || D.period.today >= NY.from) && (!NY.to || D.period.today <= NY.to)));
     document.documentElement.classList.toggle('ny', !!nyOn);
