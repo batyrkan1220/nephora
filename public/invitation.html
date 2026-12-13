@@ -340,16 +340,6 @@ section{position:relative}
     </div>
   </section>
 
-  <section class="sec det" style="padding-top:10px">
-    <div class="bokeh" data-n="6"></div>
-    <div class="rv paperc">
-      <div class="caps big">Мәліметтер</div>
-      <p>Мерекелік кешке қатысатыныңызды <span data-k="deadline"></span> дейін растауыңызды сұраймыз.</p>
-      <p>Барлық сұрақтар бойынша ұйымдастырушымызға хабарласа аласыз: <span data-k="organizer"></span></p>
-      <div class="ph2" data-k="phoneText"></div>
-      <a class="pill" id="write" href="#" target="_blank" rel="noopener" hidden>жазу</a>
-    </div>
-  </section>
 
   <section class="end">
     <div class="bokeh" data-n="7"></div>
@@ -388,7 +378,6 @@ CFG.phoneText = CFG.phone ? fmtPhone(CFG.phone) : '';
 document.querySelectorAll('[data-k]').forEach(el => el.textContent = CFG[el.dataset.k] || '');
 const wa = (txt) => 'https://wa.me/' + CFG.phone + '?text=' + encodeURIComponent(txt);
 if (CFG.mapUrl) { $('#map').href = CFG.mapUrl; $('#map').hidden = false; }
-if (CFG.phone) { $('#write').href = wa('Сәлеметсіз бе! Жаңажылдық кеш бойынша сұрағым бар.'); $('#write').hidden = false; }
 
 /* боке */
 document.querySelectorAll('.bokeh').forEach(b => {
