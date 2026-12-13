@@ -98,55 +98,79 @@ body.locked{overflow:hidden;height:100svh}
 #site{opacity:0;transition:opacity 1s .1s}
 body.shown #site{opacity:1}
 section{position:relative}
-.hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 22px;color:#fff;overflow:hidden;background:#2E2828}
-.hero .ph{position:absolute;inset:0;background:url(/inv/inside.jpg) center/cover;filter:saturate(.55) brightness(.5);transform:scale(1.1);transition:transform 8s ease-out}
+/* бумажная карточка — как открытка из конверта */
+.paperc{position:relative;background:#FBF9F6;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 2px 4px rgba(70,50,40,.06),0 18px 40px rgba(70,50,40,.13);padding:44px 24px 40px}
+.paperc::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .06' numOctaves='4' seed='5'/%3E%3CfeDiffuseLighting surfaceScale='.6' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='235' elevation='68'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");mix-blend-mode:multiply}
+.paperc::after{content:"";position:absolute;inset:9px;border:1px solid rgba(123,20,32,.2);pointer-events:none}
+.paperc>*{position:relative}
+
+/* герой */
+.hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:90px 26px 110px;color:#fff;overflow:hidden;background:#2A2322}
+.hero .ph{position:absolute;inset:0;background:url(/inv/inside.jpg) center/cover;filter:sepia(.25) saturate(.7) brightness(.46) contrast(1.05);transform:scale(1.12);transition:transform 9s ease-out}
 body.shown .hero .ph{transform:scale(1)}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,15,15,.35),rgba(20,15,15,.05) 40%,rgba(20,15,15,.45))}
-.hero>*:not(.ph){position:relative;z-index:1}
-.hero .scr{color:#fff;font-size:40px;line-height:1}
-.hero h1{margin:14px 0 0;font-size:clamp(34px,10.2vw,48px);line-height:1.02;color:#fff;letter-spacing:.05em}
-.hero .dt{margin-top:7vh;font-size:15px;letter-spacing:.16em;color:#fff}
-.hero .play{margin-top:5vh;width:58px;height:58px;border-radius:50%;border:1.5px solid #fff;background:rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 90% 60% at 50% 48%,rgba(20,14,14,0),rgba(20,14,14,.55)),linear-gradient(180deg,rgba(20,14,14,.45),transparent 30%,transparent 70%,rgba(20,14,14,.6))}
+.hero .fr{position:absolute;inset:16px;z-index:1;border:1px solid rgba(255,255,255,.35);pointer-events:none}
+.hero>*:not(.ph):not(.fr):not(.top):not(.down){position:relative;z-index:2}
+.hero .top,.hero .down{z-index:2}
+.hero .top{position:absolute;top:44px;left:0;right:0;font-size:10px;letter-spacing:.5em;color:rgba(255,255,255,.75)}
+.hero .scr{color:#fff;font-size:44px;line-height:1}
+.hero h1{margin:16px 0 0;font-size:clamp(36px,10.4vw,50px);line-height:1.04;color:#fff;letter-spacing:.06em}
+.hero .ln{width:1px;height:46px;margin:26px auto;background:linear-gradient(transparent,rgba(255,255,255,.8),transparent)}
+.hero .dt{font-size:14px;letter-spacing:.24em;color:#fff}
+.hero .tm{margin-top:8px;font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;letter-spacing:.12em;color:#fff}
+.hero .play{margin-top:4vh;width:58px;height:58px;border-radius:50%;border:1px solid #fff;background:rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .hero .play svg{width:22px;height:22px;margin-left:4px}
 .hero .play.on svg{margin-left:0}
-.sec{padding:72px 26px;text-align:center;overflow:hidden}
+.hero .down{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:9px;letter-spacing:.4em;color:rgba(255,255,255,.75)}
+.hero .down::after{content:"";width:1px;height:30px;background:#fff;transform-origin:top;animation:dn 2s ease-in-out infinite}
+@keyframes dn{0%{transform:scaleY(0);opacity:1}60%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+
+.sec{padding:76px 22px;text-align:center;overflow:hidden}
 .sec>.rv{position:relative}
 .ttl{display:flex;flex-direction:column;align-items:center}
 .ttl .caps{font-size:clamp(34px,10vw,44px);line-height:1.05}
-.ttl .scr{font-size:40px;line-height:.8;margin-top:-4px}
-.sec p{margin:22px 0 0;font-size:15px;line-height:1.85}
-.big{font-size:clamp(40px,12vw,52px);line-height:1;color:#8D8585}
-.place{margin-top:20px;font-size:16px;line-height:1.7;color:var(--mute)}
-.time{margin-top:46px;font-family:'Cormorant Garamond',serif;font-weight:300;font-size:46px;letter-spacing:.06em;color:var(--ink)}
-.prog{margin-top:6px;font-size:15px}
+.ttl .scr{font-size:42px;line-height:.8;margin-top:-2px}
+.sec p{margin:20px 0 0;font-size:15px;line-height:1.85}
+.sig{margin-top:26px;font-family:'Safa Script',cursive;font-size:30px;color:var(--red);letter-spacing:0}
+/* маленький бархатный бант-разделитель */
+.minibow{display:block;width:110px;height:60px;margin:30px auto 0}
+.big{font-size:clamp(36px,11vw,48px);line-height:1;color:#8D8585}
+.place{margin-top:18px;font-size:16px;line-height:1.7;color:var(--mute)}
 .sec .pill{margin-top:22px}
-.pill.gis{gap:10px;padding:0 26px 0 6px}
+.pill.gis{gap:10px;padding:0 24px 0 5px}
 .pill .gl{display:inline-grid;place-items:center;height:28px;padding:0 9px;border-radius:20px;background:#29B24A;color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;letter-spacing:.02em}
 .place [data-k=venue]:empty{display:none}
-/* анкета — бархат */
-.vel{min-height:88svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px 30px;color:#fff;overflow:hidden;background:#3A0811}
-.vel .ph{position:absolute;inset:0;background:radial-gradient(ellipse 70% 45% at 50% 40%,rgba(255,120,130,.18),transparent 70%),repeating-linear-gradient(90deg,#3E0610 0,#7A1424 3.5%,#9E2234 6%,#6A0F1D 9%,#3E0610 12.5%),#5A0B16}
-.vel .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,0,4,.35),transparent 30%,transparent 70%,rgba(20,0,4,.5));filter:url(#velvet)}
-.vel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(25,0,5,.55),rgba(25,0,5,.15) 30%,rgba(25,0,5,.15) 70%,rgba(25,0,5,.55))}
-.vel>*:not(.ph){position:relative;z-index:1}
-.vel .caps{color:#fff;font-size:clamp(30px,9vw,40px)}
-.vel .ic{margin:6vh 0;width:74px;height:74px;opacity:.9}
-.vel p{margin:0;font-size:15px;line-height:1.75;letter-spacing:.08em}
-.vel .pill{margin-top:22px;color:#fff}
+.place [data-k=venue]{font-family:'Safa Script',cursive;font-size:46px;line-height:1.1;color:var(--red);letter-spacing:0;margin:4px 0 10px}
+.place [data-k=address]{font-size:14px;letter-spacing:.14em;color:#6a6262}
+.hr{display:flex;align-items:center;justify-content:center;gap:12px;margin:34px 0 0;color:rgba(123,20,32,.55)}
+.hr i{width:56px;height:1px;background:currentColor}
+.hr b{width:5px;height:5px;transform:rotate(45deg);background:currentColor}
+.time{margin-top:22px;font-family:'Cormorant Garamond',serif;font-weight:300;font-size:52px;line-height:1;letter-spacing:.06em;color:var(--ink)}
+.prog{margin-top:8px;font-size:14px;color:#6a6262}
+
+/* анкета — бархатный занавес */
+.vel{min-height:92svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 30px;color:#fff;overflow:hidden;background:#3A0811}
+.vel>svg.cur{position:absolute;inset:0;width:100%;height:100%}
+.vel>*:not(.cur){position:relative;z-index:1}
+.vel .caps{color:#fff;font-size:clamp(30px,9vw,40px);text-shadow:0 2px 14px rgba(0,0,0,.4)}
+.vel .ic{margin:5vh 0;width:86px;height:86px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.vel p{margin:0;font-size:15px;line-height:1.75;letter-spacing:.08em;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.vel .pill{margin-top:24px;color:#fff;border-color:rgba(255,255,255,.85);background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+
 /* таймер */
-.cd{display:flex;justify-content:center;align-items:flex-start;gap:6px;margin-top:26px}
-.cd div{min-width:58px}
-.cd b{display:block;font-family:'Tenor Sans',sans-serif;font-weight:400;font-size:38px;line-height:1;color:var(--red);font-variant-numeric:tabular-nums;letter-spacing:0}
-.cd span{display:block;margin-top:6px;font-size:11px;color:#8a7f7f;letter-spacing:.04em}
-.cd i{font-style:normal;font-size:32px;line-height:1.05;color:var(--red)}
+.cd{display:flex;justify-content:center;align-items:flex-start;gap:4px;margin-top:28px}
+.cd div{min-width:62px}
+.cd b{display:block;font-family:'Cormorant Garamond',serif;font-weight:400;font-size:50px;line-height:1;color:var(--red);font-variant-numeric:lining-nums tabular-nums;letter-spacing:0}
+.cd span{display:block;margin-top:6px;font-size:11px;color:#8a7f7f;letter-spacing:.08em}
+.cd i{font-style:normal;font-family:'Cormorant Garamond',serif;font-size:40px;line-height:1.1;color:rgba(123,20,32,.6)}
 .cdn{margin-top:14px;font-size:13px;color:#8a7f7f}
 .det .caps.big{color:var(--red)}
-.det .ph2{margin-top:20px;font-size:15px;letter-spacing:.12em;color:var(--ink)}
-.end{padding:40px 26px 70px;text-align:center}
-.end .scr{font-size:48px;line-height:.9}
+.det .ph2{margin-top:18px;font-size:15px;letter-spacing:.12em;color:var(--ink)}
+.end{padding:50px 22px 80px;text-align:center}
+.end .scr{font-size:52px;line-height:.9}
 .end .caps{margin-top:2px;font-size:clamp(36px,10.5vw,46px);color:var(--red)}
-.end .orn{margin:34px auto 0;width:96px;height:96px}
-.end .ft{margin-top:30px;font-size:11px;letter-spacing:.3em;color:#9a9090}
+.end .bowimg{display:block;width:130px;height:90px;margin:30px auto 0}
+.end .ft{margin-top:28px;font-size:10px;letter-spacing:.4em;color:#9a9090}
 </style>
 </head>
 <body class="locked">
@@ -280,15 +304,42 @@ body.shown .hero .ph{transform:scale(1)}
 </section>
 
 <!-- ═════ 2. приглашение ═════ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- маленький бант (для разделителей) -->
+    <symbol id="bowS" viewBox="60 64 180 120">
+      <g filter="url(#velvet)">
+        <path d="M139 100 C130 126 112 150 92 176 L104 184 C124 156 141 130 152 104Z" fill="url(#vTail)"/>
+        <path d="M148 104 C160 132 178 154 200 178 L212 170 C194 150 172 126 160 100Z" fill="url(#vTail)"/>
+        <path fill-rule="evenodd" d="M143 93 C128 80 104 70 90 74 C78 78 80 92 92 99 C108 107 128 104 143 102Z M134 96 C124 91 112 88 104 89 C99 90 100 93 104 94.5 C113 96.5 124 97 134 97.5Z" fill="url(#vLoopL)"/>
+        <path fill-rule="evenodd" d="M157 93 C172 80 196 70 210 74 C222 78 220 92 208 99 C192 107 172 104 157 102Z M166 96 C176 91 188 88 196 89 C201 90 200 93 196 94.5 C187 96.5 176 97 166 97.5Z" fill="url(#vLoopR)"/>
+        <path d="M141.5 91 Q150 88.5 158.5 91 Q160.5 99 158.5 107 Q150 109.5 141.5 107 Q139.5 99 141.5 91Z" fill="url(#vKnot)"/>
+      </g>
+    </symbol>
+    <!-- складки бархатного занавеса -->
+    <linearGradient id="fold" x1="0" y1="0" x2=".125" y2="0" spreadMethod="repeat">
+      <stop offset="0" stop-color="#2E030A"/><stop offset=".18" stop-color="#5E0A18"/><stop offset=".38" stop-color="#8E1A2A"/>
+      <stop offset=".5" stop-color="#A0283A"/><stop offset=".62" stop-color="#7C1222"/><stop offset=".82" stop-color="#4C0712"/><stop offset="1" stop-color="#2E030A"/>
+    </linearGradient>
+    <radialGradient id="spot" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#FF9AA6" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="vshade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient>
+    <linearGradient id="hshade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
+  </defs>
+</svg>
 <div id="site">
   <section class="hero">
     <div class="ph"></div>
+    <div class="fr" aria-hidden="true"></div>
+    <div class="top">SAFA GROUP</div>
     <span class="scr">сізді шақырамыз</span>
     <h1 class="caps">Жаңажылдық<br>кешке</h1>
+    <div class="ln" aria-hidden="true"></div>
+    <div class="dt" data-k="dateLong"></div>
+    <div class="tm" data-k="time"></div>
     <button class="play" id="play" type="button" aria-label="Музыка" hidden>
       <svg viewBox="0 0 24 24" fill="#fff"><path id="pi" d="M6 3.5v17l14-8.5z"/></svg>
     </button>
-    <div class="dt" data-k="dateLong"></div>
+    <div class="down" aria-hidden="true">ТӨМЕН</div>
   </section>
 
   <section class="sec">
@@ -297,27 +348,36 @@ body.shown .hero .ph{transform:scale(1)}
       <div class="ttl"><div class="caps">Құрметті</div><span class="scr">әріптестер</span></div>
       <p>Сіздерді жаңажылдық кешімізге шақырамыз!</p>
       <p>Жыл бойы бірге еңбек етіп, бірге жеңіске жеттік. Енді жылы әрі мерекелік көңіл-күйде бас қосып, өткен жылдың жетістіктерін атап өтейік, келер жылдың табыстары үшін бокал көтерейік.</p>
+      <div class="sig">Safa Group</div>
+      <svg class="minibow" aria-hidden="true"><use href="#bowS"/></svg>
     </div>
   </section>
 
-  <section class="sec" style="padding-top:20px">
+  <section class="sec" style="padding-top:10px">
     <div class="bokeh" data-n="6"></div>
-    <div class="rv">
+    <div class="rv paperc">
       <div class="caps big">Өтетін орны</div>
       <div class="place"><div data-k="venue"></div><div data-k="address"></div></div>
       <a class="pill gis" id="map" href="#" target="_blank" rel="noopener" hidden><span class="gl" aria-hidden="true">2GIS</span>картадан ашу</a>
+      <div class="hr" aria-hidden="true"><i></i><b></b><i></i></div>
       <div class="time" data-k="time"></div>
       <div class="prog" data-k="program"></div>
     </div>
   </section>
 
   <section class="vel">
-    <div class="ph"></div>
+    <svg class="cur" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true">
+      <g filter="url(#velvet)"><rect width="400" height="800" fill="url(#fold)"/></g>
+      <rect width="400" height="800" fill="url(#vshade)"/>
+      <rect width="400" height="800" fill="url(#hshade)"/>
+      <rect width="400" height="800" fill="url(#spot)"/>
+    </svg>
     <div class="caps">Қонақ сауалнамасы</div>
-    <svg class="ic" viewBox="0 0 80 80" fill="none" stroke="#fff" stroke-width="1.3" aria-hidden="true">
-      <path d="M22 10h22c0 18-4 26-11 26S22 28 22 10z"/><path d="M33 36v26M24 64h18"/>
-      <path d="M48 16h18c0 15-3 22-9 22s-9-7-9-22z"/><path d="M57 38v24M50 64h14"/>
-      <path d="M24 20h18M50 24h14" opacity=".6"/>
+    <svg class="ic" viewBox="0 0 80 80" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" aria-hidden="true">
+      <path d="M20 12h20c0 17-3.5 25-10 25S20 29 20 12z"/><path d="M30 37v25M22 63h16"/>
+      <path d="M46 18h18c0 15-3 23-9 23s-9-8-9-23z"/><path d="M55 41v21M48 63h14"/>
+      <path d="M22 22h16M48 27h14" opacity=".55"/>
+      <circle cx="27" cy="27" r=".8" fill="#fff"/><circle cx="33" cy="24" r=".6" fill="#fff"/><circle cx="57" cy="33" r=".7" fill="#fff"/>
     </svg>
     <p>Кешке жақсы дайындалуымыз үшін, сауалнаманы толтыруыңызды сұраймыз:</p>
     <a class="pill" id="anketa" href="#" target="_blank" rel="noopener" hidden>толтыру</a>
@@ -326,7 +386,7 @@ body.shown .hero .ph{transform:scale(1)}
   <section class="sec">
     <div class="bokeh" data-n="7"></div>
     <div class="rv">
-      <div class="ttl"><div class="caps" style="font-size:30px;letter-spacing:.1em">Кешке дейін</div><span class="scr" style="font-size:36px;margin-top:2px">қалды</span></div>
+      <div class="ttl"><div class="caps" style="font-size:30px;letter-spacing:.1em">Кешке дейін</div><span class="scr" style="font-size:40px;margin-top:2px">қалды</span></div>
       <div class="cd" aria-live="polite">
         <div><b id="cdD">--</b><span>күн</span></div><i>:</i>
         <div><b id="cdH">--</b><span>сағат</span></div><i>:</i>
@@ -337,9 +397,9 @@ body.shown .hero .ph{transform:scale(1)}
     </div>
   </section>
 
-  <section class="sec det" style="padding-top:30px">
+  <section class="sec det" style="padding-top:10px">
     <div class="bokeh" data-n="6"></div>
-    <div class="rv">
+    <div class="rv paperc">
       <div class="caps big">Мәліметтер</div>
       <p>Мерекелік кешке қатысатыныңызды <span data-k="deadline"></span> дейін растауыңызды сұраймыз.</p>
       <p>Барлық сұрақтар бойынша ұйымдастырушымызға хабарласа аласыз: <span data-k="organizer"></span></p>
@@ -349,15 +409,11 @@ body.shown .hero .ph{transform:scale(1)}
   </section>
 
   <section class="end">
-    <div class="bokeh" data-n="6"></div>
+    <div class="bokeh" data-n="7"></div>
     <div class="rv">
       <span class="scr">Жаңа жылыңыз</span>
       <div class="caps">құтты болсын!</div>
-      <svg class="orn" viewBox="0 0 100 100" fill="none" stroke="#7B1420" stroke-width="1.2" stroke-linecap="round" aria-hidden="true">
-        <g id="arm"><path d="M50 50V8"/><path d="M50 20l-7-7M50 20l7-7M50 32l-9-9M50 32l9-9"/><circle cx="50" cy="6" r="2"/></g>
-        <use href="#arm" transform="rotate(60 50 50)"/><use href="#arm" transform="rotate(120 50 50)"/><use href="#arm" transform="rotate(180 50 50)"/><use href="#arm" transform="rotate(240 50 50)"/><use href="#arm" transform="rotate(300 50 50)"/>
-        <circle cx="50" cy="50" r="5"/>
-      </svg>
+      <svg class="bowimg" aria-hidden="true"><use href="#bowS"/></svg>
       <div class="ft">SAFA GROUP · 2027</div>
     </div>
   </section>
@@ -370,7 +426,7 @@ body.shown .hero .ph{transform:scale(1)}
 const CFG = {
   event:     '2026-12-30T20:00:00+05:00',                          // начало: '2026-12-27T19:00:00+05:00' — включит таймер и дату
   dateLong:  '[__] ЖЕЛТОҚСАН 2026 ЖЫЛ',   // дата на первом экране (если event пустой)
-  venue:     '',                          // название ресторана (необязательно)
+  venue:     'Elegant Emirates',
   address:   'Шымкент, Байдібек би даңғылы, 7/17',
   mapUrl:    'https://go.2gis.com/qdyAp',                          // ссылка 2ГИС / Google Maps → кнопка «картадан ашу»
   time:      '20:00',
