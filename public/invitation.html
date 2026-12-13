@@ -105,6 +105,15 @@ section{position:relative}
 .paperc>*{position:relative}
 
 
+/* кнопка музыки */
+.snd{position:fixed;right:max(16px,calc(50vw - 240px + 16px));bottom:18px;z-index:20;width:46px;height:46px;border-radius:50%;border:1px solid rgba(123,20,32,.5);background:rgba(251,249,246,.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(70,40,40,.15);display:grid;place-items:center;cursor:pointer;opacity:0;transform:scale(.8);transition:opacity .6s,transform .6s;color:var(--red)}
+body.shown .snd{opacity:1;transform:none}
+.snd svg{width:20px;height:20px}
+.snd .eq{display:flex;align-items:flex-end;gap:2px;height:16px}
+.snd .eq i{width:3px;background:currentColor;border-radius:1px;animation:eq 1s ease-in-out infinite}
+.snd .eq i:nth-child(2){animation-delay:-.3s}.snd .eq i:nth-child(3){animation-delay:-.6s}.snd .eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:4px}50%{height:16px}}
+.snd.off .eq{display:none}.snd:not(.off) svg{display:none}
 /* обложка — первый блок */
 .cover{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px 30px 90px;overflow:hidden}
 .cover .fr{position:absolute;inset:14px;border:1px solid rgba(123,20,32,.35);pointer-events:none}
@@ -395,6 +404,12 @@ body.shown .cover .st{opacity:1;transform:none}
 </div>
 
 
+<audio id="music" src="/inv/music.mp3?v=1" loop preload="none" playsinline></audio>
+<button class="snd off" id="snd" type="button" aria-label="Музыка қосу/өшіру">
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>
+</button>
+
 <script>
 /* ═══════ НАСТРОЙКИ — заполнить и всё обновится само ═══════ */
 const CFG = {
@@ -431,12 +446,25 @@ document.querySelectorAll('.bokeh').forEach(b => {
   }
 });
 
+
+/* музыка: стартует в момент открытия конверта (жест пользователя → браузер разрешает звук) */
+const music = $('#music'), snd = $('#snd');
+let wantMusic = true;
+addEventListener('load', () => setTimeout(() => { music.preload = 'auto'; music.load(); }, 600)); // тихо подгружаем ~600 КБ
+function fadeTo(v, ms) { const st = music.volume, t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / ms); music.volume = st + (v - st) * k; if (k < 1) requestAnimationFrame(f); })(t0); }
+function startMusic() { music.volume = 0; const pr = music.play(); if (pr) pr.then(() => { snd.classList.remove('off'); fadeTo(.7, 1800); }).catch(() => snd.classList.add('off')); }
+snd.addEventListener('click', () => {
+  if (music.paused) { wantMusic = true; startMusic(); }
+  else { wantMusic = false; music.pause(); snd.classList.add('off'); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) music.pause(); else if (wantMusic && document.body.classList.contains('shown')) music.play().catch(() => {}); });
 /* открытие конверта */
 const intro = $('#intro');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function openEnvelope() {
   if (intro.dataset.busy) return; intro.dataset.busy = 1;
   $('#scene').classList.add('busy');
+  startMusic();
   intro.classList.add('s1'); await wait(1000);  // бант развязывается
   intro.classList.add('s2'); await wait(1300);  // конверт наклоняется, клапан открывается
   intro.classList.add('s3'); await wait(1500);  // открытка выезжает

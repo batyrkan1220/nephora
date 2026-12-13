@@ -627,8 +627,8 @@ async function handle(req, res) {
   if (p === '/nysanta.webp') { res.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=604800' }); return res.end(fs.readFileSync(path.join(PUB, 'nysanta.webp'))); }
   if (p === '/nybg.jpg') { res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800' }); return res.end(fs.readFileSync(path.join(PUB, 'nybg.jpg'))); }
   if (p === '/kzflag.jpg') { res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800' }); return res.end(fs.readFileSync(path.join(PUB, 'kzflag.jpg'))); }
-  if (p === '/kzflag.mp4' || p === '/live.mp4' || p === '/live.webm' || p === '/stripes.mp4' || p === '/stripes.webm') {
-    const buf = fs.readFileSync(path.join(PUB, p.slice(1))), type = p.endsWith('webm') ? 'video/webm' : 'video/mp4';
+  if (p === '/kzflag.mp4' || p === '/live.mp4' || p === '/live.webm' || p === '/stripes.mp4' || p === '/stripes.webm' || p === '/inv/music.mp3') {
+    const buf = fs.readFileSync(path.join(PUB, p.slice(1))), type = p.endsWith('mp3') ? 'audio/mpeg' : p.endsWith('webm') ? 'video/webm' : 'video/mp4';
     const rg = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
     if (rg) { const st = +rg[1] || 0, en = rg[2] ? +rg[2] : buf.length - 1;
       res.writeHead(206, { 'Content-Type': type, 'Content-Range': `bytes ${st}-${en}/${buf.length}`, 'Accept-Ranges': 'bytes', 'Content-Length': en - st + 1, 'Cache-Control': 'public, max-age=31536000, immutable' });
