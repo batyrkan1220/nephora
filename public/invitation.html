@@ -105,6 +105,24 @@ section{position:relative}
 .paperc>*{position:relative}
 
 
+/* ═══ анимации ═══ */
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#intro>*:not(#snow){position:relative;z-index:1}
+#confetti{position:fixed;left:50%;top:0;width:100%;max-width:480px;height:100%;transform:translateX(-50%);pointer-events:none;z-index:30}
+/* таймер: цифра перелистывается */
+.cd b{perspective:300px}
+.cd b.flip{animation:flip .55s cubic-bezier(.3,.7,.3,1)}
+@keyframes flip{0%{transform:rotateX(85deg);opacity:.2}60%{transform:rotateX(-12deg);opacity:1}100%{transform:rotateX(0)}}
+/* бант завязывается при появлении */
+.tie .tl,.tie .lp,.tie .kn{transform-box:view-box;transition:transform 1s cubic-bezier(.3,1.35,.45,1),opacity .6s}
+.tie .tl{transform-origin:150px 100px}.tie .lp{transform-origin:150px 99px}.tie .kn{transform-origin:150px 99px}
+.tie:not(.tied) .tl.l{transform:rotate(8deg) scale(.2);opacity:0}
+.tie:not(.tied) .tl.r{transform:rotate(-8deg) scale(.2);opacity:0}
+.tie:not(.tied) .lp{transform:scale(.1,.5);opacity:0}
+.tie:not(.tied) .kn{transform:scale(0);opacity:0}
+.tie.tied .lp{transition-delay:.35s}.tie.tied .kn{transition-delay:.2s}
+/* параллакс боке */
+.bokeh{inset:-25% 0;will-change:transform}
 /* кнопка музыки */
 .snd{position:fixed;right:max(16px,calc(50vw - 240px + 16px));bottom:18px;z-index:20;width:46px;height:46px;border-radius:50%;border:1px solid rgba(123,20,32,.5);background:rgba(251,249,246,.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(70,40,40,.15);display:grid;place-items:center;cursor:pointer;opacity:0;transform:scale(.8);transition:opacity .6s,transform .6s;color:var(--red)}
 body.shown .snd{opacity:1;transform:none}
@@ -217,6 +235,7 @@ body.shown .cover .st{opacity:1;transform:none}
 
 <!-- ═════ 1. конверт ═════ -->
 <section id="intro" aria-label="Шақыру конверті">
+  <canvas id="snow" aria-hidden="true"></canvas>
   <div class="ihead">
     <div class="caps sm">Жаңажылдық</div>
     <span class="scr">кешке</span>
@@ -339,7 +358,7 @@ body.shown .cover .st{opacity:1;transform:none}
     <div class="fr" aria-hidden="true"></div>
     <svg class="co a" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M1 33V12C1 6 6 1 12 1h21"/><path d="M5 33V14c0-5 4-9 9-9h19" opacity=".5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg><svg class="co b" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M1 33V12C1 6 6 1 12 1h21"/><path d="M5 33V14c0-5 4-9 9-9h19" opacity=".5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg><svg class="co c" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M1 33V12C1 6 6 1 12 1h21"/><path d="M5 33V14c0-5 4-9 9-9h19" opacity=".5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg><svg class="co d" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M1 33V12C1 6 6 1 12 1h21"/><path d="M5 33V14c0-5 4-9 9-9h19" opacity=".5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>
     <div class="brand st" style="transition-delay:.2s">SAFA GROUP</div>
-    <svg class="cbow st" style="transition-delay:.35s" aria-hidden="true"><use href="#bowS"/></svg>
+    <svg class="cbow st tie" data-bow style="transition-delay:.35s" aria-hidden="true"></svg>
     <span class="scr st" style="transition-delay:.5s">сізді шақырамыз</span>
     <h1 class="caps st" style="transition-delay:.65s">Жаңажылдық<br>кешке</h1>
     <div class="when st" style="transition-delay:.85s">
@@ -360,7 +379,7 @@ body.shown .cover .st{opacity:1;transform:none}
       <p>Сіздерді Safa Group ұжымының жаңажылдық кешіне шақырамыз!</p>
       <p>Бұл жыл бізге көп жетістік сыйлады, оның әрқайсысында сіздің еңбегіңіз бар. Жылдың соңғы кешін бірге өткізіп, бір-бірімізге алғыс айтып, жаңа 2027 жылды жақсы үмітпен бірге қарсы алайық.</p>
       <div class="sig">Safa Group</div>
-      <svg class="minibow" aria-hidden="true"><use href="#bowS"/></svg>
+      <svg class="minibow tie" data-bow aria-hidden="true"></svg>
     </div>
   </section>
 
@@ -394,7 +413,7 @@ body.shown .cover .st{opacity:1;transform:none}
     <div class="rv">
       <span class="scr">Жаңа жылыңыз</span>
       <div class="caps">құтты болсын!</div>
-      <svg class="bowimg" aria-hidden="true"><use href="#bowS"/></svg>
+      <svg class="bowimg tie" data-bow aria-hidden="true"></svg>
       <div class="ft">SAFA GROUP · 2027</div>
     </div>
   </section>
@@ -402,6 +421,7 @@ body.shown .cover .st{opacity:1;transform:none}
 
 
 <audio id="music" src="/inv/music.mp3?v=1" loop preload="none" playsinline></audio>
+<canvas id="confetti" aria-hidden="true"></canvas>
 <button class="snd off" id="snd" type="button" aria-label="Музыка қосу/өшіру">
   <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>
@@ -455,6 +475,64 @@ snd.addEventListener('click', () => {
   else { wantMusic = false; music.pause(); snd.classList.add('off'); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) music.pause(); else if (wantMusic && document.body.classList.contains('shown')) music.play().catch(() => {}); });
+
+/* ═══ 1. снежные искорки на экране с конвертом ═══ */
+const sn = $('#snow'), sx = sn.getContext('2d');
+let SW, SH, snowOn = true; const flakes = [];
+function snSize() { const d = Math.min(devicePixelRatio || 1, 2); SW = sn.width = sn.offsetWidth * d; SH = sn.height = sn.offsetHeight * d; }
+snSize(); addEventListener('resize', snSize);
+for (let i = 0; i < 55; i++) flakes.push({ x: Math.random(), y: Math.random(), r: .8 + Math.random() * 2.1, v: .0006 + Math.random() * .0012, w: Math.random() * 6.28, g: Math.random() < .6 });
+(function snowLoop(t) {
+  if (!snowOn) return;
+  sx.clearRect(0, 0, SW, SH); const k = SW / sn.offsetWidth;
+  for (const f of flakes) {
+    f.y += f.v; if (f.y > 1.03) { f.y = -.03; f.x = Math.random(); }
+    const x = (f.x + Math.sin(t / 1800 + f.w) * .012) * SW, y = f.y * SH, a = .45 + .4 * Math.sin(t / 600 + f.w);
+    sx.beginPath(); sx.arc(x, y, f.r * k, 0, 6.283);
+    sx.fillStyle = f.g ? `rgba(201,160,92,${a})` : `rgba(255,255,255,${a + .15})`;
+    sx.shadowColor = f.g ? 'rgba(201,160,92,.6)' : 'rgba(150,120,110,.45)'; sx.shadowBlur = 6 * k; sx.fill();
+  }
+  requestAnimationFrame(snowLoop);
+})(0);
+
+/* ═══ 4. конфетти, когда открытка выходит ═══ */
+function confetti() {
+  const c = $('#confetti'), x = c.getContext('2d'), d = Math.min(devicePixelRatio || 1, 2);
+  const W = c.width = c.offsetWidth * d, H = c.height = c.offsetHeight * d;
+  const cols = ['#7B1420', '#9E2234', '#C9A05C', '#E6CF9E', '#FFFFFF', '#5A0C16'];
+  const P = []; const cx = W / 2, cy = H * .42;
+  for (let i = 0; i < 140; i++) {
+    const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, sp = (6 + Math.random() * 12) * d;
+    P.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, w: (5 + Math.random() * 6) * d, h: (8 + Math.random() * 8) * d, r: Math.random() * 6, vr: (Math.random() - .5) * .35, c: cols[i % cols.length], round: Math.random() < .25, sway: Math.random() * 6.28 });
+  }
+  const t0 = performance.now();
+  (function f(t) {
+    const e = (t - t0) / 1000; x.clearRect(0, 0, W, H);
+    for (const p of P) {
+      p.vy += .32 * d; p.vx *= .985; p.vy *= .985; p.x += p.vx + Math.sin(e * 4 + p.sway) * .8 * d; p.y += p.vy; p.r += p.vr;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.globalAlpha = Math.max(0, 1 - Math.max(0, e - 2.2) / 1.2); x.fillStyle = p.c;
+      if (p.round) { x.beginPath(); x.arc(0, 0, p.w / 2.2, 0, 6.283); x.fill(); } else x.fillRect(-p.w / 2, -p.h / 2 * Math.abs(Math.cos(e * 6 + p.sway)), p.w, p.h * Math.abs(Math.cos(e * 6 + p.sway)) + 1);
+      x.restore();
+    }
+    if (e < 3.5) requestAnimationFrame(f); else x.clearRect(0, 0, W, H);
+  })(t0);
+}
+
+/* ═══ 9. бархатные банты, которые завязываются ═══ */
+const bowSVG = `<g filter="url(#velvet)">
+  <g class="tl l"><path d="M139 100 C130 126 112 150 92 176 L104 184 C124 156 141 130 152 104Z" fill="url(#vTail)"/></g>
+  <g class="tl r"><path d="M148 104 C160 132 178 154 200 178 L212 170 C194 150 172 126 160 100Z" fill="url(#vTail)"/></g>
+  <g class="lp l"><path fill-rule="evenodd" d="M143 93 C128 80 104 70 90 74 C78 78 80 92 92 99 C108 107 128 104 143 102Z M134 96 C124 91 112 88 104 89 C99 90 100 93 104 94.5 C113 96.5 124 97 134 97.5Z" fill="url(#vLoopL)"/></g>
+  <g class="lp r"><path fill-rule="evenodd" d="M157 93 C172 80 196 70 210 74 C222 78 220 92 208 99 C192 107 172 104 157 102Z M166 96 C176 91 188 88 196 89 C201 90 200 93 196 94.5 C187 96.5 176 97 166 97.5Z" fill="url(#vLoopR)"/></g>
+  <g class="kn"><path d="M141.5 91 Q150 88.5 158.5 91 Q160.5 99 158.5 107 Q150 109.5 141.5 107 Q139.5 99 141.5 91Z" fill="url(#vKnot)"/></g></g>`;
+document.querySelectorAll('[data-bow]').forEach(el => { el.setAttribute('viewBox', '60 64 180 120'); el.innerHTML = bowSVG; });
+const bowIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && document.body.classList.contains('shown')) { setTimeout(() => e.target.classList.add('tied'), 250); bowIO.unobserve(e.target); } }), { threshold: .6 });
+function watchBows() { document.querySelectorAll('.tie:not(.tied)').forEach(el => bowIO.observe(el)); }
+
+/* ═══ 12. параллакс огоньков ═══ */
+const bokehs = [...document.querySelectorAll('#site .bokeh')]; let pxTick = false;
+function parallax() { pxTick = false; const vh = innerHeight; for (const b of bokehs) { const r = b.parentElement.getBoundingClientRect(); if (r.bottom < -50 || r.top > vh + 50) continue; b.style.transform = `translate3d(0,${((r.top + r.height / 2 - vh / 2) * -.28).toFixed(1)}px,0)`; } }
+addEventListener('scroll', () => { if (!pxTick) { pxTick = true; requestAnimationFrame(parallax); } }, { passive: true });
 /* открытие конверта */
 const intro = $('#intro');
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -464,11 +542,11 @@ async function openEnvelope() {
   startMusic();
   intro.classList.add('s1'); await wait(1000);  // бант развязывается
   intro.classList.add('s2'); await wait(1300);  // конверт наклоняется, клапан открывается
-  intro.classList.add('s3'); await wait(1500);  // открытка выезжает
+  intro.classList.add('s3'); confetti(); await wait(1500);  // открытка выезжает + конфетти
   intro.classList.add('s4'); await wait(900);   // открытка летит к зрителю
   document.body.classList.remove('locked'); document.body.classList.add('shown'); scrollTo(0, 0);
-  intro.classList.add('s5'); await wait(1000);
-  intro.remove();
+  intro.classList.add('s5'); watchBows(); parallax(); await wait(1000);
+  snowOn = false; intro.remove();
 }
 $('#scene').addEventListener('click', openEnvelope);
 $('#scene').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEnvelope(); } });
@@ -478,13 +556,14 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
 document.querySelectorAll('.rv').forEach(el => io.observe(el));
 
 /* таймер */
+function setNum(sel, v) { const el = $(sel); v = String(v); if (el.textContent === v) return; el.textContent = v; el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); }
 function tick() {
   if (!T) { $('#cdn').textContent = 'Кештің күні жақында белгіленеді'; return; }
   const s = Math.max(0, Math.floor((T - Date.now()) / 1000));
-  $('#cdD').textContent = Math.floor(s / 86400);
-  $('#cdH').textContent = String(Math.floor(s % 86400 / 3600)).padStart(2, '0');
-  $('#cdM').textContent = String(Math.floor(s % 3600 / 60)).padStart(2, '0');
-  $('#cdS').textContent = String(s % 60).padStart(2, '0');
+  setNum('#cdD', Math.floor(s / 86400));
+  setNum('#cdH', String(Math.floor(s % 86400 / 3600)).padStart(2, '0'));
+  setNum('#cdM', String(Math.floor(s % 3600 / 60)).padStart(2, '0'));
+  setNum('#cdS', String(s % 60).padStart(2, '0'));
   $('#cdn').textContent = s ? '' : 'Кеш басталды!';
 }
 tick(); if (T) setInterval(tick, 1000);
