@@ -674,6 +674,7 @@ async function handle(req, res) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=600' }); return res.end(fs.readFileSync(f));
   }
   if (p === '/korporativ' || p === '/korporativ/') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' }); return res.end(fs.readFileSync(path.join(PUB, 'korporativ.html'))); }
+  if (p === '/inv/script.woff2') { res.writeHead(200, { 'Content-Type': 'font/woff2', 'Cache-Control': 'public, max-age=2592000', 'Access-Control-Allow-Origin': '*' }); return res.end(fs.readFileSync(path.join(PUB, 'inv/script.woff2'))); }
   if (p === '/inv/front.jpg' || p === '/inv/inside.jpg') { res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800' }); return res.end(fs.readFileSync(path.join(PUB, p.slice(1)))); }
   if (p === '/jobs' || p === '/jobs/') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(PUB, 'jobs.html'))); }
   if (p === '/kviz' || p === '/kviz/') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' }); return res.end(fs.readFileSync(path.join(PUB, 'kviz.html'))); }
