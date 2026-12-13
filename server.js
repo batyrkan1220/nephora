@@ -673,6 +673,8 @@ async function handle(req, res) {
     if (!fs.existsSync(f)) return send(res, 404, 'Not found', 'text/plain; charset=utf-8');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=600' }); return res.end(fs.readFileSync(f));
   }
+  if (p === '/korporativ' || p === '/korporativ/') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' }); return res.end(fs.readFileSync(path.join(PUB, 'korporativ.html'))); }
+  if (p === '/inv/front.jpg' || p === '/inv/inside.jpg') { res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800' }); return res.end(fs.readFileSync(path.join(PUB, p.slice(1)))); }
   if (p === '/jobs' || p === '/jobs/') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(PUB, 'jobs.html'))); }
   if (p === '/kviz' || p === '/kviz/') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' }); return res.end(fs.readFileSync(path.join(PUB, 'kviz.html'))); }
   if (p === '/pbx-setup.sh') { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(__dirname, 'deploy', 'pbx', 'setup.sh'))); }
