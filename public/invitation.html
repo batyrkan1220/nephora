@@ -160,6 +160,7 @@ body.shown .cover .st{opacity:1;transform:none}
 .dt2{margin-top:22px;font-size:13px;letter-spacing:.24em;color:var(--red)}
 .time{margin-top:10px;font-family:'Cormorant Garamond',serif;font-weight:300;font-size:52px;line-height:1;letter-spacing:.06em;color:var(--ink)}
 .prog{margin-top:8px;font-size:14px;color:#6a6262}
+.prog:empty{display:none}
 
 
 /* таймер */
@@ -419,7 +420,7 @@ const CFG = {
   address:   'Шымкент, Байдібек би даңғылы, 7/17',
   mapUrl:    'https://go.2gis.com/qdyAp',                          // ссылка 2ГИС / Google Maps → кнопка «картадан ашу»
   time:      '20:00',
-  program:   'қонақтарды қарсы алу, фуршет',
+  program:   '',
   deadline:  '[__] желтоқсанға',
   organizer: '[Аты]',
   phone:     ''                           // WhatsApp организатора, напр. '77001234567' → кнопка «жазу»
