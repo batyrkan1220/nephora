@@ -673,7 +673,8 @@ async function handle(req, res) {
     if (!fs.existsSync(f)) return send(res, 404, 'Not found', 'text/plain; charset=utf-8');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=600' }); return res.end(fs.readFileSync(f));
   }
-  if (p === '/korporativ' || p === '/korporativ/') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' }); return res.end(fs.readFileSync(path.join(PUB, 'korporativ.html'))); }
+  if (p === '/invitation' || p === '/invitation/') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' }); return res.end(fs.readFileSync(path.join(PUB, 'invitation.html'))); }
+  if (p === '/korporativ' || p === '/korporativ/') { res.writeHead(301, { Location: '/invitation' }); return res.end(); }
   if (p === '/inv/2gis.png') { res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=2592000' }); return res.end(fs.readFileSync(path.join(PUB, 'inv/2gis.png'))); }
   if (p === '/inv/script.woff2') { res.writeHead(200, { 'Content-Type': 'font/woff2', 'Cache-Control': 'public, max-age=2592000', 'Access-Control-Allow-Origin': '*' }); return res.end(fs.readFileSync(path.join(PUB, 'inv/script.woff2'))); }
   if (p === '/inv/front.jpg' || p === '/inv/inside.jpg') { res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800' }); return res.end(fs.readFileSync(path.join(PUB, p.slice(1)))); }
