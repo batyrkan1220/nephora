@@ -47,7 +47,7 @@ body.locked{overflow:hidden;height:100svh}
 .ihead .big{color:var(--ink);margin-top:5vh;font-size:clamp(46px,13.5vw,62px);line-height:1;letter-spacing:.04em}
 .ihead .yr{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:clamp(78px,23vw,106px);line-height:.95;color:var(--red);letter-spacing:.02em}
 /* сцена: конверт лежит на столе, лёгкая перспектива */
-.scene{position:relative;width:min(84vw,360px);aspect-ratio:300/206;perspective:1100px;perspective-origin:50% 20%;margin:3vh 0 6vh;cursor:pointer;-webkit-user-select:none;user-select:none}
+.scene{position:relative;width:min(84vw,360px);aspect-ratio:300/206;perspective:1300px;perspective-origin:50% 0%;margin:3vh 0 6vh;cursor:pointer;-webkit-user-select:none;user-select:none}
 .shadow{position:absolute;left:4%;right:2%;top:10%;bottom:-6%;background:rgba(70,50,40,.28);filter:blur(16px);border-radius:8px;transform:translate(6px,10px);transition:all 1.4s cubic-bezier(.5,0,.25,1)}
 .env{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(0deg);transition:transform 1.4s cubic-bezier(.5,0,.25,1)}
 .env>*{position:absolute;inset:0}
@@ -80,8 +80,8 @@ body.locked{overflow:hidden;height:100svh}
 #intro.s1 .ihint{opacity:0}
 #intro.s1 .bow .bs{opacity:0}
 /* шаг 2: конверт приподнимается в 3D, клапан открывается */
-#intro.s2 .env{transform:rotateX(28deg) translateY(4%)}
-#intro.s2 .shadow{transform:translate(2px,26px) scale(.96,.8);opacity:.8}
+#intro.s2 .env{transform:translateY(12%)}
+#intro.s2 .shadow{transform:translate(6px,calc(10px + 12%))}
 #intro.s2 .flap{transform:translateZ(0) rotateX(180deg)}
 #intro.s2 .flap .f.out .shade{opacity:.55}
 #intro.s2 .flap .f.in .shade{opacity:0}
@@ -89,8 +89,8 @@ body.locked{overflow:hidden;height:100svh}
 /* шаг 3: открытка выезжает */
 #intro.s3 .card{transform:translateZ(2px) translateY(-66%);box-shadow:0 14px 30px rgba(60,40,30,.25)}
 /* шаг 4: открытка летит к зрителю */
-#intro.s4 .env{transform:rotateX(0deg) translateY(30%)}
-#intro.s4 .card{transform:translateZ(420px) translateY(-80%) rotateX(-28deg)}
+#intro.s4 .env{transform:translateY(30%)}
+#intro.s4 .card{transform:translateZ(380px) translateY(-80%)}
 #intro.s4 .pocket,#intro.s4 .back,#intro.s4 .flap,#intro.s4 .shadow{opacity:0;transition:opacity .8s}
 #intro.s5{opacity:0;pointer-events:none}
 
