@@ -137,8 +137,8 @@ body.shown .hero .ph{transform:scale(1)}
 .big{font-size:clamp(36px,11vw,48px);line-height:1;color:#8D8585}
 .place{margin-top:18px;font-size:16px;line-height:1.7;color:var(--mute)}
 .sec .pill{margin-top:22px}
-.pill.gis{gap:10px;padding:0 24px 0 5px}
-.pill .gl{display:inline-grid;place-items:center;height:28px;padding:0 9px;border-radius:20px;background:#29B24A;color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;letter-spacing:.02em}
+.pill.gis{gap:10px;padding:0 24px 0 6px;min-height:42px}
+.pill .gl{width:28px;height:28px;border-radius:7px;display:block}
 .place [data-k=venue]:empty{display:none}
 .place [data-k=venue]{font-family:'Safa Script',cursive;font-size:46px;line-height:1.1;color:var(--red);letter-spacing:0;margin:4px 0 10px}
 .place [data-k=address]{font-size:14px;letter-spacing:.14em;color:#6a6262}
@@ -358,7 +358,7 @@ body.shown .hero .ph{transform:scale(1)}
     <div class="rv paperc">
       <div class="caps big">Өтетін орны</div>
       <div class="place"><div data-k="venue"></div><div data-k="address"></div></div>
-      <a class="pill gis" id="map" href="#" target="_blank" rel="noopener" hidden><span class="gl" aria-hidden="true">2GIS</span>картадан ашу</a>
+      <a class="pill gis" id="map" href="#" target="_blank" rel="noopener" hidden><img class="gl" src="/inv/2gis.png" alt="2ГИС">картадан ашу</a>
       <div class="hr" aria-hidden="true"><i></i><b></b><i></i></div>
       <div class="time" data-k="time"></div>
       <div class="prog" data-k="program"></div>
