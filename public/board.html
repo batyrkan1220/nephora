@@ -1675,7 +1675,7 @@ function kzView(L, T) {
       ${L.length ? `<div class="kztop">${card(L[0], 0)}<div class="kz23">${card(L[1], 1)}${card(L[2], 2)}</div></div><div class="kzlist">${L.slice(3, 10).map(row).join('')}</div>` : '<div class="kzempty">Ждём первую продажу дня</div>'}
     </aside></div>`;
 }
-/* 🇰🇿 праздничный салют и золотые искры над флагом (лёгкий, ~30 к/с, только в режиме kz) */
+/* 🇰🇿 мерцающие золотые искры над флагом (лёгкий, ~30 к/с, только в режиме kz); салют выключен */
 (function () {
   const c = document.getElementById('kzfw'); if (!c) return;
   const x = c.getContext('2d'); let W = 0, H = 0, last = 0, nextRocket = 0;
@@ -1696,7 +1696,6 @@ function kzView(L, T) {
     // мерцающие искры
     for (const s of stars) { const a = .25 + .55 * Math.max(0, Math.sin(t / 700 + s.p)); x.globalAlpha = a; x.fillStyle = '#FFE9A0'; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.283); x.fill(); if (a > .7) { x.fillRect(s.x - s.r * 3, s.y - .4, s.r * 6, .8); x.fillRect(s.x - .4, s.y - s.r * 3, .8, s.r * 6); } }
     // запуск ракеты раз в 2.5–5 с
-    if (t > nextRocket) { nextRocket = t + 2500 + Math.random() * 2500; rockets.push({ x: W * (.12 + Math.random() * .7), y: H, ty: H * (.12 + Math.random() * .3), v: H / 55 }); }
     x.lineCap = 'round';
     for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.y -= r.v; r.v *= .985; x.globalAlpha = .9; x.strokeStyle = '#FFE27A'; x.lineWidth = 2; x.beginPath(); x.moveTo(r.x, r.y); x.lineTo(r.x, r.y + H / 30); x.stroke(); if (r.y <= r.ty) { burst(r.x, r.y); rockets.splice(i, 1); } }
     for (let i = parts.length - 1; i >= 0; i--) {
