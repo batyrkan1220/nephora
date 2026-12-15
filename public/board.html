@@ -1381,6 +1381,27 @@ html.kz .kzv .dlk,html.kz .kzv a{pointer-events:auto}
 .kzli .kzt b{font-size:2.2vh}.kzli .kzs{font-size:2.4vh}
 .kzempty{flex:1;display:grid;place-items:center;text-align:center;font-size:2.6vh;font-weight:700;color:#e6f6fa;border:1px dashed rgba(255,226,122,.5);border-radius:2vh;background:rgba(0,32,54,.55)}
 
+
+/* 🇰🇿 улучшения: салют, искры, бейдж годов, блеск */
+#kzfw{display:none}
+html.kz #kzfw{display:block;position:fixed;left:0;top:0;width:72vw;height:100vh;z-index:1;pointer-events:none}
+.kzyr{display:inline-flex;align-items:center;gap:.9vw;margin-bottom:1.8vh;padding:.7vh 1.4vw;border-radius:5vh;font-size:2.1vh;font-weight:800;letter-spacing:.32em;color:#00344a;background:linear-gradient(180deg,#FFF3B8,#FEC50C 60%,#E3A400);box-shadow:0 0 2.4vh rgba(254,197,12,.55),0 .6vh 1.4vh rgba(0,20,35,.35)}
+.kzyr i{width:.7vh;height:.7vh;transform:rotate(45deg);background:#00445f}
+.kzh2{background:linear-gradient(100deg,#FFE27A 0%,#FEC50C 30%,#FFF9DE 46%,#FFFFFF 50%,#FFF9DE 54%,#FEC50C 70%,#D99200 100%)!important;background-size:260% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;animation:kzgl 5.5s ease-in-out infinite}
+@keyframes kzgl{0%,15%{background-position:100% 0}70%,100%{background-position:0 0}}
+.kzh1{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 62%,#E3F6FB 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none!important;filter:drop-shadow(0 .5vh 0 rgba(0,70,96,.55)) drop-shadow(0 1.2vh 3vh rgba(0,20,35,.5))}
+.kzdate{padding:.8vh 1.4vw .8vh 0;border-radius:5vh;background:linear-gradient(90deg,transparent,rgba(0,40,62,.55) 30%);border:1px solid rgba(254,197,12,.45);border-left:0}
+.kzbar i{position:relative;overflow:hidden}
+.kzbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);transform:translateX(-100%);animation:kzbs 2.6s ease-in-out infinite}
+@keyframes kzbs{to{transform:translateX(100%)}}
+.kzpan{width:30.6vw!important;right:1.8vw!important;padding:1.3vh .7vw;border-radius:2.8vh;background:linear-gradient(180deg,rgba(0,36,58,.28),rgba(0,24,42,.42));border:1px solid rgba(254,197,12,.35);box-shadow:inset 0 0 0 .5vh rgba(254,197,12,.06),0 2vh 5vh rgba(0,15,28,.35);-webkit-backdrop-filter:blur(.4vh);backdrop-filter:blur(.4vh)}
+.kzpan::before,.kzpan::after{content:"";position:absolute;width:5.4vh;height:5.4vh;border:2px solid #FEC50C;pointer-events:none;opacity:.9}
+.kzpan::before{left:-.6vh;top:-.6vh;border-right:0;border-bottom:0;border-radius:2.8vh 0 0 0}
+.kzpan::after{right:-.6vh;bottom:-.6vh;border-left:0;border-top:0;border-radius:0 0 2.8vh 0}
+.kzli{transition:transform .3s}
+.kzc.k1 .kzcrown{animation:kzcr 3s ease-in-out infinite}
+@keyframes kzcr{0%,100%{transform:translateX(-50%) rotate(-8deg) translateY(0)}50%{transform:translateX(-50%) rotate(-4deg) translateY(-.4vh)}}
+
 /* 🇰🇿 окно новой продажи в праздничном дизайне */
 html.kz .pop,html.kz.neo .pop{background:radial-gradient(circle at 50% 45%,rgba(0,70,100,.45),rgba(0,22,38,.82))!important}
 html.kz .pop .card,html.kz.neo .pop .card{width:min(44vw,760px);padding:6vh 3vw 4vh;border-radius:3.4vh;background:linear-gradient(165deg,rgba(0,74,108,.97),rgba(0,38,64,.98))!important;border:2px solid #FEC50C!important;box-shadow:0 0 0 .6vh rgba(254,197,12,.18),0 0 9vh rgba(254,197,12,.45),0 4vh 9vh rgba(0,15,28,.6)!important}
@@ -1505,7 +1526,7 @@ html.kz .kzv .kztb{position:absolute;left:2vw;bottom:4vh;z-index:3;pointer-event
 </style>
 </head>
 <body>
-<video id="kzbg" muted loop playsinline preload="none" poster="/kzflag.jpg"></video><div id="kzsh"></div><div id="nysp"></div><div id="nygl"></div><div id="nysn"></div>
+<video id="kzbg" muted loop playsinline preload="none" poster="/kzflag.jpg"></video><canvas id="kzfw"></canvas><div id="kzsh"></div><div id="nysp"></div><div id="nygl"></div><div id="nysn"></div>
 <div class="aura"><i></i><i></i><i></i><i></i></div>
 <div id="aurora"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div><canvas id="neoBg"></canvas><div id="neoGlobe"></div><svg id="neoWave" viewBox="0 0 1920 300" preserveAspectRatio="none"><path class="w1" d="M0,200 C300,120 600,280 960,180 C1320,80 1620,240 1920,160"/><path class="w2" d="M0,230 C360,170 700,300 1000,210 C1300,120 1600,260 1920,200"/></svg>
 <div id="app"><div class="center">Загрузка…</div></div>
@@ -1647,13 +1668,47 @@ function kzView(L, T) {
   return `<div class="kzv">
     <div class="kzbrand"><img src="/logo.png?v=1" alt="Safa Group"><span class="kzdate">16 желтоқсан · 35 жыл</span></div>
     ${D.board.screen.testBtn ? '<button class="tbtn tsale kztb" title="Тестовый заказ: окно и звук только на этом экране">🔊<span>Тест<br>продажа</span></button>' : ''}
-    <div class="kzhero"><div class="kzh1">Тәуелсіздік күні</div><div class="kzh2">құтты болсын!</div><div class="kzline"></div></div>
+    <div class="kzhero"><div class="kzyr">1991<i></i>2026</div><div class="kzh1">Тәуелсіздік күні</div><div class="kzh2">құтты болсын!</div><div class="kzline"></div></div>
     <aside class="kzpan">
       <div class="kzcash"><small>Касса сегодня${T && T.dayPlan ? ` · план ${short(T.dayPlan)} ₸` : ''}</small><b class="num dlk" data-scope="day" data-nm="Вся компания">${CU('kz-day', T ? T.daySum : 0)}</b>${T && T.dayPlan ? `<div class="kzbr"><div class="kzbar"><i style="width:${Math.min(100, pct).toFixed(1)}%"></i></div><span>${Math.floor(pct)}%</span></div>` : ''}</div>
       <div class="kzttl"><span></span>Топ-10 сегодня<span></span></div>
       ${L.length ? `<div class="kztop">${card(L[0], 0)}<div class="kz23">${card(L[1], 1)}${card(L[2], 2)}</div></div><div class="kzlist">${L.slice(3, 10).map(row).join('')}</div>` : '<div class="kzempty">Ждём первую продажу дня</div>'}
     </aside></div>`;
 }
+/* 🇰🇿 праздничный салют и золотые искры над флагом (лёгкий, ~30 к/с, только в режиме kz) */
+(function () {
+  const c = document.getElementById('kzfw'); if (!c) return;
+  const x = c.getContext('2d'); let W = 0, H = 0, last = 0, nextRocket = 0;
+  const parts = [], rockets = [], stars = [];
+  const GOLD = ['#FFE27A', '#FEC50C', '#FFF6C8', '#FFFFFF', '#FFD43B'];
+  function size() { W = c.width = Math.round(c.offsetWidth); H = c.height = Math.round(c.offsetHeight); stars.length = 0; for (let i = 0; i < 40; i++) stars.push({ x: Math.random() * W, y: Math.random() * H * .75, r: Math.random() * 1.6 + .6, p: Math.random() * 6.28 }); }
+  addEventListener('resize', size);
+  function burst(px, py) {
+    const n = 90 + Math.random() * 40, col = GOLD[Math.floor(Math.random() * GOLD.length)], sp = H / 260;
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (.35 + Math.random() * .65) * sp * 3.6; parts.push({ x: px, y: py, px, py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, dec: .012 + Math.random() * .01, c: Math.random() < .25 ? '#fff' : col }); }
+  }
+  function frame(t) {
+    requestAnimationFrame(frame);
+    if (!document.documentElement.classList.contains('kz') || document.hidden) { if (W) { x.clearRect(0, 0, W, H); } return; }
+    if (t - last < 33) return; last = t;
+    if (!W || c.offsetWidth !== W) size();
+    x.clearRect(0, 0, W, H);
+    // мерцающие искры
+    for (const s of stars) { const a = .25 + .55 * Math.max(0, Math.sin(t / 700 + s.p)); x.globalAlpha = a; x.fillStyle = '#FFE9A0'; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.283); x.fill(); if (a > .7) { x.fillRect(s.x - s.r * 3, s.y - .4, s.r * 6, .8); x.fillRect(s.x - .4, s.y - s.r * 3, .8, s.r * 6); } }
+    // запуск ракеты раз в 2.5–5 с
+    if (t > nextRocket) { nextRocket = t + 2500 + Math.random() * 2500; rockets.push({ x: W * (.12 + Math.random() * .7), y: H, ty: H * (.12 + Math.random() * .3), v: H / 55 }); }
+    x.lineCap = 'round';
+    for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.y -= r.v; r.v *= .985; x.globalAlpha = .9; x.strokeStyle = '#FFE27A'; x.lineWidth = 2; x.beginPath(); x.moveTo(r.x, r.y); x.lineTo(r.x, r.y + H / 30); x.stroke(); if (r.y <= r.ty) { burst(r.x, r.y); rockets.splice(i, 1); } }
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.px = p.x; p.py = p.y; p.vx *= .955; p.vy = p.vy * .955 + H / 7000; p.x += p.vx; p.y += p.vy; p.life -= p.dec;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      x.globalAlpha = Math.min(1, p.life * 1.4); x.strokeStyle = p.c; x.lineWidth = 3 * p.life + .8;
+      x.beginPath(); x.moveTo(p.px - p.vx * 2.5, p.py - p.vy * 2.5); x.lineTo(p.x, p.y); x.stroke();
+    }
+    x.globalAlpha = 1;
+  }
+  requestAnimationFrame(frame);
+})();
 /* 🇰🇿 видео-флаг: играет сразу по ссылке (поток), в фоне докачивается в память (blob) — для перезапуска без интернета;
    сторож: если видео упало или стоит дольше ~25 с — прячем его (виден кадр флага) и перезапускаем */
 let kzLast = -1, kzStall = 0, kzBlob = null, kzFetching = false;
