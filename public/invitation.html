@@ -169,6 +169,11 @@ body.shown .cover .st{opacity:1;transform:none}
 .sec .pill{margin-top:22px}
 .pill.gis{gap:10px;padding:0 24px 0 6px;min-height:42px}
 .pill .gl{width:28px;height:28px;border-radius:7px;display:block}
+.vph{position:relative;margin:22px -6px 4px;padding:6px;background:#fff;box-shadow:0 1px 2px rgba(70,50,40,.12),0 14px 30px rgba(70,50,40,.18);transform:rotate(-1.2deg)}
+.vph::before{content:"";position:absolute;left:-14px;top:6px;width:60px;height:20px;transform:rotate(-40deg);background:rgba(123,20,32,.2);box-shadow:inset 0 0 0 1px rgba(123,20,32,.12);z-index:1}
+.vph i{position:absolute;right:-14px;bottom:6px;width:60px;height:20px;transform:rotate(-40deg);background:rgba(123,20,32,.2);box-shadow:inset 0 0 0 1px rgba(123,20,32,.12);z-index:1}
+.vph img{display:block;width:100%;aspect-ratio:1000/700;object-fit:cover;object-position:50% 30%;filter:saturate(1.05) contrast(1.02)}
+.vph::after{content:"";position:absolute;inset:6px;pointer-events:none;box-shadow:inset 0 0 40px rgba(40,20,40,.25)}
 .place [data-k=venue]:empty{display:none}
 .place [data-k=venue]{font-family:'Safa Script',cursive;font-size:clamp(32px,9.6vw,42px);line-height:1.1;color:var(--red);letter-spacing:0;margin:4px 0 10px}
 .place [data-k=address]{font-size:14px;letter-spacing:.12em;line-height:1.7;color:#5a5050}
@@ -387,6 +392,7 @@ body.shown .cover .st{opacity:1;transform:none}
     <div class="bokeh" data-n="6"></div>
     <div class="rv paperc">
       <div class="caps big">Өтетін орны</div>
+      <figure class="vph"><i aria-hidden="true"></i><img src="/inv/venue.webp?v=1" alt="Ramada by Wyndham Shymkent" loading="lazy" decoding="async"></figure>
       <div class="place"><div data-k="venue"></div><div data-k="address"></div></div>
       <a class="pill gis" id="map" href="#" target="_blank" rel="noopener" hidden><img class="gl" src="/inv/2gis.png" alt="2ГИС">картадан ашу</a>
     </div>
