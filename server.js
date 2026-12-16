@@ -898,6 +898,14 @@ async function handle(req, res) {
     await store.set('tt:cfg', c);
     return send(res, 200, c.key ? await ttPull() : { ok: true });
   }
+  // проверка полей Windsor (для настройки отчёта)
+  if (p === '/api/admin/tiktok/probe') {
+    const c = store.get('tt:cfg') || {}; if (!c.key) return send(res, 400, { error: 'нет ключа' });
+    const q = url.searchParams, f = String(q.get('fields') || 'date,spend').split(',').filter(x => /^[\w.]+$/.test(x));
+    try { const rows = (await ttWindsor(c.key, q.get('from') || ttDay(Date.now() - 864e5), q.get('to') || ttDay(Date.now() - 864e5), f)).filter(r => !q.get('acc') || String(r.account_id) === q.get('acc'));
+      return send(res, 200, { n: rows.length, keys: rows[0] ? Object.keys(rows[0]) : [], sample: rows.slice(0, +q.get('n') || 3) }); }
+    catch (e) { return send(res, 200, { error: e.message }); }
+  }
   if (p === '/api/admin/tiktok/pull' && req.method === 'POST') return send(res, 200, await ttPull());
   if (p === '/api/admin/tiktok/token' && req.method === 'POST') { await store.set('tt:hook', crypto.randomBytes(16).toString('hex')); return send(res, 200, { ok: true }); }
   // Сверка кассы за день: какие сделки Bitrix24 попали / не попали в рейтинг и почему
