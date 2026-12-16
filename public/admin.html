@@ -896,60 +896,102 @@ pages.activity = async () => {
   document.querySelectorAll('[data-acd]').forEach(b => b.onclick = () => { AC.day = addD(S.today, +b.dataset.acd); go(); });
   document.querySelectorAll('[data-acu]').forEach(r => r.onclick = () => { AC.open = AC.open === r.dataset.acu ? '' : r.dataset.acu; go(); });
 };
-/* ===== TikTok реклама: данные приходят вебхуком (скрипт windsor_to_webhook.py) ===== */
+/* ===== TikTok реклама: отчёт как в TikTok Ads Manager (данные из Windsor.ai) ===== */
+const TK = { preset: '7d', from: '', to: '', time: false, h1: 0, h2: 24, level: 'campaign', sort: 'spend', dir: -1, nz: true };
+const tkAdd = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+function tkRange() {
+  const t = S.today, P = { today: [t, t], yday: [tkAdd(t, -1), tkAdd(t, -1)], '7d': [tkAdd(t, -6), t], '30d': [tkAdd(t, -29), t], month: [t.slice(0, 8) + '01', t] };
+  if (TK.preset !== 'custom') [TK.from, TK.to] = P[TK.preset];
+}
 pages.tiktok = async () => {
-  $('#view').innerHTML = '<div class="card"><div class="empty">Загрузка…</div></div>';
-  let R; try { R = await api0('/api/admin/tiktok'); } catch (e) { $('#view').innerHTML = `<div class="warn">${esc(e.message)}</div>`; return; }
-  const D = (R.last && R.last.data) || null, usd = v => v == null || v === '' ? '—' : (Math.round(+v * 100) / 100).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $';
+  tkRange();
+  const usd = v => v == null || v === '' ? '—' : (Math.round(+v * 100) / 100).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $';
+  const int = v => v == null ? '—' : Math.round(+v).toLocaleString('ru-RU'), pct = v => v == null ? '—' : (+v).toFixed(2) + '%';
   const tm = ts => new Date(ts).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  const accs = (D && Array.isArray(D.accounts)) ? D.accounts : [], ss = (D && D.spend_since) || null;
-  const sum = k => accs.reduce((a, x) => a + (+x[k] || 0), 0);
-  const today = accs.length ? sum('spend_today') : D && D.spend_today, yest = accs.length ? sum('spend_yesterday') : null;
-  const old = R.last && Date.now() - R.last.at > 2 * 3600e3;
-  const C = R.cfg || {}, PE = R.pullErr;
-  const srcCard = `<div class="card"><div class="chd"><div><h3>Источник данных: Windsor.ai</h3><p class="hint">Сайт сам забирает расходы TikTok из Windsor.ai каждые 30 минут. Ключ: Windsor.ai → Preview → ссылка API, значение после <code>api_key=</code>.</p></div></div>
+  const hh = h => String(h).padStart(2, '0') + ':00';
+  const bar = `<div class="card acbar" style="flex-wrap:wrap;gap:8px">
+    ${[['today', 'Сегодня'], ['yday', 'Вчера'], ['7d', '7 дней'], ['30d', '30 дней'], ['month', 'Этот месяц']].map(([k, n]) => `<button class="btn ${TK.preset === k ? '' : 'l'} s" data-tkp="${k}">${n}</button>`).join('')}
+    <input class="in" type="date" id="tkF" value="${TK.from}" max="${S.today}" style="width:150px"> — <input class="in" type="date" id="tkT" value="${TK.to}" max="${S.today}" style="width:150px">
+    <label style="display:flex;align-items:center;gap:6px;margin-left:8px;cursor:pointer"><input type="checkbox" id="tkTime" ${TK.time ? 'checked' : ''}> По времени</label>
+    ${TK.time ? `<span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap"><span class="hint">с</span><select class="in" id="tkH1" style="width:92px">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === TK.h1 ? 'selected' : ''}>${hh(h)}</option>`).join('')}</select><span class="hint">${fd(TK.from)}</span>
+      <span class="hint">до</span><select class="in" id="tkH2" style="width:92px">${Array.from({ length: 24 }, (_, h) => h + 1).map(h => `<option value="${h}" ${h === TK.h2 ? 'selected' : ''}>${h === 24 ? '24:00' : hh(h)}</option>`).join('')}</select><span class="hint">${fd(TK.to)}</span></span>` : ''}</div>
+    <nav class="stabs" style="margin:0 0 14px">${[['campaign', 'Кампании'], ['adgroup', 'Группы объявлений'], ['ad', 'Объявления']].map(([k, n]) => `<a href="javascript:void 0" data-tkl="${k}" class="${TK.level === k ? 'on' : ''}">${n}</a>`).join('')}</nav>`;
+  $('#view').innerHTML = bar + '<div class="card"><div class="empty">Загружаем статистику из TikTok…</div></div>';
+  bindTk();
+  let St; try { St = await api0('/api/admin/tiktok'); } catch (e) { $('#view').innerHTML = `<div class="warn">${esc(e.message)}</div>`; return; }
+  const C = St.cfg || {};
+  let R = null, err = null;
+  if (C.hasKey) { const qs = new URLSearchParams({ from: TK.from, to: TK.to, level: TK.level, ...(TK.time ? { h1: TK.h1, h2: TK.h2 } : {}) });
+    try { R = await api0('/api/admin/tiktok/report?' + qs); } catch (e) { err = e.message; } }
+  const T = R && R.total;
+  const kpi = T ? `<div class="ackpi" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">
+      <div><small>Расход</small><b>${usd(T.spend)}</b></div>
+      <div><small>Конверсии</small><b>${int(T.conversions)}</b></div>
+      <div style="outline:2px solid #4B4FE8;outline-offset:-2px"><small>Цена конверсии</small><b>${usd(T.cpa)}</b></div>
+      <div><small>Показы</small><b>${int(T.impressions)}</b></div>
+      <div><small>Клики</small><b>${int(T.clicks)}</b></div>
+      <div><small>CTR</small><b>${pct(T.ctr)}</b></div>
+      <div><small>CPC</small><b>${usd(T.cpc)}</b></div>
+      <div><small>CPM</small><b>${usd(T.cpm)}</b></div></div>` : '';
+  const per = R ? `${fd(R.from)}${R.h1 != null ? ' ' + hh(R.h1) : ''}${R.from !== R.to || R.h1 != null ? ' — ' + fd(R.to) + (R.h1 != null ? ' ' + (R.h2 === 24 ? '24:00' : hh(R.h2)) : '') : ''}` : '';
+  let chart = '';
+  if (R && R.series.length) {
+    const mx = Math.max(0.01, ...R.series.map(x => x.spend)), lab = k => R.hourly ? k.slice(11, 13) : k.slice(8, 10) + '.' + k.slice(5, 7);
+    chart = `<div class="card"><div class="chd"><div><h3>Расход ${R.hourly ? 'по часам' : 'по дням'}</h3><p class="hint">${per} · наведите на столбец: расход, конверсии, цена конверсии${R.hourly ? ' · часы — по часовому поясу рекламного аккаунта' : ''}</p></div></div>
+      <div class="achr">${R.series.map(x => `<div title="${esc((R.hourly ? fd(x.k.slice(0, 10)) + ' ' + x.k.slice(11, 13) + ':00' : fd(x.k)) + ' · расход ' + usd(x.spend) + ' · конверсий ' + int(x.conversions) + ' · цена конв. ' + usd(x.cpa))}"><b style="height:${Math.round(x.spend / mx * 100)}%"><em>${x.spend >= 1 ? Math.round(x.spend) : ''}</em></b><span>${lab(x.k)}</span></div>`).join('')}</div></div>`;
+  }
+  let table = '';
+  if (R) {
+    const cols = [['spend', 'Расход', usd], ['conversions', 'Конверсии', int], ['cpa', 'Цена конв.', usd], ['impressions', 'Показы', int], ['clicks', 'Клики', int], ['ctr', 'CTR', pct], ['cpc', 'CPC', usd], ['cpm', 'CPM', usd]];
+    let rows = R.rows.filter(r => !TK.nz || r.spend > 0 || r.impressions > 0);
+    rows = rows.slice().sort((a, b) => { const x = a[TK.sort] ?? -1, y = b[TK.sort] ?? -1; return (x > y ? 1 : x < y ? -1 : 0) * TK.dir; });
+    const nm = { campaign: 'Кампания', adgroup: 'Группа объявлений', ad: 'Объявление' }[R.level];
+    table = `<div class="card"><div class="chd"><div><h3>${nm === 'Кампания' ? 'Кампании' : nm === 'Объявление' ? 'Объявления' : 'Группы объявлений'} · ${rows.length}</h3><p class="hint">${per} · нажмите на заголовок столбца, чтобы отсортировать</p></div>
+      <label class="hint" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="tkNz" ${TK.nz ? 'checked' : ''}> только с показами</label></div>
+      <div class="tw"><table><thead><tr><th>${nm}</th>${R.level === 'campaign' ? '<th>Статус</th><th>Бюджет/день</th>' : ''}${cols.map(([k, n]) => `<th data-tks="${k}" style="cursor:pointer;white-space:nowrap">${n}${TK.sort === k ? (TK.dir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('')}</tr></thead><tbody>
+      <tr style="background:#F4F5FB;font-weight:700"><td>Итого</td>${R.level === 'campaign' ? '<td></td><td></td>' : ''}${cols.map(([k, , f]) => `<td>${f(T[k])}</td>`).join('')}</tr>
+      ${rows.map(r => `<tr><td><b>${esc(r.name)}</b>${r.campaign ? `<br><small class="hint">${esc(r.adgroup ? r.adgroup + ' · ' : '')}${esc(r.campaign)}</small>` : ''}</td>
+        ${R.level === 'campaign' ? `<td><small>${r.status ? (/ENABLE|DELIVERY_OK|ACTIVE/i.test(r.status) ? '<b style="color:#16A34A">● Активна</b>' : /DISABLE|PAUSE/i.test(r.status) ? '<span class="hint">Пауза</span>' : esc(r.status)) : '—'}</small></td><td>${usd(r.budget)}</td>` : ''}
+        ${cols.map(([k, , f]) => `<td${k === 'cpa' ? ' style="font-weight:600"' : ''}>${f(r[k])}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length + 3}" class="hint">За этот период нет данных</td></tr>`}
+      </tbody></table></div></div>`;
+  }
+  const PE = St.pullErr, D = St.last && St.last.data;
+  const settings = `<details class="card" ${C.hasKey ? '' : 'open'}><summary style="cursor:pointer;font-weight:700">Настройки: Windsor.ai, вебхук, текст для WhatsApp</summary><div style="margin-top:14px">
     ${PE ? `<div class="warn">Ошибка ${esc(tm(PE.at))}: ${esc(PE.error)}</div>` : ''}
+    <p class="hint">Данные берутся из Windsor.ai. Ключ: Windsor.ai → Preview → ссылка API, значение после <code>api_key=</code>.</p>
     <div style="display:grid;grid-template-columns:2fr 1.4fr 110px;gap:10px;align-items:end">
       <label><small class="hint">API-ключ Windsor ${C.hasKey ? '— <b style="color:#16A34A">сохранён</b>' : '— <b style="color:#DC2626">не задан</b>'}</small><input class="in" id="ttKeyW" type="password" autocomplete="off" placeholder="${C.hasKey ? '•••••••• (оставьте пустым, чтобы не менять)' : 'вставьте ключ'}"></label>
       <label><small class="hint">ID рекламных аккаунтов (через запятую, пусто — все)</small><input class="in" id="ttAcc" value="${esc(C.accounts)}"></label>
-      <label><small class="hint">Расход с</small><input class="in" id="ttSince" type="time" value="${esc(C.since)}"></label></div>
-    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn s" id="ttSave">Сохранить и обновить</button>${C.hasKey ? '<button class="btn l s" id="ttPull">Обновить сейчас</button>' : ''}</div></div>`;
-  const hookCard = `<div class="card"><div class="chd"><div><h3>Адрес вебхука</h3><p class="hint">Отправляйте сюда JSON методом POST (скрипт <b>windsor_to_webhook.py</b>: переменная <code>WEBHOOK_URL</code>). Адрес секретный — не публикуйте его.</p></div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="in" id="ttHook" readonly value="${esc(R.hook)}" style="flex:1;min-width:260px;font-family:monospace;font-size:12px">
-    <button class="btn s" id="ttCopy">Копировать</button><button class="btn l s" id="ttKey">Сменить ключ</button></div></div>`;
-  if (!D) {
-    $('#view').innerHTML = `<div class="card"><div class="empty">Данных ещё нет. Вставьте API-ключ Windsor ниже и нажмите «Сохранить и обновить» — расходы появятся через минуту.</div></div>` + srcCard + hookCard;
-  } else {
-    const hrs = ss && ss.by_hour ? Object.entries(ss.by_hour) : [], mx = Math.max(1, ...hrs.map(h => +h[1] || 0));
-    const hist = (R.hist || []).slice(-24).reverse();
-    $('#view').innerHTML = `
-      ${old ? `<div class="warn">Последние данные пришли ${esc(tm(R.last.at))} — больше 2 часов назад. Проверьте, что скрипт работает.</div>` : ''}
-      <div class="ackpi">
-        <div><small>Расход сегодня</small><b>${usd(today)}</b></div>
-        <div><small>Расход вчера</small><b>${usd(yest)}</b></div>
-        ${ss && ss.spend != null ? `<div><small>С ${esc(tm(Date.parse(ss.since)))}</small><b>${usd(ss.spend)}</b></div>` : ''}
-        ${D.balance != null ? `<div><small>Баланс аккаунта</small><b>${usd(D.balance)}</b></div>` : ''}
-        <div><small>Обновлено</small><b style="font-size:16px">${esc(tm(R.last.at))}</b></div></div>
-      ${(D.alerts || []).length ? `<div class="warn">${D.alerts.map(esc).join('<br>')}</div>` : ''}
-      ${accs.map(a => `<div class="card"><div class="chd"><div><h3>${esc(a.account_name || a.account_id)}</h3><p class="hint">ID ${esc(a.account_id)} · сегодня ${usd(a.spend_today)} · вчера ${usd(a.spend_yesterday)}</p></div></div>
-        <div class="tw"><table><thead><tr><th>Кампания</th><th>Сегодня</th><th>Вчера</th><th>Дневной бюджет</th><th>Остаток бюджета сегодня</th></tr></thead><tbody>
-        ${(a.campaigns || []).map(c => `<tr><td>${esc(c.campaign)}</td><td><b>${usd(c.spend_today)}</b></td><td>${usd(c.spend_yesterday)}</td><td>${usd(c.daily_budget)}</td><td style="${c.budget_left_today != null && c.budget_left_today < 100 ? 'color:#DC2626;font-weight:600' : ''}">${usd(c.budget_left_today)}</td></tr>`).join('') || '<tr><td colspan="5" class="hint">Кампаний нет</td></tr>'}
-        </tbody></table></div></div>`).join('')}
-      ${hrs.length ? `<div class="card"><h3>Расход по часам с ${esc(tm(Date.parse(ss.since)))}</h3><p class="hint">по часовому поясу рекламного аккаунта; последние 1–2 часа TikTok может уточнить позже</p>
-        <div class="achr">${hrs.map(([h, v]) => `<div title="${esc(h)} · ${usd(v)}"><b style="height:${Math.round((+v || 0) / mx * 100)}%"><em>${Math.round(+v || 0) || ''}</em></b><span>${esc(h.slice(-5, -3))}</span></div>`).join('')}</div></div>` : ''}
-      ${hist.length > 1 ? `<div class="card"><h3>Последние отправки</h3><div class="tw"><table><thead><tr><th>Время</th><th>Сегодня</th><th>Вчера</th><th>С отметки</th></tr></thead><tbody>
-        ${hist.map(h => `<tr><td>${esc(tm(h.at))}</td><td>${usd(h.today)}</td><td>${usd(h.yesterday)}</td><td>${usd(h.since)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
-      ${D.summary_text ? `<div class="card"><h3>Текст для WhatsApp</h3><pre style="white-space:pre-wrap;font-family:inherit;margin:0">${esc(D.summary_text)}</pre></div>` : ''}
-      ${(D.warnings || []).length ? `<div class="warn">${D.warnings.map(esc).join('<br>')}</div>` : ''}
-      ${srcCard}${hookCard}`;
-  }
-  $('#ttSave').onclick = async () => { const bt = $('#ttSave'); bt.disabled = true; bt.textContent = 'Загружаем из Windsor…';
+      <label><small class="hint">Вебхук: расход с</small><input class="in" id="ttSince" type="time" value="${esc(C.since)}"></label></div>
+    <div style="display:flex;gap:8px;margin:12px 0 18px"><button class="btn s" id="ttSave">Сохранить</button></div>
+    <h3 style="margin:0 0 6px">Адрес вебхука</h3><p class="hint">Каждые 30 минут сайт обновляет сводку; внешние системы могут присылать JSON сюда методом POST. Адрес секретный.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="in" id="ttHook" readonly value="${esc(St.hook)}" style="flex:1;min-width:260px;font-family:monospace;font-size:12px">
+      <button class="btn s" id="ttCopy">Копировать</button><button class="btn l s" id="ttKey">Сменить ключ</button></div>
+    ${D && D.summary_text ? `<h3 style="margin:18px 0 6px">Текст для WhatsApp <small class="hint">${esc(tm(St.last.at))}</small></h3><pre style="white-space:pre-wrap;font-family:inherit;margin:0">${esc(D.summary_text)}</pre>` : ''}</div></details>`;
+  const head = !C.hasKey ? '<div class="card"><div class="empty">Вставьте API-ключ Windsor в настройках ниже — появится статистика.</div></div>'
+    : err ? `<div class="warn">${esc(err)}</div>` : (R && !R.rows.length && !T.spend) ? `<div class="card"><div class="empty">За ${esc(per)} расходов нет${TK.preset === 'today' ? ' — данные за сегодня TikTok отдаёт с задержкой' : ''}.</div></div>` : '';
+  $('#view').innerHTML = bar + head + kpi + chart + table + settings;
+  bindTk();
+  document.querySelectorAll('[data-tks]').forEach(th => th.onclick = () => { const k = th.dataset.tks; TK.dir = TK.sort === k ? -TK.dir : -1; TK.sort = k; pages.tiktok(); });
+  const nz = $('#tkNz'); if (nz) nz.onchange = e => { TK.nz = e.target.checked; pages.tiktok(); };
+  $('#ttSave').onclick = async () => { const bt = $('#ttSave'); bt.disabled = true; bt.textContent = 'Сохраняем…';
     try { const r = await api0('/api/admin/tiktok/settings', { method: 'POST', body: JSON.stringify({ key: $('#ttKeyW').value.trim() || undefined, accounts: $('#ttAcc').value, since: $('#ttSince').value }) });
       toast(r.ok === false ? 'Ошибка: ' + r.error : 'Сохранено'); } catch (e) { toast('Ошибка: ' + e.message); } pages.tiktok(); };
-  const pl = $('#ttPull'); if (pl) pl.onclick = async () => { pl.disabled = true; pl.textContent = 'Обновляем…'; try { const r = await api0('/api/admin/tiktok/pull', { method: 'POST' }); toast(r.ok ? 'Обновлено' : 'Ошибка: ' + r.error); } catch (e) { toast('Ошибка: ' + e.message); } pages.tiktok(); };
-  $('#ttCopy').onclick = async () => { try { await navigator.clipboard.writeText(R.hook); toast('Скопировано'); } catch { $('#ttHook').select(); } };
-  $('#ttKey').onclick = async () => { if (!confirm('Сменить ключ? Старый адрес вебхука перестанет работать.')) return; await api0('/api/admin/tiktok/token', { method: 'POST' }); toast('Ключ изменён — обновите WEBHOOK_URL в скрипте'); pages.tiktok(); };
+  $('#ttCopy').onclick = async () => { try { await navigator.clipboard.writeText(St.hook); toast('Скопировано'); } catch { $('#ttHook').select(); } };
+  $('#ttKey').onclick = async () => { if (!confirm('Сменить ключ? Старый адрес вебхука перестанет работать.')) return; await api0('/api/admin/tiktok/token', { method: 'POST' }); toast('Ключ изменён'); pages.tiktok(); };
 };
+function bindTk() {
+  const go = () => pages.tiktok();
+  document.querySelectorAll('[data-tkp]').forEach(b => b.onclick = () => { TK.preset = b.dataset.tkp; go(); });
+  document.querySelectorAll('[data-tkl]').forEach(b => b.onclick = () => { TK.level = b.dataset.tkl; TK.sort = 'spend'; TK.dir = -1; go(); });
+  const f = $('#tkF'), t = $('#tkT');
+  if (f) f.onchange = () => { TK.preset = 'custom'; TK.from = f.value || S.today; if (TK.to < TK.from) TK.to = TK.from; go(); };
+  if (t) t.onchange = () => { TK.preset = 'custom'; TK.to = t.value || S.today; if (TK.to < TK.from) TK.from = TK.to; go(); };
+  const tc = $('#tkTime'); if (tc) tc.onchange = e => { TK.time = e.target.checked; go(); };
+  const a = $('#tkH1'), b = $('#tkH2');
+  if (a) a.onchange = () => { TK.h1 = +a.value; go(); };
+  if (b) b.onchange = () => { TK.h2 = +b.value; go(); };
+}
 pages.home = async () => {
   $('#view').innerHTML = '<div class="empty">Загрузка…</div>';
   let R; try { R = await api('/api/admin/overview'); } catch (e) { $('#view').innerHTML = `<div class="warn">Ошибка: ${esc(e.message)}</div>`; return; }

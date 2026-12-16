@@ -414,7 +414,7 @@ async function ttWindsor(key, from, to, fields) {
   if (!r.ok || j.error) throw new Error(String(j.error || j.message || 'Windsor HTTP ' + r.status).split(key).join('***').slice(0, 300));
   return Array.isArray(j.data) ? j.data : [];
 }
-let ttBusy = false;
+let ttBusy = false; const TTREP = new Map();
 async function ttPull() {
   const c = store.get('tt:cfg') || {}; if (!c.key || ttBusy) return { ok: false, error: c.key ? 'уже обновляется' : 'нет ключа Windsor' };
   ttBusy = true;
@@ -897,6 +897,45 @@ async function handle(req, res) {
     if (b.since != null && /^\d{1,2}:\d{2}$/.test(b.since)) c.since = b.since;
     await store.set('tt:cfg', c);
     return send(res, 200, c.key ? await ttPull() : { ok: true });
+  }
+  // отчёт как в TikTok Ads Manager: период (+ необязательно часы), уровень кампании / группы / объявления
+  if (p === '/api/admin/tiktok/report') {
+    const c = store.get('tt:cfg') || {}; if (!c.key) return send(res, 400, { error: 'Сначала сохраните API-ключ Windsor' });
+    const q = url.searchParams, D = /^\d{4}-\d{2}-\d{2}$/, today = ttDay(Date.now());
+    const from = D.test(q.get('from') || '') ? q.get('from') : today, to = D.test(q.get('to') || '') && q.get('to') >= from ? q.get('to') : from;
+    const level = ['campaign', 'adgroup', 'ad'].includes(q.get('level')) ? q.get('level') : 'campaign';
+    const h1 = q.get('h1') !== null && q.get('h1') !== '' ? Math.max(0, Math.min(23, +q.get('h1') | 0)) : null;
+    const h2 = q.get('h2') !== null && q.get('h2') !== '' ? Math.max(1, Math.min(24, +q.get('h2') | 0)) : null;
+    const timed = h1 !== null || h2 !== null, span = (Date.parse(to) - Date.parse(from)) / 864e5, hourly = span <= 1 && (timed || from === to);
+    const ck = 'ttrep|' + [from, to, level, h1, h2, c.accounts].join('|'), hit = TTREP.get(ck);
+    if (hit && Date.now() - hit.t < (to === today ? 3 : 30) * 60e3) return send(res, 200, hit.v);
+    const want = new Set(String(c.accounts ?? '7635933636151443464').split(/[,\s]+/).filter(Boolean));
+    const mine = rows => want.size ? rows.filter(r => want.has(String(r.account_id))) : rows;
+    const dims = { campaign: ['campaign'], adgroup: ['ad_group_name', 'campaign'], ad: ['ad_id', 'ad_name', 'ad_group_name', 'campaign'] }[level];
+    const M = ['spend', 'impressions', 'clicks', 'conversions'];
+    try {
+      let rows = mine(await ttWindsor(c.key, from, to, ['date', 'account_id', ...dims, ...(hourly || timed ? ['hour'] : []), ...M]));
+      const slotOf = r => { const h = String(r.hour || ''); return h.length >= 13 ? h.slice(0, 13) : (r.date + ' ' + h.padStart(2, '0')).slice(0, 13); };
+      if (timed) { const a = from + ' ' + String(h1 ?? 0).padStart(2, '0'), b = to + ' ' + String(h2 ?? 24).padStart(2, '0'); rows = rows.filter(r => { const sl = slotOf(r); return sl >= a && sl < b; }); }
+      const z = () => ({ spend: 0, impressions: 0, clicks: 0, conversions: 0 }), add = (o, r) => { for (const k of M) o[k] += ttNum(r[k]); return o; };
+      const fin = o => ({ ...o, spend: +o.spend.toFixed(2), ctr: o.impressions ? +(o.clicks / o.impressions * 100).toFixed(2) : null, cpc: o.clicks ? +(o.spend / o.clicks).toFixed(2) : null,
+        cpm: o.impressions ? +(o.spend / o.impressions * 1000).toFixed(2) : null, cpa: o.conversions ? +(o.spend / o.conversions).toFixed(2) : null });
+      const tot = z(), ser = new Map(), grp = new Map();
+      for (const r of rows) {
+        add(tot, r);
+        const sk = hourly ? slotOf(r) : r.date; add(ser.get(sk) || ser.set(sk, z()).get(sk), r);
+        const gk = level === 'ad' ? String(r.ad_id) : level === 'adgroup' ? r.ad_group_name + '\u0001' + r.campaign : r.campaign;
+        const g = grp.get(gk) || grp.set(gk, { name: level === 'ad' ? (r.ad_name || r.ad_id) : level === 'adgroup' ? r.ad_group_name : r.campaign, campaign: level === 'campaign' ? null : r.campaign, adgroup: level === 'ad' ? r.ad_group_name : null, id: level === 'ad' ? String(r.ad_id) : null, ...z() }).get(gk);
+        add(g, r);
+      }
+      let meta = {};
+      if (level === 'campaign') { try { for (const r of mine(await ttWindsor(c.key, to, to, ['date', 'account_id', 'campaign', 'campaign_status', 'campaign_budget', 'spend']))) meta[r.campaign] = { status: r.campaign_status || null, budget: ttNum(r.campaign_budget) || null }; } catch {} }
+      const out = { from, to, level, h1, h2, hourly, total: fin(tot),
+        series: [...ser.entries()].sort((x, y) => x[0] < y[0] ? -1 : 1).map(([k, v]) => ({ k, ...fin(v) })),
+        rows: [...grp.values()].map(g => ({ ...fin(g), ...(meta[g.name] || {}) })).sort((x, y) => y.spend - x.spend), at: Date.now() };
+      TTREP.set(ck, { t: Date.now(), v: out }); if (TTREP.size > 100) TTREP.delete(TTREP.keys().next().value);
+      return send(res, 200, out);
+    } catch (e) { return send(res, 502, { error: 'Windsor: ' + e.message }); }
   }
   // проверка полей Windsor (для настройки отчёта)
   if (p === '/api/admin/tiktok/probe') {
