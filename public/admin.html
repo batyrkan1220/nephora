@@ -591,6 +591,7 @@ body{background:#EEF0F7}
     <a href="#/calls" data-r="calls"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-2a9 9 0 0118 0v2"/><rect x="2.5" y="14" width="5" height="7" rx="2"/><rect x="16.5" y="14" width="5" height="7" rx="2"/></svg></span>Звонки и оценка</a>
     <a href="#/phone" data-r="phone"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg></span>Телефон</a>
     <a href="#/activity" data-r="activity"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>Активность</a>
+    <a href="#/tiktok" data-r="tiktok" data-own="1"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v11.5a3.5 3.5 0 11-3.5-3.5"/><path d="M14 3c.5 2.6 2.4 4.4 5 4.6"/></svg></span>TikTok реклама</a>
     <a href="#/ai" data-r="ai"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 16h5"/></svg></span>AI-ассистент</a>
     <a href="#/settings" data-r="settings" data-own="1"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 010-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 014 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 010 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg></span>Настройки</a>
     <div class="promo" id="tvBox"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i><b>ТВ-табло</b><small>Рейтинг и продажи на экране в зале</small><a id="tvLink" href="#" target="_blank">Открыть ↗</a></div>
@@ -621,7 +622,7 @@ const api0 = async (url, opt = {}) => {
    а свежие данные подтягиваются в фоне — если что-то изменилось, страница тихо перерисовывается. */
 const CACHE = new Map(), CK = 'apiCache:v1', BG = {};
 try { Object.entries(JSON.parse(localStorage.getItem(CK) || '{}')).forEach(([k, v]) => CACHE.set(k, v)); } catch {}
-const cacheable = url => /^\/api\/admin\//.test(url) && !/\/api\/admin\/(state|settings|users|wh\/|bx|callai\/settings|call-rec|owner)/.test(url);
+const cacheable = url => /^\/api\/admin\//.test(url) && !/\/api\/admin\/(state|settings|users|wh\/|bx|callai\/settings|call-rec|owner|tiktok)/.test(url);
 let saveT = null; const cacheSave = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { const o = {}; let n = 0; for (const [k, v] of [...CACHE.entries()].slice(-60)) { const t = JSON.stringify(v); if (t.length < 800e3 && (n += t.length) < 4e6) o[k] = v; } localStorage.setItem(CK, JSON.stringify(o)); } catch {} }, 800); };
 let rrT = null; const rerender = h => { clearTimeout(rrT); rrT = setTimeout(() => { const a = document.activeElement; if (location.hash !== h || dirty || document.querySelector('.ovl') || (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName))) return; route(); }, 250); };
 const api = async (url, opt = {}) => {
@@ -894,6 +895,47 @@ pages.activity = async () => {
   $('#acG').onchange = e => { AC.gap = +e.target.value; go(); };
   document.querySelectorAll('[data-acd]').forEach(b => b.onclick = () => { AC.day = addD(S.today, +b.dataset.acd); go(); });
   document.querySelectorAll('[data-acu]').forEach(r => r.onclick = () => { AC.open = AC.open === r.dataset.acu ? '' : r.dataset.acu; go(); });
+};
+/* ===== TikTok реклама: данные приходят вебхуком (скрипт windsor_to_webhook.py) ===== */
+pages.tiktok = async () => {
+  $('#view').innerHTML = '<div class="card"><div class="empty">Загрузка…</div></div>';
+  let R; try { R = await api0('/api/admin/tiktok'); } catch (e) { $('#view').innerHTML = `<div class="warn">${esc(e.message)}</div>`; return; }
+  const D = (R.last && R.last.data) || null, usd = v => v == null || v === '' ? '—' : (Math.round(+v * 100) / 100).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $';
+  const tm = ts => new Date(ts).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const accs = (D && Array.isArray(D.accounts)) ? D.accounts : [], ss = (D && D.spend_since) || null;
+  const sum = k => accs.reduce((a, x) => a + (+x[k] || 0), 0);
+  const today = accs.length ? sum('spend_today') : D && D.spend_today, yest = accs.length ? sum('spend_yesterday') : null;
+  const old = R.last && Date.now() - R.last.at > 2 * 3600e3;
+  const hookCard = `<div class="card"><div class="chd"><div><h3>Адрес вебхука</h3><p class="hint">Отправляйте сюда JSON методом POST (скрипт <b>windsor_to_webhook.py</b>: переменная <code>WEBHOOK_URL</code>). Адрес секретный — не публикуйте его.</p></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="in" id="ttHook" readonly value="${esc(R.hook)}" style="flex:1;min-width:260px;font-family:monospace;font-size:12px">
+    <button class="btn s" id="ttCopy">Копировать</button><button class="btn l s" id="ttKey">Сменить ключ</button></div></div>`;
+  if (!D) {
+    $('#view').innerHTML = `<div class="card"><div class="empty">Данных ещё нет. Запустите скрипт с этим адресом — после первой отправки здесь появятся расходы.</div></div>` + hookCard;
+  } else {
+    const hrs = ss && ss.by_hour ? Object.entries(ss.by_hour) : [], mx = Math.max(1, ...hrs.map(h => +h[1] || 0));
+    const hist = (R.hist || []).slice(-24).reverse();
+    $('#view').innerHTML = `
+      ${old ? `<div class="warn">Последние данные пришли ${esc(tm(R.last.at))} — больше 2 часов назад. Проверьте, что скрипт работает.</div>` : ''}
+      <div class="ackpi">
+        <div><small>Расход сегодня</small><b>${usd(today)}</b></div>
+        <div><small>Расход вчера</small><b>${usd(yest)}</b></div>
+        ${ss && ss.spend != null ? `<div><small>С ${esc(tm(Date.parse(ss.since)))}</small><b>${usd(ss.spend)}</b></div>` : ''}
+        ${D.balance != null ? `<div><small>Баланс аккаунта</small><b>${usd(D.balance)}</b></div>` : ''}
+        <div><small>Обновлено</small><b style="font-size:16px">${esc(tm(R.last.at))}</b></div></div>
+      ${(D.alerts || []).length ? `<div class="warn">${D.alerts.map(esc).join('<br>')}</div>` : ''}
+      ${accs.map(a => `<div class="card"><div class="chd"><div><h3>${esc(a.account_name || a.account_id)}</h3><p class="hint">ID ${esc(a.account_id)} · сегодня ${usd(a.spend_today)} · вчера ${usd(a.spend_yesterday)}</p></div></div>
+        <div class="tw"><table><thead><tr><th>Кампания</th><th>Сегодня</th><th>Вчера</th><th>Дневной бюджет</th><th>Остаток бюджета сегодня</th></tr></thead><tbody>
+        ${(a.campaigns || []).map(c => `<tr><td>${esc(c.campaign)}</td><td><b>${usd(c.spend_today)}</b></td><td>${usd(c.spend_yesterday)}</td><td>${usd(c.daily_budget)}</td><td style="${c.budget_left_today != null && c.budget_left_today < 100 ? 'color:#DC2626;font-weight:600' : ''}">${usd(c.budget_left_today)}</td></tr>`).join('') || '<tr><td colspan="5" class="hint">Кампаний нет</td></tr>'}
+        </tbody></table></div></div>`).join('')}
+      ${hrs.length ? `<div class="card"><h3>Расход по часам с ${esc(tm(Date.parse(ss.since)))}</h3><p class="hint">по часовому поясу рекламного аккаунта; последние 1–2 часа TikTok может уточнить позже</p>
+        <div class="achr">${hrs.map(([h, v]) => `<div title="${esc(h)} · ${usd(v)}"><b style="height:${Math.round((+v || 0) / mx * 100)}%"><em>${Math.round(+v || 0) || ''}</em></b><span>${esc(h.slice(-5, -3))}</span></div>`).join('')}</div></div>` : ''}
+      ${hist.length > 1 ? `<div class="card"><h3>Последние отправки</h3><div class="tw"><table><thead><tr><th>Время</th><th>Сегодня</th><th>Вчера</th><th>С отметки</th></tr></thead><tbody>
+        ${hist.map(h => `<tr><td>${esc(tm(h.at))}</td><td>${usd(h.today)}</td><td>${usd(h.yesterday)}</td><td>${usd(h.since)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+      ${D.summary_text ? `<div class="card"><h3>Текст для WhatsApp</h3><pre style="white-space:pre-wrap;font-family:inherit;margin:0">${esc(D.summary_text)}</pre></div>` : ''}
+      ${hookCard}`;
+  }
+  $('#ttCopy').onclick = async () => { try { await navigator.clipboard.writeText(R.hook); toast('Скопировано'); } catch { $('#ttHook').select(); } };
+  $('#ttKey').onclick = async () => { if (!confirm('Сменить ключ? Старый адрес вебхука перестанет работать.')) return; await api0('/api/admin/tiktok/token', { method: 'POST' }); toast('Ключ изменён — обновите WEBHOOK_URL в скрипте'); pages.tiktok(); };
 };
 pages.home = async () => {
   $('#view').innerHTML = '<div class="empty">Загрузка…</div>';
@@ -2212,6 +2254,7 @@ const SECTIONS = [
   { id: 'phone', title: 'Телефон' },
   { id: 'money', title: 'Зарплата', tabs: [['payouts', 'Выплаты'], ['penalties', 'Штрафы', 1]] },
   { id: 'activity', title: 'Активность менеджеров' },
+  { id: 'tiktok', title: 'TikTok реклама', own: 1 },
   { id: 'ai', title: 'AI-ассистент' },
   { id: 'factory', title: 'ИИ завод', tabs: [['office', '3D офис'], ['tasks', 'Задачи и отчёты']] },
   { id: 'settings', title: 'Настройки', own: 1, tabs: [['board', 'Табло и планы'], ['managers', 'Менеджеры'], ['users', 'Доступы'], ['terminal', 'Терминал'], ['system', 'Система']] },
@@ -2247,6 +2290,7 @@ function route() {
     calls: () => (a === 'wa' ? pages.wa() : pages.calls()),
     money: () => (tab === 'penalties' ? pages.penalties() : pages.payouts()),
     phone: () => pages.phone(),
+    tiktok: () => pages.tiktok(),
     ai: () => pages.ai(),
     activity: () => pages.activity(),
     factory: () => (tab === 'tasks' ? pages.factoryTasks() : pages.factory()),

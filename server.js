@@ -393,6 +393,9 @@ function liveOpen(req, res) {
   req.on('close', () => { clearInterval(ping); liveClients.delete(res); });
 }
 // входящее событие Bitrix24 (исходящий вебхук: сделка добавлена/изменена/удалена, звонок завершён) → синхронизация сразу
+// TikTok Ads: адрес вебхука с секретным ключом (данные шлёт скрипт windsor_to_webhook.py / tiktok_spend_webhook.py)
+const ttHookToken = () => { let t = store.get('tt:hook'); if (!t) { t = crypto.randomBytes(16).toString('hex'); store.set('tt:hook', t); } return t; };
+const ttNum = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 const bxHookToken = () => { let t = store.get('bx:hook'); if (!t) { t = crypto.randomBytes(16).toString('hex'); store.set('bx:hook', t); } return t; };
 let kickT = null, kickRun = false;
 function kick(why) {
@@ -704,6 +707,22 @@ async function handle(req, res) {
     if (!ok) return send(res, 403, { error: 'bad token' });
     kick('bitrix'); return send(res, 200, { ok: true });
   }
+  // --- TikTok Ads: вебхук расходов (адрес с секретным ключом из раздела «TikTok реклама») ---
+  if ((m = p.match(/^\/api\/tt\/(\w+)\/?$/))) {
+    const t = ttHookToken(), ok = m[1].length === t.length && crypto.timingSafeEqual(Buffer.from(m[1]), Buffer.from(t));
+    if (!ok) return send(res, 403, { error: 'bad token' });
+    if (req.method !== 'POST') return send(res, 200, { ok: true, service: 'Safa TikTok webhook' });
+    let body; try { body = JSON.parse(await readBody(req, 3e6) || '{}'); } catch { return send(res, 400, { error: 'bad json' }); }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return send(res, 400, { error: 'json object expected' });
+    const at = Date.now(), acc = Array.isArray(body.accounts) ? body.accounts : [];
+    await store.set('tt:last', { at, data: body });
+    const hist = (store.get('tt:hist') || []).filter(x => at - x.at < 14 * 864e5);
+    hist.push({ at, today: acc.reduce((a, x) => a + ttNum(x.spend_today), 0) || ttNum(body.spend_today),
+      yesterday: acc.reduce((a, x) => a + ttNum(x.spend_yesterday), 0), since: body.spend_since && body.spend_since.spend != null ? ttNum(body.spend_since.spend) : null,
+      balance: body.balance != null ? ttNum(body.balance) : null });
+    await store.set('tt:hist', hist.slice(-1500));
+    return send(res, 200, { ok: true });
+  }
   // --- Wazzup: вебхук сообщений (адрес с секретным ключом, ставится при подключении в настройках) ---
   if ((m = p.match(/^\/api\/wz\/(\w+)\/?$/))) {
     const t = wz.token(), ok = m[1].length === t.length && crypto.timingSafeEqual(Buffer.from(m[1]), Buffer.from(t));
@@ -749,7 +768,7 @@ async function handle(req, res) {
       scope = { ...scope, sectors: scope.sectors ? scope.sectors.filter(x => x === qs_) : [qs_] }; }
   // только владелец: настройки, фото, сверка, пересинхронизация, аккаунты, база
   const ownerOnly = (p.startsWith('/api/admin/bots/') && !p.startsWith('/api/admin/bots/task/')) || (p === '/api/admin/config' && req.method !== 'GET') || p.startsWith('/api/admin/photo/') || p === '/api/admin/diag' ||
-    p === '/api/admin/resync' || /\/test-sale$/.test(p) || p.startsWith('/api/admin/users') || p.startsWith('/api/admin/wh/') || p.startsWith('/api/admin/att/') || p.startsWith('/api/admin/callai/settings') || p.startsWith('/api/admin/wz/settings');
+    p === '/api/admin/resync' || /\/test-sale$/.test(p) || p.startsWith('/api/admin/users') || p.startsWith('/api/admin/wh/') || p.startsWith('/api/admin/att/') || p.startsWith('/api/admin/callai/settings') || p.startsWith('/api/admin/wz/settings') || p.startsWith('/api/admin/tiktok');
   if (ownerOnly && !isOwner) return send(res, 403, { error: 'Доступно только владельцу' });
   if (req.method !== 'GET' && p.startsWith('/api/admin/')) MEMO.clear(); // изменили настройки/данные — отчёты пересчитать
   // тяжёлые отчёты: повторное открытие страницы — мгновенно из памяти (45 с)
@@ -798,6 +817,12 @@ async function handle(req, res) {
     livePush('config');
     return send(res, 200, { ok: true, url: `/photo/${m[1]}?v=${Date.now()}` });
   }
+  // --- TikTok реклама: последние данные вебхука и адрес для отправки ---
+  if (p === '/api/admin/tiktok') {
+    const proto = req.headers['x-forwarded-proto'] || 'http', host = req.headers['x-forwarded-host'] || req.headers.host;
+    return send(res, 200, { last: store.get('tt:last') || null, hist: (store.get('tt:hist') || []).slice(-200), hook: `${proto}://${host}/api/tt/${ttHookToken()}` });
+  }
+  if (p === '/api/admin/tiktok/token' && req.method === 'POST') { await store.set('tt:hook', crypto.randomBytes(16).toString('hex')); return send(res, 200, { ok: true }); }
   // Сверка кассы за день: какие сделки Bitrix24 попали / не попали в рейтинг и почему
   if (p === '/api/admin/diag') {
     const S = cfg.settings, date = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('date') || '') ? url.searchParams.get('date') : C.todayKey(S.tz);
