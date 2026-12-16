@@ -415,6 +415,19 @@ async function ttWindsor(key, from, to, fields) {
   return Array.isArray(j.data) ? j.data : [];
 }
 let ttBusy = false; const TTREP = new Map();
+// Остаток бюджета: бюджет (вводится в разделе, как «Ваш бюджет» в TikTok → Счета) минус весь расход аккаунта из Windsor
+let TTBAL = null;
+async function ttBalance(force) {
+  const c = store.get('tt:cfg') || {}; if (!c.key || !(+c.budget > 0)) return null;
+  if (!force && TTBAL && Date.now() - TTBAL.t < 10 * 60e3 && TTBAL.budget === +c.budget) return TTBAL.v;
+  const want = new Set(String(c.accounts ?? '7635933636151443464').split(/[,\s]+/).filter(Boolean));
+  const rows = (await ttWindsor(c.key, '2020-01-01', ttDay(Date.now()), ['date', 'account_id', 'spend'])).filter(r => !want.size || want.has(String(r.account_id)));
+  const spent = rows.reduce((a, r) => a + ttNum(r.spend), 0), d7 = ttDay(Date.now() - 7 * 864e5), today = ttDay(Date.now());
+  const avg = rows.filter(r => r.date >= d7 && r.date < today).reduce((a, r) => a + ttNum(r.spend), 0) / 7;
+  const left = +(+c.budget - spent).toFixed(2);
+  const v = { budget: +c.budget, spent: +spent.toFixed(2), left, avg7: +avg.toFixed(2), days: avg > 0 ? +(Math.max(0, left) / avg).toFixed(1) : null, at: Date.now() };
+  TTBAL = { t: Date.now(), budget: +c.budget, v }; return v;
+}
 async function ttPull() {
   const c = store.get('tt:cfg') || {}; if (!c.key || ttBusy) return { ok: false, error: c.key ? 'уже обновляется' : 'нет ключа Windsor' };
   ttBusy = true;
@@ -459,9 +472,12 @@ async function ttPull() {
         by_hour: Object.fromEntries(Object.keys(bySlot).map(Number).sort((x, y) => x - y).map(k => { const l = new Date(k + TT_TZ).toISOString(); return [l.slice(8, 10) + '.' + l.slice(5, 7) + ' ' + l.slice(11, 13) + ':00', +bySlot[k].toFixed(2)]; })), by_campaign };
     } catch (e) { warn.push('почасовые данные недоступны: ' + e.message); }
     const t = accounts.reduce((x, a) => x + a.spend_today, 0), y = accounts.reduce((x, a) => x + a.spend_yesterday, 0);
+    let bal = null; try { bal = await ttBalance(true); } catch (e) { warn.push('остаток бюджета: ' + e.message); }
+    if (bal && bal.left < 100) alerts.unshift(`🔴 Остаток бюджета: ${bal.left.toFixed(2)} $ — пополните, иначе реклама остановится`);
     const summary = [`📊 TikTok Ads — ${new Date(now + TT_TZ).toISOString().slice(11, 16)}`, `💰 Сегодня: ${t.toFixed(2)} $`, `📅 Вчера: ${y.toFixed(2)} $`]
+      .concat(bal ? [`💳 Остаток бюджета: ${bal.left.toFixed(2)} $${bal.days != null ? ` (~${bal.days} дн.)` : ''}`] : [])
       .concat(spend_since ? [`⏱ С ${String(hh).padStart(2, '0')}:00: ${spend_since.spend.toFixed(2)} $`] : []).concat(alerts).join('\n');
-    await ttIngest({ source: 'windsor_pull', sent_at: new Date(now).toISOString(), accounts, alerts, spend_since, summary_text: summary, warnings: warn });
+    await ttIngest({ source: 'windsor_pull', sent_at: new Date(now).toISOString(), accounts, alerts, spend_since, summary_text: summary, warnings: warn, ...(bal ? { balance: bal.left, budget: bal } : {}) });
     await store.set('tt:pullerr', null);
     return { ok: true, rows: rows.length, warnings: warn };
   } catch (e) { await store.set('tt:pullerr', { at: Date.now(), error: e.message }); return { ok: false, error: e.message }; }
@@ -895,6 +911,7 @@ async function handle(req, res) {
     if (b.clearKey) delete c.key;
     if (b.accounts != null) c.accounts = String(b.accounts).replace(/[^0-9,\s]/g, '').slice(0, 500);
     if (b.since != null && /^\d{1,2}:\d{2}$/.test(b.since)) c.since = b.since;
+    if (b.budget != null) { const v = +String(b.budget).replace(/[\s,]/g, '.').replace(/\.(?=.*\.)/g, ''); if (v >= 0) c.budget = v; TTBAL = null; }
     await store.set('tt:cfg', c);
     return send(res, 200, c.key ? await ttPull() : { ok: true });
   }
@@ -937,6 +954,7 @@ async function handle(req, res) {
       return send(res, 200, out);
     } catch (e) { return send(res, 502, { error: 'Windsor: ' + e.message }); }
   }
+  if (p === '/api/admin/tiktok/balance') { try { return send(res, 200, { balance: await ttBalance(url.searchParams.get('force') === '1') }); } catch (e) { return send(res, 502, { error: 'Windsor: ' + e.message }); } }
   // проверка полей Windsor (для настройки отчёта)
   if (p === '/api/admin/tiktok/probe') {
     const c = store.get('tt:cfg') || {}; if (!c.key) return send(res, 400, { error: 'нет ключа' });

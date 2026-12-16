@@ -920,10 +920,19 @@ pages.tiktok = async () => {
   bindTk();
   let St; try { St = await api0('/api/admin/tiktok'); } catch (e) { $('#view').innerHTML = `<div class="warn">${esc(e.message)}</div>`; return; }
   const C = St.cfg || {};
-  let R = null, err = null;
+  let R = null, err = null, B = null;
+  const balP = C.hasKey && C.budget ? api0('/api/admin/tiktok/balance').then(x => x.balance).catch(e => ({ error: e.message })) : Promise.resolve(null);
   if (C.hasKey) { const qs = new URLSearchParams({ from: TK.from, to: TK.to, level: TK.level, ...(TK.time ? { h1: TK.h1, h2: TK.h2 } : {}) });
     try { R = await api0('/api/admin/tiktok/report?' + qs); } catch (e) { err = e.message; } }
   const T = R && R.total;
+  B = await balP;
+  const balCard = !C.hasKey ? '' : !C.budget ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0">Остаток бюджета</h3><p class="hint" style="margin:4px 0 0">Укажите бюджет аккаунта из TikTok (Счета → Оплата → «Ваш бюджет») — остаток будет считаться автоматически.</p></div><button class="btn s" id="tkBud">Указать бюджет</button></div>`
+    : B && B.error ? `<div class="warn">Остаток бюджета: ${esc(B.error)}</div>`
+    : B ? `<div class="ackpi" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">
+        <div style="${B.left < 100 ? 'outline:2px solid #DC2626;outline-offset:-2px' : ''}"><small>Остаток бюджета</small><b style="${B.left < 100 ? 'color:#DC2626' : 'color:#16A34A'}">${usd(B.left)}</b>${B.left < 100 ? '<small style="color:#DC2626">пополните — реклама остановится</small>' : ''}</div>
+        <div><small>Бюджет <a href="javascript:void 0" id="tkBud" style="margin-left:4px">изменить</a></small><b>${usd(B.budget)}</b></div>
+        <div><small>Потрачено всего</small><b>${usd(B.spent)}</b></div>
+        <div><small>Хватит примерно на</small><b>${B.days == null ? '—' : B.days < 1 ? 'менее 1 дня' : Math.floor(B.days) + ' дн.'}</b><small class="hint">средний расход ${usd(B.avg7)}/день</small></div></div>` : '';
   const kpi = T ? `<div class="ackpi" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">
       <div><small>Расход</small><b>${usd(T.spend)}</b></div>
       <div><small>Конверсии</small><b>${int(T.conversions)}</b></div>
@@ -970,7 +979,8 @@ pages.tiktok = async () => {
     ${D && D.summary_text ? `<h3 style="margin:18px 0 6px">Текст для WhatsApp <small class="hint">${esc(tm(St.last.at))}</small></h3><pre style="white-space:pre-wrap;font-family:inherit;margin:0">${esc(D.summary_text)}</pre>` : ''}</div></details>`;
   const head = !C.hasKey ? '<div class="card"><div class="empty">Вставьте API-ключ Windsor в настройках ниже — появится статистика.</div></div>'
     : err ? `<div class="warn">${esc(err)}</div>` : (R && !R.rows.length && !T.spend) ? `<div class="card"><div class="empty">За ${esc(per)} расходов нет${TK.preset === 'today' ? ' — данные за сегодня TikTok отдаёт с задержкой' : ''}.</div></div>` : '';
-  $('#view').innerHTML = bar + head + kpi + chart + table + settings;
+  $('#view').innerHTML = balCard + bar + head + kpi + chart + table + settings;
+  const bd = $('#tkBud'); if (bd) bd.onclick = async () => { const v = prompt('Бюджет аккаунта в $ (как «Ваш бюджет» в TikTok → Счета → Оплата):', C.budget || ''); if (v == null || !v.trim()) return; try { await api0('/api/admin/tiktok/settings', { method: 'POST', body: JSON.stringify({ budget: v }) }); toast('Бюджет сохранён'); } catch (e) { toast('Ошибка: ' + e.message); } pages.tiktok(); };
   bindTk();
   document.querySelectorAll('[data-tks]').forEach(th => th.onclick = () => { const k = th.dataset.tks; TK.dir = TK.sort === k ? -TK.dir : -1; TK.sort = k; pages.tiktok(); });
   const nz = $('#tkNz'); if (nz) nz.onchange = e => { TK.nz = e.target.checked; pages.tiktok(); };
