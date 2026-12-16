@@ -906,11 +906,19 @@ pages.tiktok = async () => {
   const sum = k => accs.reduce((a, x) => a + (+x[k] || 0), 0);
   const today = accs.length ? sum('spend_today') : D && D.spend_today, yest = accs.length ? sum('spend_yesterday') : null;
   const old = R.last && Date.now() - R.last.at > 2 * 3600e3;
+  const C = R.cfg || {}, PE = R.pullErr;
+  const srcCard = `<div class="card"><div class="chd"><div><h3>Источник данных: Windsor.ai</h3><p class="hint">Сайт сам забирает расходы TikTok из Windsor.ai каждые 30 минут. Ключ: Windsor.ai → Preview → ссылка API, значение после <code>api_key=</code>.</p></div></div>
+    ${PE ? `<div class="warn">Ошибка ${esc(tm(PE.at))}: ${esc(PE.error)}</div>` : ''}
+    <div style="display:grid;grid-template-columns:2fr 1.4fr 110px;gap:10px;align-items:end">
+      <label><small class="hint">API-ключ Windsor ${C.hasKey ? '— <b style="color:#16A34A">сохранён</b>' : '— <b style="color:#DC2626">не задан</b>'}</small><input class="in" id="ttKeyW" type="password" autocomplete="off" placeholder="${C.hasKey ? '•••••••• (оставьте пустым, чтобы не менять)' : 'вставьте ключ'}"></label>
+      <label><small class="hint">ID рекламных аккаунтов (через запятую, пусто — все)</small><input class="in" id="ttAcc" value="${esc(C.accounts)}"></label>
+      <label><small class="hint">Расход с</small><input class="in" id="ttSince" type="time" value="${esc(C.since)}"></label></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn s" id="ttSave">Сохранить и обновить</button>${C.hasKey ? '<button class="btn l s" id="ttPull">Обновить сейчас</button>' : ''}</div></div>`;
   const hookCard = `<div class="card"><div class="chd"><div><h3>Адрес вебхука</h3><p class="hint">Отправляйте сюда JSON методом POST (скрипт <b>windsor_to_webhook.py</b>: переменная <code>WEBHOOK_URL</code>). Адрес секретный — не публикуйте его.</p></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="in" id="ttHook" readonly value="${esc(R.hook)}" style="flex:1;min-width:260px;font-family:monospace;font-size:12px">
     <button class="btn s" id="ttCopy">Копировать</button><button class="btn l s" id="ttKey">Сменить ключ</button></div></div>`;
   if (!D) {
-    $('#view').innerHTML = `<div class="card"><div class="empty">Данных ещё нет. Запустите скрипт с этим адресом — после первой отправки здесь появятся расходы.</div></div>` + hookCard;
+    $('#view').innerHTML = `<div class="card"><div class="empty">Данных ещё нет. Вставьте API-ключ Windsor ниже и нажмите «Сохранить и обновить» — расходы появятся через минуту.</div></div>` + srcCard + hookCard;
   } else {
     const hrs = ss && ss.by_hour ? Object.entries(ss.by_hour) : [], mx = Math.max(1, ...hrs.map(h => +h[1] || 0));
     const hist = (R.hist || []).slice(-24).reverse();
@@ -932,8 +940,13 @@ pages.tiktok = async () => {
       ${hist.length > 1 ? `<div class="card"><h3>Последние отправки</h3><div class="tw"><table><thead><tr><th>Время</th><th>Сегодня</th><th>Вчера</th><th>С отметки</th></tr></thead><tbody>
         ${hist.map(h => `<tr><td>${esc(tm(h.at))}</td><td>${usd(h.today)}</td><td>${usd(h.yesterday)}</td><td>${usd(h.since)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
       ${D.summary_text ? `<div class="card"><h3>Текст для WhatsApp</h3><pre style="white-space:pre-wrap;font-family:inherit;margin:0">${esc(D.summary_text)}</pre></div>` : ''}
-      ${hookCard}`;
+      ${(D.warnings || []).length ? `<div class="warn">${D.warnings.map(esc).join('<br>')}</div>` : ''}
+      ${srcCard}${hookCard}`;
   }
+  $('#ttSave').onclick = async () => { const bt = $('#ttSave'); bt.disabled = true; bt.textContent = 'Загружаем из Windsor…';
+    try { const r = await api0('/api/admin/tiktok/settings', { method: 'POST', body: JSON.stringify({ key: $('#ttKeyW').value.trim() || undefined, accounts: $('#ttAcc').value, since: $('#ttSince').value }) });
+      toast(r.ok === false ? 'Ошибка: ' + r.error : 'Сохранено'); } catch (e) { toast('Ошибка: ' + e.message); } pages.tiktok(); };
+  const pl = $('#ttPull'); if (pl) pl.onclick = async () => { pl.disabled = true; pl.textContent = 'Обновляем…'; try { const r = await api0('/api/admin/tiktok/pull', { method: 'POST' }); toast(r.ok ? 'Обновлено' : 'Ошибка: ' + r.error); } catch (e) { toast('Ошибка: ' + e.message); } pages.tiktok(); };
   $('#ttCopy').onclick = async () => { try { await navigator.clipboard.writeText(R.hook); toast('Скопировано'); } catch { $('#ttHook').select(); } };
   $('#ttKey').onclick = async () => { if (!confirm('Сменить ключ? Старый адрес вебхука перестанет работать.')) return; await api0('/api/admin/tiktok/token', { method: 'POST' }); toast('Ключ изменён — обновите WEBHOOK_URL в скрипте'); pages.tiktok(); };
 };

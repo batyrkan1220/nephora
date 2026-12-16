@@ -395,6 +395,79 @@ function liveOpen(req, res) {
 // входящее событие Bitrix24 (исходящий вебхук: сделка добавлена/изменена/удалена, звонок завершён) → синхронизация сразу
 // TikTok Ads: адрес вебхука с секретным ключом (данные шлёт скрипт windsor_to_webhook.py / tiktok_spend_webhook.py)
 const ttHookToken = () => { let t = store.get('tt:hook'); if (!t) { t = crypto.randomBytes(16).toString('hex'); store.set('tt:hook', t); } return t; };
+async function ttIngest(body) {
+  const at = Date.now(), acc = Array.isArray(body.accounts) ? body.accounts : [];
+  await store.set('tt:last', { at, data: body });
+  const hist = (store.get('tt:hist') || []).filter(x => at - x.at < 14 * 864e5);
+  hist.push({ at, today: acc.reduce((a, x) => a + ttNum(x.spend_today), 0) || ttNum(body.spend_today),
+    yesterday: acc.reduce((a, x) => a + ttNum(x.spend_yesterday), 0), since: body.spend_since && body.spend_since.spend != null ? ttNum(body.spend_since.spend) : null,
+    balance: body.balance != null ? ttNum(body.balance) : null });
+  await store.set('tt:hist', hist.slice(-1500));
+}
+/* Windsor.ai: сайт сам забирает расходы TikTok каждые 30 мин (ключ и аккаунты — в разделе «TikTok реклама») */
+const TT_TZ = 5 * 3600e3; // Казахстан, UTC+5
+const ttDay = (ms) => new Date(ms + TT_TZ).toISOString().slice(0, 10);
+async function ttWindsor(key, from, to, fields) {
+  const u = 'https://connectors.windsor.ai/tiktok?' + new URLSearchParams({ api_key: key, date_from: from, date_to: to, fields: fields.join(',') });
+  const r = await fetch(u, { signal: AbortSignal.timeout(120e3) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(String(j.error || j.message || 'Windsor HTTP ' + r.status).split(key).join('***').slice(0, 300));
+  return Array.isArray(j.data) ? j.data : [];
+}
+let ttBusy = false;
+async function ttPull() {
+  const c = store.get('tt:cfg') || {}; if (!c.key || ttBusy) return { ok: false, error: c.key ? 'уже обновляется' : 'нет ключа Windsor' };
+  ttBusy = true;
+  try {
+    const now = Date.now(), today = ttDay(now), yday = ttDay(now - 864e5);
+    const want = new Set(String(c.accounts ?? '7635933636151443464').split(/[,\s]+/).filter(Boolean));
+    const mine = rows => want.size ? rows.filter(r => want.has(String(r.account_id))) : rows;
+    const warn = [];
+    let rows;
+    try { rows = await ttWindsor(c.key, yday, today, ['date', 'account_name', 'account_id', 'campaign', 'spend', 'campaign_budget']); }
+    catch (e) { warn.push('бюджет кампаний недоступен: ' + e.message); rows = await ttWindsor(c.key, yday, today, ['date', 'account_name', 'account_id', 'campaign', 'spend']); }
+    rows = mine(rows);
+    const A = new Map();
+    for (const r of rows) {
+      const id = String(r.account_id), a = A.get(id) || { account_id: id, account_name: r.account_name || id, spend_today: 0, spend_yesterday: 0, camps: new Map() };
+      const s = ttNum(r.spend), k = r.date === today ? 'today' : 'yesterday';
+      a['spend_' + k] += s;
+      const cp = a.camps.get(r.campaign) || { campaign: r.campaign, spend_today: 0, spend_yesterday: 0, daily_budget: null };
+      cp['spend_' + k] += s; if (ttNum(r.campaign_budget) > 0) cp.daily_budget = ttNum(r.campaign_budget);
+      a.camps.set(r.campaign, cp); A.set(id, a);
+    }
+    const alerts = [];
+    const accounts = [...A.values()].map(a => ({ account_id: a.account_id, account_name: a.account_name, spend_today: +a.spend_today.toFixed(2), spend_yesterday: +a.spend_yesterday.toFixed(2),
+      campaigns: [...a.camps.values()].map(cp => { const left = cp.daily_budget ? +(cp.daily_budget - cp.spend_today).toFixed(2) : null;
+        if (left != null && left < 100 && cp.spend_today > 0) alerts.push(`⚠️ ${a.account_name} / ${cp.campaign}: остаток бюджета ${left} $`);
+        return { ...cp, spend_today: +cp.spend_today.toFixed(2), spend_yesterday: +cp.spend_yesterday.toFixed(2), budget_left_today: left }; })
+        .sort((x, y) => y.spend_today - x.spend_today) }));
+    // расход с отметки (по часам)
+    const [hh, mm] = String(c.since || '22:00').split(':').map(Number);
+    let since = Date.parse(today + 'T' + String(hh).padStart(2, '0') + ':00:00Z') - TT_TZ; if (since > now) since -= 864e5;
+    let spend_since = null;
+    try {
+      const hr = mine(await ttWindsor(c.key, ttDay(since), today, ['date', 'account_id', 'campaign', 'hour', 'spend']));
+      const bySlot = {}, by_campaign = {}; let tot = 0;
+      for (const r of hr) {
+        const h = parseInt(String(r.hour ?? '').trim().split(' ').pop(), 10); if (!Number.isFinite(h)) continue;
+        const slot = Date.parse(r.date + 'T' + String(h).padStart(2, '0') + ':00:00Z') - TT_TZ; if (slot < since) continue;
+        const s = ttNum(r.spend); tot += s;
+        bySlot[slot] = (bySlot[slot] || 0) + s; by_campaign[r.campaign] = +((by_campaign[r.campaign] || 0) + s).toFixed(2);
+      }
+      spend_since = { since: new Date(since + TT_TZ).toISOString().slice(0, 19) + '+05:00', spend: +tot.toFixed(2),
+        by_hour: Object.fromEntries(Object.keys(bySlot).map(Number).sort((x, y) => x - y).map(k => { const l = new Date(k + TT_TZ).toISOString(); return [l.slice(8, 10) + '.' + l.slice(5, 7) + ' ' + l.slice(11, 13) + ':00', +bySlot[k].toFixed(2)]; })), by_campaign };
+    } catch (e) { warn.push('почасовые данные недоступны: ' + e.message); }
+    const t = accounts.reduce((x, a) => x + a.spend_today, 0), y = accounts.reduce((x, a) => x + a.spend_yesterday, 0);
+    const summary = [`📊 TikTok Ads — ${new Date(now + TT_TZ).toISOString().slice(11, 16)}`, `💰 Сегодня: ${t.toFixed(2)} $`, `📅 Вчера: ${y.toFixed(2)} $`]
+      .concat(spend_since ? [`⏱ С ${String(hh).padStart(2, '0')}:00: ${spend_since.spend.toFixed(2)} $`] : []).concat(alerts).join('\n');
+    await ttIngest({ source: 'windsor_pull', sent_at: new Date(now).toISOString(), accounts, alerts, spend_since, summary_text: summary, warnings: warn });
+    await store.set('tt:pullerr', null);
+    return { ok: true, rows: rows.length, warnings: warn };
+  } catch (e) { await store.set('tt:pullerr', { at: Date.now(), error: e.message }); return { ok: false, error: e.message }; }
+  finally { ttBusy = false; }
+}
+setTimeout(() => { ttPull().catch(() => {}); setInterval(() => ttPull().catch(() => {}), 30 * 60e3); }, 20e3);
 const ttNum = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 const bxHookToken = () => { let t = store.get('bx:hook'); if (!t) { t = crypto.randomBytes(16).toString('hex'); store.set('bx:hook', t); } return t; };
 let kickT = null, kickRun = false;
@@ -714,13 +787,7 @@ async function handle(req, res) {
     if (req.method !== 'POST') return send(res, 200, { ok: true, service: 'Safa TikTok webhook' });
     let body; try { body = JSON.parse(await readBody(req, 3e6) || '{}'); } catch { return send(res, 400, { error: 'bad json' }); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return send(res, 400, { error: 'json object expected' });
-    const at = Date.now(), acc = Array.isArray(body.accounts) ? body.accounts : [];
-    await store.set('tt:last', { at, data: body });
-    const hist = (store.get('tt:hist') || []).filter(x => at - x.at < 14 * 864e5);
-    hist.push({ at, today: acc.reduce((a, x) => a + ttNum(x.spend_today), 0) || ttNum(body.spend_today),
-      yesterday: acc.reduce((a, x) => a + ttNum(x.spend_yesterday), 0), since: body.spend_since && body.spend_since.spend != null ? ttNum(body.spend_since.spend) : null,
-      balance: body.balance != null ? ttNum(body.balance) : null });
-    await store.set('tt:hist', hist.slice(-1500));
+    await ttIngest(body);
     return send(res, 200, { ok: true });
   }
   // --- Wazzup: вебхук сообщений (адрес с секретным ключом, ставится при подключении в настройках) ---
@@ -820,8 +887,18 @@ async function handle(req, res) {
   // --- TikTok реклама: последние данные вебхука и адрес для отправки ---
   if (p === '/api/admin/tiktok') {
     const proto = req.headers['x-forwarded-proto'] || 'http', host = req.headers['x-forwarded-host'] || req.headers.host;
-    return send(res, 200, { last: store.get('tt:last') || null, hist: (store.get('tt:hist') || []).slice(-200), hook: `${proto}://${host}/api/tt/${ttHookToken()}` });
+    return send(res, 200, { last: store.get('tt:last') || null, hist: (store.get('tt:hist') || []).slice(-200), hook: `${proto}://${host}/api/tt/${ttHookToken()}`, cfg: (({ key, ...c }) => ({ ...c, hasKey: !!key, since: c.since || '22:00', accounts: c.accounts ?? '7635933636151443464' }))(store.get('tt:cfg') || {}), pullErr: store.get('tt:pullerr') || null });
   }
+  if (p === '/api/admin/tiktok/settings' && req.method === 'POST') {
+    const b = JSON.parse(await readBody(req, 1e4) || '{}'), c = store.get('tt:cfg') || {};
+    if (b.key) c.key = String(b.key).trim().slice(0, 200);
+    if (b.clearKey) delete c.key;
+    if (b.accounts != null) c.accounts = String(b.accounts).replace(/[^0-9,\s]/g, '').slice(0, 500);
+    if (b.since != null && /^\d{1,2}:\d{2}$/.test(b.since)) c.since = b.since;
+    await store.set('tt:cfg', c);
+    return send(res, 200, c.key ? await ttPull() : { ok: true });
+  }
+  if (p === '/api/admin/tiktok/pull' && req.method === 'POST') return send(res, 200, await ttPull());
   if (p === '/api/admin/tiktok/token' && req.method === 'POST') { await store.set('tt:hook', crypto.randomBytes(16).toString('hex')); return send(res, 200, { ok: true }); }
   // Сверка кассы за день: какие сделки Bitrix24 попали / не попали в рейтинг и почему
   if (p === '/api/admin/diag') {
