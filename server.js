@@ -5,6 +5,7 @@
 // • База Safa (сделки, лиды, звонки) + аналитика + AI-ассистент, аккаунты руководителей секторов
 // ENV: BITRIX_WEBHOOK, DASH_PASSWORD, DATABASE_URL, ANTHROPIC_API_KEY, PORT
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const game = require('./lib/game');
 const store = require('./lib/store');
 const bx = require('./lib/bitrix');
 const C = require('./lib/calc');
@@ -656,7 +657,19 @@ async function handle(req, res) {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Set-Cookie': `tvs=${x.sid}; Path=/; Max-Age=157680000; HttpOnly; SameSite=Lax` });
     return res.end(JSON.stringify({ ok: true }));
   }
-  if (p === '/robots.txt') return send(res, 200, 'User-agent: *\nAllow: /$\nAllow: /bottle\nAllow: /woman\nAllow: /nephora-logo\nAllow: /p/\nAllow: /stati\nDisallow: /admin\nDisallow: /pbx-setup.sh\nDisallow: /phone\nDisallow: /kviz\nDisallow: /api/\nDisallow: /tv\nDisallow: /group\nDisallow: /b/\nDisallow: /office\nDisallow: /zavod\nDisallow: /ai\nDisallow: /tvpair/\nSitemap: https://nephora.kz/sitemap.xml\n', 'text/plain; charset=utf-8');
+  // --- «Жарыс»: кликер-гонка для корпоратива. /game — экран, /g — телефон игрока, /game/admin — пульт (после входа) ---
+  if (p === '/game' || p === '/game/') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' }); return res.end(fs.readFileSync(path.join(PUB, 'game.html'))); }
+  if (p === '/g' || p === '/g/') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' }); return res.end(fs.readFileSync(path.join(PUB, 'play.html'))); }
+  if (p === '/game/qr.svg') {
+    const host = (req.headers['x-forwarded-proto'] || 'https') + '://' + req.headers.host;
+    const qr = await require('qrcode').toString(host + '/g', { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#14103A', light: '#FFFFFF' } });
+    return send(res, 200, qr, 'image/svg+xml', { 'Cache-Control': 'public, max-age=3600' });
+  }
+  if (p === '/api/game/screen') return game.streamScreen(req, res);
+  if (p === '/api/game/me') return game.streamPhone(req, res, url.searchParams.get('t') || '');
+  if (p === '/api/game/join' && req.method === 'POST') { let b = {}; try { b = JSON.parse(await readBody(req, 2e3) || '{}'); } catch {} return send(res, 200, game.join(b.name, b.token)); }
+  if (p === '/api/game/tap' && req.method === 'POST') { let b = {}; try { b = JSON.parse(await readBody(req, 500) || '{}'); } catch {} return send(res, 200, game.tap(String(b.t || ''), b.n)); }
+  if (p === '/robots.txt') return send(res, 200, 'User-agent: *\nAllow: /$\nAllow: /bottle\nAllow: /woman\nAllow: /nephora-logo\nAllow: /p/\nAllow: /stati\nDisallow: /admin\nDisallow: /pbx-setup.sh\nDisallow: /phone\nDisallow: /kviz\nDisallow: /api/\nDisallow: /tv\nDisallow: /group\nDisallow: /b/\nDisallow: /office\nDisallow: /zavod\nDisallow: /ai\nDisallow: /tvpair/\nDisallow: /game\nDisallow: /g\nSitemap: https://nephora.kz/sitemap.xml\n', 'text/plain; charset=utf-8');
   if (p === '/sitemap.xml') return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>https://nephora.kz/</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority><image:image><image:loc>https://nephora.kz/p/hero.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/studio.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/woman.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/g1.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/g2.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/g3.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/g4.jpg</image:loc></image:image></url><url><loc>https://nephora.kz/stati</loc><changefreq>weekly</changefreq><priority>0.7</priority></url><url><loc>https://nephora.kz/stati/travy-dlya-pochek</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority><image:image><image:loc>https://nephora.kz/p/studio.jpg</image:loc></image:image></url><url><loc>https://nephora.kz/stati/kak-podderzhat-zdorove-pochek</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority><image:image><image:loc>https://nephora.kz/p/g2.jpg</image:loc></image:image></url><url><loc>https://nephora.kz/stati/bad-dlya-pochek-kak-vybrat</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority><image:image><image:loc>https://nephora.kz/p/g1.jpg</image:loc></image:image></url></urlset>`, 'application/xml; charset=utf-8');
   // публичная главная страница nephora.kz — о продукте (на казахском); кабинет — /admin
   if (p === '/' || p === '/index.html') return file(res, 'site.html');
@@ -863,6 +876,10 @@ async function handle(req, res) {
     res.end = b => { if (code === 200 && b) { try { MEMO.set(key, { t: Date.now(), v: JSON.parse(b) }); if (MEMO.size > 400) MEMO.delete(MEMO.keys().next().value); } catch {} } return end(b); };
   }
 
+  // --- пульт игры «Жарыс» ---
+  if (p === '/game/admin' || p === '/game/admin/') return file(res, 'gameadmin.html');
+  if (p === '/api/admin/game' && req.method === 'GET') return send(res, 200, game.adminState());
+  if ((m = p.match(/^\/api\/admin\/game\/(start|stop|again|new|goal|kick)$/)) && req.method === 'POST') { let b = {}; try { b = JSON.parse(await readBody(req, 2e3) || '{}'); } catch {} return send(res, 200, game.admin(m[1], b)); }
   // --- «Касса группы»: все менеджеры, секторы, история по дням (только для руководства) ---
   if (p === '/api/admin/group') return groupApi(res, url, scope);
   // --- кабинет ---

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Жарыс — Safa Group</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0826">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:Montserrat,system-ui,sans-serif;color:#fff;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  background:radial-gradient(ellipse 90% 50% at 20% 0%,#2A1872 0%,transparent 60%),radial-gradient(ellipse 80% 50% at 100% 100%,#5A1460 0%,transparent 60%),linear-gradient(170deg,#120C3A,#0A0724 60%,#07051A)}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom))}
+body[data-s=join] #join,body[data-s=wait] #wait,body[data-s=cd] #cdv,body[data-s=race] #race,body[data-s=done] #done{display:flex}
+.neon{font-weight:900;background:linear-gradient(90deg,#FF4FD8,#FFD23F 50%,#3DDCFF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 14px rgba(255,79,216,.45))}
+.k{font-size:12px;font-weight:700;letter-spacing:.4em;color:#FFD23F}
+h1{margin:6px 0 0;font-size:64px;line-height:1}
+.lead{margin:14px 0 26px;font-size:15px;line-height:1.5;font-weight:600;color:rgba(255,255,255,.8)}
+input{width:100%;max-width:340px;padding:18px 18px;border-radius:18px;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);color:#fff;font:700 19px Montserrat,sans-serif;text-align:center;outline:none;-webkit-user-select:text;user-select:text}
+input:focus{border-color:#FFD23F;background:rgba(255,255,255,.1)}
+input::placeholder{color:rgba(255,255,255,.4)}
+.btn{margin-top:14px;width:100%;max-width:340px;padding:18px;border:0;border-radius:18px;font:900 18px Montserrat,sans-serif;letter-spacing:.08em;color:#1A1036;background:linear-gradient(90deg,#FFD23F,#FF9F3D);box-shadow:0 10px 30px rgba(255,180,60,.35);cursor:pointer}
+.btn:disabled{opacity:.5}
+.err{min-height:22px;margin-top:12px;font-size:14px;font-weight:700;color:#FF6B8B}
+.me{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 18px}
+.me svg{width:180px;height:auto;filter:drop-shadow(0 0 16px var(--c))}
+.me b{font-size:26px;font-weight:900}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:30px;background:rgba(255,255,255,.08);font-size:15px;font-weight:700}
+.pill i{width:10px;height:10px;border-radius:50%;background:#3DDC97;box-shadow:0 0 10px #3DDC97;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.3}}
+.tip{margin-top:22px;font-size:13.5px;line-height:1.55;color:rgba(255,255,255,.6);max-width:320px}
+#cdn{font-size:200px;font-weight:900;line-height:1}
+#cdn.go{font-size:84px}
+#cdn.anim{animation:numin 1s cubic-bezier(.2,1.4,.4,1)}
+@keyframes numin{0%{transform:scale(2);opacity:0}25%{transform:scale(1);opacity:1}100%{transform:scale(.85);opacity:.6}}
+/* гонка */
+#race{justify-content:flex-start;padding-top:max(18px,env(safe-area-inset-top))}
+.hud{width:100%;display:flex;justify-content:space-between;align-items:flex-end}
+.hud .pl{font-size:15px;font-weight:700;color:rgba(255,255,255,.7);text-align:left}
+.hud .pl b{display:block;font-size:44px;line-height:1;font-weight:900;color:#FFD23F}
+.hud .tp{text-align:right;font-size:15px;font-weight:700;color:rgba(255,255,255,.7)}
+.hud .tp b{display:block;font-size:44px;line-height:1;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+.road{position:relative;width:100%;height:46px;margin:16px 0 0;border-radius:23px;background:rgba(255,255,255,.08);overflow:hidden}
+.road .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,transparent,var(--c));opacity:.55;transition:width .12s linear}
+.road .cr{position:absolute;top:50%;left:0;height:30px;transform:translate(0,-50%);transition:left .12s linear}
+.road .cr svg{height:100%;width:auto;filter:drop-shadow(0 0 8px var(--c))}
+.road::after{content:"";position:absolute;right:0;top:0;bottom:0;width:14px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/14px 14px}
+#tapzone{position:relative;flex:1;width:100%;margin-top:18px;display:grid;place-items:center;touch-action:none}
+#tap{position:relative;width:min(78vw,340px);aspect-ratio:1;border-radius:50%;border:0;color:#1A1036;font:900 44px Montserrat,sans-serif;letter-spacing:.04em;
+  background:radial-gradient(circle at 35% 30%,#FFF6C8,#FFD23F 40%,#FF8A3D 100%);box-shadow:0 0 0 10px rgba(255,210,63,.15),0 0 60px rgba(255,170,60,.55),inset 0 -12px 24px rgba(180,60,0,.35);touch-action:none;transition:transform .06s}
+#tap.hit{transform:scale(.93)}
+#tap small{display:block;font-size:14px;font-weight:800;letter-spacing:.2em;margin-top:4px;opacity:.7}
+.rip{position:absolute;width:40px;height:40px;margin:-20px;border-radius:50%;border:3px solid rgba(255,210,63,.9);pointer-events:none;animation:rip .5s ease-out forwards}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.plus{position:absolute;font-weight:900;font-size:22px;color:#FFD23F;pointer-events:none;animation:up .6s ease-out forwards}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+/* финиш */
+#done .big{font-size:96px;line-height:1;font-weight:900}
+#done .pl2{margin:4px 0;font-size:22px;font-weight:800;letter-spacing:.06em}
+#done .tm{margin-top:6px;font-size:16px;font-weight:700;color:rgba(255,255,255,.7)}
+.cup{font-size:76px;line-height:1;margin-bottom:6px;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.conn{position:fixed;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));text-align:center;font-size:12px;color:rgba(255,255,255,.45)}
+</style>
+</head>
+<body data-s="join">
+
+<section class="scr" id="join">
+  <div class="k">SAFA GROUP · ЖАҢАЖЫЛДЫҚ ОЙЫН</div>
+  <h1 class="neon">ЖАРЫС</h1>
+  <div class="lead">Атыңызды жазып, жарысқа қосылыңыз.<br>Старт берілгенде экранды барынша жылдам басыңыз!</div>
+  <input id="name" maxlength="22" placeholder="Атыңыз" autocomplete="given-name" enterkeyhint="go">
+  <button class="btn" id="go" type="button">ҚОСЫЛУ</button>
+  <div class="err" id="err"></div>
+</section>
+
+<section class="scr" id="wait">
+  <div class="k">СІЗ ЖАРЫСҚА ҚОСЫЛДЫҢЫЗ</div>
+  <div class="me" id="meW"></div>
+  <div class="pill"><i></i> Старт күтілуде · <span id="nW">0</span> қатысушы</div>
+  <div class="tip">Экранға қараңыз! 5-4-3-2-1 санағынан кейін үлкен батырманы бірнеше саусақпен жылдам басыңыз. Кім бірінші мәреге жетсе, сол жеңеді.</div>
+</section>
+
+<section class="scr" id="cdv">
+  <div class="k">ДАЙЫНДАЛЫҢЫЗ</div>
+  <div id="cdn" class="neon">5</div>
+</section>
+
+<section class="scr" id="race">
+  <div class="hud">
+    <div class="pl">Орын<b id="place">–</b></div>
+    <div class="tp">Басу<b id="taps">0</b></div>
+  </div>
+  <div class="road" id="road"><div class="fill" id="fill"></div><div class="cr" id="cr"></div></div>
+  <div id="tapzone"><button id="tap" type="button">БАС!<small>ЖЫЛДАМ!</small></button></div>
+</section>
+
+<section class="scr" id="done">
+  <div class="cup" id="cup">🏁</div>
+  <div class="pl2" id="dTitle">МӘРЕ!</div>
+  <div class="big neon" id="dPlace">–</div>
+  <div class="pl2">орын</div>
+  <div class="tm" id="dTime"></div>
+  <div class="tip" id="dTip">Нәтижелер экранда шығады.</div>
+</section>
+
+<div class="conn" id="conn"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const CARS = [
+  c => `<svg viewBox="0 0 64 26"><path d="M4 18c0-3 2-5 6-6l8-6c2-1.5 4-2 7-2h12c3 0 5 1 7 3l5 5c5 .6 9 2 10 5v3c0 1-1 2-2 2H6c-1 0-2-1-2-2z" fill="${c}"/><path d="M21 7.5h9v5H15zM33 7.5h6c1.6 0 2.6.6 3.6 1.6l3 3.4H33z" fill="#0B0826" opacity=".75"/><circle cx="16" cy="21" r="4.6" fill="#111"/><circle cx="16" cy="21" r="2" fill="#bbb"/><circle cx="49" cy="21" r="4.6" fill="#111"/><circle cx="49" cy="21" r="2" fill="#bbb"/><rect x="58" y="14" width="4" height="2.4" rx="1" fill="#FFF6B0"/></svg>`,
+  c => `<svg viewBox="0 0 64 26"><path d="M2 19c0-2 1-4 4-4.6L20 11l9-5h10c4 0 8 2 11 5l9 2c3 .7 5 2.6 5 5v2c0 1-1 2-2 2H4c-1 0-2-1-2-2z" fill="${c}"/><path d="M27 8.4h11c3 0 5.6 1.4 7.6 3.2L46 12H23z" fill="#0B0826" opacity=".75"/><path d="M2 15h10" stroke="#fff" stroke-width="1.4" opacity=".5"/><circle cx="15" cy="21" r="4.4" fill="#111"/><circle cx="15" cy="21" r="1.8" fill="#bbb"/><circle cx="50" cy="21" r="4.4" fill="#111"/><circle cx="50" cy="21" r="1.8" fill="#bbb"/><rect x="59" y="15" width="4" height="2.2" rx="1" fill="#FFF6B0"/></svg>`,
+  c => `<svg viewBox="0 0 64 26"><path d="M4 20V8c0-2 1.6-4 4-4h30c3 0 5 1 6.6 3l6 7c5 .4 9 2 9 5v2c0 1-1 2-2 2H6c-1 0-2-1-2-2z" fill="${c}"/><path d="M8 7h9v6H8zM20 7h9v6h-9zM32 7h6.4c1.4 0 2.4.6 3.2 1.6L45 13H32z" fill="#0B0826" opacity=".75"/><circle cx="15" cy="21.5" r="4.4" fill="#111"/><circle cx="15" cy="21.5" r="1.8" fill="#bbb"/><circle cx="49" cy="21.5" r="4.4" fill="#111"/><circle cx="49" cy="21.5" r="1.8" fill="#bbb"/></svg>`,
+  c => `<svg viewBox="0 0 64 26"><path d="M5 19c0-4 3-6 7-7 2-6 9-10 19-10s16 4 19 10c4 1 8 3 8 7v1c0 1-1 2-2 2H7c-1 0-2-1-2-2z" fill="${c}"/><path d="M18 11c2-4 6-6.4 12-6.4v6.4zM33 4.8c5 .4 9 2.6 11 6.2H33z" fill="#0B0826" opacity=".75"/><circle cx="17" cy="21" r="4.6" fill="#111"/><circle cx="17" cy="21" r="2" fill="#bbb"/><circle cx="47" cy="21" r="4.6" fill="#111"/><circle cx="47" cy="21" r="2" fill="#bbb"/></svg>`,
+];
+const car = (t, c) => CARS[t % 4](c);
+
+let tok = localStorage.getItem('gtok') || '', S = null, off = 0, es = null, me = null;
+let serverTaps = 0, pending = 0, sending = false, lastCd = -1;
+$('#name').value = localStorage.getItem('gname') || '';
+
+function show(s) { if (document.body.dataset.s !== s) document.body.dataset.s = s; }
+
+async function join() {
+  const name = $('#name').value.trim(); if (!name) { $('#err').textContent = 'Атыңызды жазыңыз'; return; }
+  $('#go').disabled = true; $('#err').textContent = '';
+  try {
+    const r = await fetch('/api/game/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, token: tok }) }).then(r => r.json());
+    if (r.error) { $('#err').textContent = r.error; return; }
+    tok = r.token; me = r.me; localStorage.setItem('gtok', tok); localStorage.setItem('gname', name); listen();
+  } catch { $('#err').textContent = 'Байланыс жоқ, қайталап көріңіз'; }
+  finally { $('#go').disabled = false; }
+}
+$('#go').onclick = join;
+$('#name').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
+
+function listen() {
+  if (es) es.close();
+  es = new EventSource('/api/game/me?t=' + encodeURIComponent(tok));
+  es.onmessage = e => { const d = JSON.parse(e.data); off = d.now ? d.now - Date.now() : off; S = d; $('#conn').textContent = ''; render(); };
+  es.onerror = () => { $('#conn').textContent = 'Байланыс қалпына келуде…'; };
+}
+function render() {
+  if (S.ph === 'gone') { es && es.close(); tok = ''; localStorage.removeItem('gtok'); show('join'); return; }
+  me = S.me; const c = me.color;
+  document.body.style.setProperty('--c', c);
+  if (S.ph === 'lobby') { serverTaps = 0; pending = 0; show('wait');
+    const w = $('#meW'); if (w.dataset.id !== me.id + me.name) { w.dataset.id = me.id + me.name; w.style.setProperty('--c', c); w.innerHTML = car(me.car, c) + `<b>${esc(me.name)}</b>`; }
+    $('#nW').textContent = S.n; return; }
+  if (S.ph === 'countdown') { show('cd'); return; }
+  if (S.ph === 'race' && !S.fin) { serverTaps = Math.max(serverTaps, S.taps); show('race'); hud(); return; }
+  // финиш или итоги
+  show('done');
+  $('#dPlace').textContent = S.place ? S.place : '–';
+  $('#cup').textContent = S.place === 1 ? '🏆' : S.place === 2 ? '🥈' : S.place === 3 ? '🥉' : '🏁';
+  $('#dTitle').textContent = S.fin ? 'МӘРЕ!' : 'ЖАРЫС АЯҚТАЛДЫ';
+  $('#dTime').textContent = S.fin ? (S.fin / 1000).toFixed(1) + ' секундта' : Math.round(S.taps / S.goal * 100) + '% жол жүрдіңіз';
+  $('#dTip').textContent = S.ph === 'results' ? 'Нәтижелер экранда! Келесі айналымды күтіңіз.' : 'Басқалар мәреге жетіп жатыр… Нәтижелер экранда шығады.';
+}
+function hud() {
+  const t = Math.min(S.goal, serverTaps + pending), k = t / S.goal, road = $('#road');
+  $('#taps').textContent = t; $('#place').textContent = S.place || '–';
+  $('#fill').style.width = (k * 100) + '%';
+  const cr = $('#cr'); if (!cr.innerHTML) cr.innerHTML = car(me.car, me.color);
+  cr.style.left = `calc(${k} * (100% - 90px))`;
+}
+/* отсчёт по часам сервера */
+(function loop() {
+  if (S && S.ph === 'countdown') {
+    const k = Math.ceil((S.startAt - (Date.now() + off)) / 1000);
+    if (k !== lastCd) { lastCd = k; const n = $('#cdn'); n.textContent = k > 0 ? k : 'АЛҒА!'; n.classList.toggle('go', k <= 0); n.classList.remove('anim'); void n.offsetWidth; n.classList.add('anim'); if (navigator.vibrate) navigator.vibrate(k > 0 ? 40 : 200); }
+    if (k <= 0) { show('race'); hud(); }
+  } else lastCd = -1;
+  requestAnimationFrame(loop);
+})();
+
+/* нажатия: каждое касание пальцем = 1, отправляем пачкой раз в 200 мс */
+const zone = $('#tapzone'), btn = $('#tap');
+function hit(x, y) {
+  if (!S || (S.ph !== 'race' && !(S.ph === 'countdown' && Date.now() + off >= S.startAt)) || S.fin) return;
+  pending++; hud();
+  btn.classList.add('hit'); clearTimeout(hit.t); hit.t = setTimeout(() => btn.classList.remove('hit'), 60);
+  if (navigator.vibrate) navigator.vibrate(6);
+  if (Math.random() < .6) { const r = document.createElement('div'); r.className = 'rip'; r.style.left = x + 'px'; r.style.top = y + 'px'; zone.appendChild(r); setTimeout(() => r.remove(), 520); }
+}
+zone.addEventListener('touchstart', e => { e.preventDefault(); const b = zone.getBoundingClientRect(); for (const t of e.changedTouches) hit(t.clientX - b.left, t.clientY - b.top); }, { passive: false });
+zone.addEventListener('mousedown', e => { const b = zone.getBoundingClientRect(); hit(e.clientX - b.left, e.clientY - b.top); });
+setInterval(async () => {
+  if (!pending || sending || !tok) return;
+  const n = pending; pending = 0; sending = true;
+  try {
+    const r = await fetch('/api/game/tap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: tok, n }), keepalive: true }).then(r => r.json());
+    if (typeof r.taps === 'number') serverTaps = r.taps;
+  } catch { pending += n; }
+  sending = false; if (S && S.ph === 'race') hud();
+}, 200);
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+if (tok) listen(); else show('join');
+</script>
+</body>
+</html>
