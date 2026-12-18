@@ -21,12 +21,12 @@ body.shake{animation:shake .5s}
 #sky{z-index:0}#fx{z-index:7}
 .view{position:fixed;inset:0;z-index:1;display:none}
 body[data-ph=lobby] #lobby,body[data-ph=countdown] #lobby,body[data-ph=race] #race,body[data-ph=results] #results{display:block}
-.neon{font-weight:900;letter-spacing:.02em;background:linear-gradient(90deg,#FF4FD8,#FFD23F 50%,#3DDCFF,#FF4FD8);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 2vh rgba(255,79,216,.45));animation:neon 6s linear infinite}
+.neon{font-weight:900;letter-spacing:.02em;background:linear-gradient(90deg,#FF4FD8,#FFD23F 50%,#3DDCFF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
 @keyframes neon{to{background-position:200% 0}}
 .brand{position:absolute;top:3.4vh;right:3vw;font-size:2vh;font-weight:700;letter-spacing:.34em;color:rgba(255,255,255,.6)}
 
 /* ═════ старт экрана: полный экран + звук одним нажатием ═════ */
-#boot{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(5,3,18,.78);-webkit-backdrop-filter:blur(1.2vh);backdrop-filter:blur(1.2vh);cursor:pointer}
+#boot{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(5,3,18,.9);cursor:pointer}
 #boot.on{display:grid}
 #boot div{display:flex;flex-direction:column;align-items:center;gap:2vh;padding:5vh 6vw;border-radius:4vh;border:.3vh solid rgba(255,210,63,.6);background:rgba(20,12,60,.9);box-shadow:0 0 8vh rgba(255,210,63,.25);text-align:center}
 #boot b{font-size:12vh;line-height:1}
@@ -44,8 +44,8 @@ body[data-ph=lobby] #lobby,body[data-ph=countdown] #lobby,body[data-ph=race] #ra
 .lbl p{margin:2.2vh 0 3.2vh;font-size:2.6vh;line-height:1.45;color:rgba(255,255,255,.84);font-weight:600}
 .qr{position:relative;align-self:flex-start;padding:2.2vh;border-radius:3.4vh;background:#fff;box-shadow:0 0 0 .6vh rgba(255,255,255,.08),0 0 6vh rgba(61,220,255,.35),0 3vh 6vh rgba(0,0,0,.5);overflow:hidden}
 .qr img{display:block;width:40vh;height:40vh}
-.qr::after{content:"";position:absolute;left:0;right:0;height:5vh;top:-6vh;background:linear-gradient(180deg,transparent,rgba(61,220,255,.45),transparent);animation:scan 2.6s ease-in-out infinite}
-@keyframes scan{to{top:100%}}
+.qr::after{content:"";position:absolute;left:0;right:0;height:5vh;top:0;background:linear-gradient(180deg,transparent,rgba(61,220,255,.45),transparent);animation:scan 2.6s ease-in-out infinite;will-change:transform}
+@keyframes scan{from{transform:translateY(-6vh)}to{transform:translateY(48vh)}}
 .qrw{position:relative;align-self:flex-start}
 .qrw::before{content:"";position:absolute;inset:-1.4vh;border-radius:4.4vh;padding:.35vh;background:linear-gradient(90deg,#FF4FD8,#FFD23F,#3DDCFF,#FF4FD8);background-size:300% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:flow 4s linear infinite}
 @keyframes flow{to{background-position:300% 0}}
@@ -58,7 +58,7 @@ body[data-ph=lobby] #lobby,body[data-ph=countdown] #lobby,body[data-ph=race] #ra
 @keyframes bump{40%{transform:scale(1.25);color:#FFD23F}}
 .grid{flex:1;min-height:0;margin-top:2.4vh;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:7.6vh;gap:1.2vh 1vw;align-content:start;overflow:hidden}
 .pc{display:flex;align-items:center;gap:.8vw;padding:0 1vw;border-radius:2vh;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);animation:pop .55s cubic-bezier(.3,1.6,.5,1)}
-.pc svg{flex:none;width:6.4vh;height:2.8vh;filter:drop-shadow(0 0 .8vh var(--c))}
+.pc svg{flex:none;width:6.4vh;height:2.8vh}
 .pc span{font-size:2.1vh;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 .more{grid-column:1/-1;font-size:2.2vh;font-weight:700;color:rgba(255,255,255,.6);display:flex;align-items:center}
@@ -67,15 +67,16 @@ body[data-ph=lobby] #lobby,body[data-ph=countdown] #lobby,body[data-ph=race] #ra
 @keyframes bl{50%{opacity:.3}}
 /* бегущие машинки внизу лобби */
 .parade{position:absolute;left:0;right:0;bottom:0;height:6vh;overflow:hidden;pointer-events:none;opacity:.85}
-.parade::before{content:"";position:absolute;left:0;right:0;bottom:1.2vh;height:.3vh;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 3vw,transparent 3vw 5vw);animation:dash .6s linear infinite}
-.parade svg{position:absolute;bottom:1.6vh;height:3.4vh;width:auto;filter:drop-shadow(0 0 1vh var(--c));animation:drive linear infinite}
+.parade::before{content:"";position:absolute;left:0;right:-5vw;bottom:1.2vh;height:.3vh;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 3vw,transparent 3vw 5vw);animation:dashP .6s linear infinite;will-change:transform}
+@keyframes dashP{to{transform:translateX(-5vw)}}
+.parade svg{position:absolute;bottom:1.6vh;height:3.4vh;width:auto;animation:drive linear infinite;will-change:transform}
 @keyframes drive{from{transform:translateX(-12vw)}to{transform:translateX(112vw)}}
 /* тост «кто-то подключился» */
 .toast{position:fixed;left:50%;top:3vh;z-index:6;transform:translate(-50%,-14vh);padding:1.4vh 2.4vw;border-radius:4vh;background:rgba(61,220,151,.16);border:1px solid rgba(61,220,151,.5);font-size:2.6vh;font-weight:800;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 .toast.on{transform:translate(-50%,0)}
 
 /* ═════ отсчёт: стартовые огни ═════ */
-#cd{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:5vh;background:rgba(6,4,22,.86);-webkit-backdrop-filter:blur(1vh);backdrop-filter:blur(1vh)}
+#cd{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:5vh;background:rgba(6,4,22,.93)}
 body[data-ph=countdown] #cd{display:flex}
 .lights{display:flex;gap:2.6vw;padding:3vh 3vw;border-radius:4vh;background:linear-gradient(180deg,#1B1530,#0E0A20);border:.4vh solid #2E2650;box-shadow:0 3vh 8vh rgba(0,0,0,.6),inset 0 0 3vh rgba(0,0,0,.6)}
 .lights i{width:15vh;height:15vh;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3A2A3A,#140B14);box-shadow:inset 0 -1vh 2vh rgba(0,0,0,.6);transition:background .1s,box-shadow .1s}
@@ -101,17 +102,19 @@ body[data-ph=countdown] #cd{display:flex}
 .fin b{color:#FFD23F;font-size:3vh}
 .track{position:absolute;left:3vw;right:3vw;top:13.5vh;bottom:4vh}
 .lanes{position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.06) 0 1px,transparent 1px var(--lh))}
-.lanes::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 3vw,transparent 3vw 6vw);-webkit-mask:repeating-linear-gradient(180deg,transparent 0 calc(var(--lh) - 2px),#000 calc(var(--lh) - 2px) var(--lh));mask:repeating-linear-gradient(180deg,transparent 0 calc(var(--lh) - 2px),#000 calc(var(--lh) - 2px) var(--lh));animation:dash .45s linear infinite}
+.lanes::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 3vw,transparent 3vw 6vw);-webkit-mask:repeating-linear-gradient(180deg,transparent 0 calc(var(--lh) - 2px),#000 calc(var(--lh) - 2px) var(--lh));mask:repeating-linear-gradient(180deg,transparent 0 calc(var(--lh) - 2px),#000 calc(var(--lh) - 2px) var(--lh));right:-6vw;animation:dashT .45s linear infinite;will-change:transform}
+@keyframes dashT{to{transform:translateX(-6vw)}}
 @keyframes dash{to{background-position:-6vw 0}}
 .startln{position:absolute;top:0;bottom:0;left:5vw;width:.3vh;background:rgba(255,255,255,.35)}
 .finish{position:absolute;top:0;bottom:0;right:0;width:2.4vh;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/2.4vh 2.4vh;box-shadow:0 0 3vh rgba(255,255,255,.35)}
 .finish::before{content:"МӘРЕ 🏁";position:absolute;top:-3.4vh;right:-1vh;font-size:1.8vh;font-weight:800;letter-spacing:.2em;color:#FFD23F;white-space:nowrap}
-.car{position:absolute;left:0;top:0;height:var(--lh);display:flex;align-items:center;will-change:transform;transition:transform .3s linear}
+.car{position:absolute;left:0;top:0;height:var(--lh);display:flex;align-items:center;will-change:transform;transition:transform .14s linear;contain:layout style}
 .car .bd{position:relative;height:calc(var(--lh) * .78);display:flex;align-items:center}
-.car .bd svg{height:100%;width:auto;filter:drop-shadow(0 0 1vh var(--c));animation:vib .16s linear infinite alternate}
+.car .bd svg{height:100%;width:auto}
+.car .bd::after{content:"";position:absolute;left:10%;right:10%;bottom:-8%;height:30%;border-radius:50%;background:var(--c);opacity:.35;filter:blur(.8vh);z-index:-1}
 @keyframes vib{to{transform:translateY(-.12vh)}}
 .car .tr{position:absolute;right:88%;top:50%;height:.5vh;width:14vh;transform:translateY(-50%);background:linear-gradient(90deg,transparent,var(--c));border-radius:1vh;opacity:.75}
-.car .nm{position:absolute;left:calc(100% + .7vw);font-size:calc(var(--lh) * .36);font-weight:800;white-space:nowrap;text-shadow:0 .3vh .8vh rgba(0,0,0,.8)}
+.car .nm{position:absolute;left:calc(100% + .7vw);font-size:calc(var(--lh) * .36);font-weight:800;white-space:nowrap;text-shadow:0 .2vh 0 rgba(0,0,0,.8)}
 .car .nm i{font-style:normal;color:rgba(255,255,255,.55);margin-right:.4vw}
 .car.nl .nm{left:auto;right:calc(100% + .7vw)}
 .car.nl .tr{display:none}
@@ -157,6 +160,11 @@ body[data-ph=countdown] #cd{display:flex}
 .hud button{padding:.8vh 1vw;border-radius:2vh;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:700 1.6vh Montserrat,sans-serif;cursor:pointer}
 .off{position:fixed;left:0;right:0;text-align:center;top:.6vh;z-index:9;font-size:1.6vh;color:rgba(255,255,255,.5)}
 
+/* ═════ лёгкий режим: слабый ТВ — без звёзд, свечения и лишних анимаций ═════ */
+html.lite #sky,html.lite .parade,html.lite .car .bd::after,html.lite .car .tr,html.lite .qr::after,html.lite .qrw::before{display:none}
+html.lite .lanes::after{animation:none}
+html.lite *{text-shadow:none!important;box-shadow:none!important}
+html.lite .pc{animation:none}
 /* ═════ вертикальный экран / телефон ═════ */
 @media (max-aspect-ratio:1/1){
   #lobby{padding:4vh 5vw;overflow:auto}
@@ -264,15 +272,17 @@ const MEDAL = ['🥇', '🥈', '🥉'];
 
 /* ═══ звёзды на фоне (в гонке летят как при скорости) ═══ */
 const sky = $('#sky'), sx = sky.getContext('2d'); let SW, SH; const stars = [];
-function skySize() { SW = sky.width = innerWidth; SH = sky.height = innerHeight; stars.length = 0; for (let i = 0; i < 140; i++) stars.push({ x: Math.random() * SW, y: Math.random() * SH, r: Math.random() * 1.6 + .3, v: Math.random() * .4 + .1, p: Math.random() * 6.3 }); }
+function skySize() { SW = sky.width = innerWidth; SH = sky.height = innerHeight; stars.length = 0; for (let i = 0; i < 70; i++) stars.push({ x: Math.random() * SW, y: Math.random() * SH, r: Math.random() * 1.6 + .3, v: Math.random() * .4 + .1, p: Math.random() * 6.3 }); }
 skySize(); addEventListener('resize', skySize);
+let skyLast = 0;
 (function skyLoop(t) {
+  requestAnimationFrame(skyLoop);
+  if (t - skyLast < 33 || document.documentElement.classList.contains('lite')) return; skyLast = t; // 30 к/с хватает
   sx.clearRect(0, 0, SW, SH); const race = document.body.dataset.ph === 'race';
   for (const s of stars) {
-    if (race) { s.x -= s.v * 14; if (s.x < -20) { s.x = SW + 10; s.y = Math.random() * SH; } sx.globalAlpha = .5; sx.strokeStyle = '#fff'; sx.lineWidth = s.r; sx.beginPath(); sx.moveTo(s.x, s.y); sx.lineTo(s.x + s.v * 60, s.y); sx.stroke(); }
+    if (race) { s.x -= s.v * 28; if (s.x < -20) { s.x = SW + 10; s.y = Math.random() * SH; } sx.globalAlpha = .5; sx.strokeStyle = '#fff'; sx.lineWidth = s.r; sx.beginPath(); sx.moveTo(s.x, s.y); sx.lineTo(s.x + s.v * 60, s.y); sx.stroke(); }
     else { s.y += s.v; if (s.y > SH) { s.y = -4; s.x = Math.random() * SW; } sx.globalAlpha = .35 + .4 * Math.sin(t / 900 + s.p); sx.fillStyle = '#fff'; sx.beginPath(); sx.arc(s.x + Math.sin(t / 2000 + s.p) * 6, s.y, s.r, 0, 6.28); sx.fill(); }
   }
-  requestAnimationFrame(skyLoop);
 })(0);
 
 /* ═══ звук: синтез в браузере, без файлов — музыка лобби, бит гонки, огни, финиши, фанфары ═══ */
@@ -286,11 +296,12 @@ function tone(f, d, type = 'square', vol = .15, when = 0, slide = 0) {
   o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g).connect(master); o.start(t); o.stop(t + d + .03);
 }
+let NB = null; // один буфер белого шума на всё — не создаём новый на каждый «тсс» хай-хэта
 function noise(d, vol = .2, when = 0, hp = 6000) {
-  if (!AC) return; const t = AC.currentTime + when, b = AC.createBuffer(1, AC.sampleRate * d, AC.sampleRate), ch = b.getChannelData(0);
-  for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  if (!AC) return; const t = AC.currentTime + when;
+  if (!NB) { NB = AC.createBuffer(1, AC.sampleRate * 1.5, AC.sampleRate); const ch = NB.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
   const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'highpass'; f.frequency.value = hp;
-  s.buffer = b; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(f).connect(g).connect(master); s.start(t);
+  s.buffer = NB; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(f).connect(g).connect(master); s.start(t, Math.random(), d + .05);
 }
 const kick = w => { tone(150, .22, 'sine', .55, w, 45); };
 const SFX = {
@@ -340,6 +351,18 @@ audioInit(); fsEnter();
 setTimeout(() => { if (!fsOn() || !AC || AC.state !== 'running') $('#boot').classList.add('on'); }, 800);
 document.addEventListener('fullscreenchange', () => { if (fsOn() && AC && AC.state === 'running') $('#boot').classList.remove('on'); });
 if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
+
+/* ═══ слабый ТВ? меряем кадры 3 с; если меньше 32/с — лёгкий режим. ?lite=1 — включить сразу, ?lite=0 — никогда ═══ */
+(function fpsProbe() {
+  const q = new URLSearchParams(location.search).get('lite'), H = document.documentElement;
+  if (q === '1') return H.classList.add('lite'); if (q === '0') return;
+  let n = 0, t0 = 0, k = 0;
+  function f(t) { if (!t0) t0 = t; n++; if (t - t0 < 3000) return requestAnimationFrame(f);
+    const fps = n * 1000 / (t - t0); if (fps < 32) H.classList.add('lite');
+    else if (++k < 20) { n = 0; t0 = 0; setTimeout(() => requestAnimationFrame(f), 15000); } // перепроверяем время от времени (в гонке нагрузка выше)
+  }
+  requestAnimationFrame(f);
+})();
 
 /* ═══ лобби: парад машинок ═══ */
 (function parade() {
@@ -441,7 +464,7 @@ let confId = 0;
 function celebrate() {
   const my = ++confId, c = $('#fx'), x = c.getContext('2d'), W = c.width = innerWidth, H = c.height = innerHeight, P = [];
   const cols = ['#FF4FD8', '#FFD23F', '#3DDCFF', '#3DDC97', '#fff', '#B66DFF'];
-  for (let i = 0; i < 220; i++) P.push({ k: 'c', x: Math.random() * W, y: -Math.random() * H, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, r: Math.random() * 6, vr: (Math.random() - .5) * .3, w: 8 + Math.random() * 8, h: 10 + Math.random() * 10, c: cols[i % cols.length] });
+  for (let i = 0, N = document.documentElement.classList.contains('lite') ? 70 : 160; i < N; i++) P.push({ k: 'c', x: Math.random() * W, y: -Math.random() * H, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, r: Math.random() * 6, vr: (Math.random() - .5) * .3, w: 8 + Math.random() * 8, h: 10 + Math.random() * 10, c: cols[i % cols.length] });
   const bursts = []; let nb = 0;
   const t0 = performance.now();
   (function f(t) {
