@@ -1680,7 +1680,7 @@ html.ny .pop .nyfw1{left:14vw;top:8vh}html.ny .pop .nyfw2{right:13vw;top:14vh;an
 html.lite.ny .pop .nyfw1,html.lite.ny .pop .nyfw2,html.lite.ny .pop .nyfw3,html.lite.ny #fsAsk .okb{animation:none}
 
 /* 🎄 шапка: единая сетка — все карточки одной высоты и формы, адаптивно */
-html.ny .hd{display:grid!important;grid-template-columns:auto repeat(4,minmax(0,1fr)) minmax(0,1.32fr) minmax(0,.78fr);gap:.75em;align-items:stretch;height:6.6em;margin-bottom:.2em}
+html.ny .hd{display:grid!important;grid-template-columns:auto repeat(3,minmax(0,1fr)) repeat(2,minmax(0,1.22fr)) minmax(0,.78fr);gap:.75em;align-items:stretch;height:6.6em;margin-bottom:.2em}
 html.ny .hd>*{min-width:0}
 html.ny .hd .slw{display:flex;align-items:center;justify-content:center;position:relative;padding:0 .4em}
 html.ny .pz,html.ny.neo3 .stat,html.ny.neo3 .stat.kp,html.ny.neo3 .stat.kb,html.ny.neo3 .clock{height:auto!important;min-height:0;min-width:0!important;width:auto!important;margin:0!important;align-self:stretch!important;border-radius:1.15em!important;box-sizing:border-box}
@@ -1850,13 +1850,13 @@ function fcLine(T) {
   const pp = T.plan ? Math.round(f / T.plan * 100) : 0;
   return `<div class="fc ${T.plan ? (pp >= 100 ? 'ok' : 'lo') : ''}">📈 Прогноз: <b class="num">${short(f)} ₸</b>${T.plan ? ` · ${pp}% плана` : ''}</div>`;
 }
-/* прогноз кассы на конец дня: касса ÷ прошедшая доля рабочего дня (10:00–20:00, Алматы) */
-const WORK_H = [10, 20];
+/* прогноз кассы на конец дня: касса ÷ прошедшая доля рабочего дня (10:00–21:00, Алматы) */
+const WORK_H = [10, 21];
 function fcDay(T) {
   const P = D.period || {}; if (!T.daySum) return '';
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Almaty', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
   const h = +p.hour + +p.minute / 60, part = (h - WORK_H[0]) / (WORK_H[1] - WORK_H[0]);
-  if (part < 0.1 || part >= 1) return ''; // в первый час прогноз неточный, после 20:00 — уже итог
+  if (part < 0.1 || part >= 1) return ''; // в первый час прогноз неточный, после 21:00 — уже итог
   const f = Math.round(T.daySum / part), pp = T.dayPlan ? Math.round(f / T.dayPlan * 100) : 0;
   return `<div class="fc ${T.dayPlan ? (pp >= 100 ? 'ok' : 'lo') : ''}">📈 Прогноз дня: <b class="num">${short(f)} ₸</b>${T.dayPlan ? ` · ${pp}% плана` : ''}</div>`;
 }
