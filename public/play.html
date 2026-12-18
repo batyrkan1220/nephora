@@ -188,7 +188,7 @@ skySize(); addEventListener('resize', skySize);
 (function skyLoop(t) { sx.clearRect(0, 0, SW, SH); const fast = document.body.dataset.s === 'race' ? 6 : 1; for (const s of stars) { s.y += s.v * fast; if (s.y > SH) { s.y = -4; s.x = Math.random() * SW; } sx.globalAlpha = .3 + .4 * Math.sin(t / 900 + s.p); sx.fillStyle = '#fff'; sx.beginPath(); sx.arc(s.x, s.y, s.r, 0, 6.28); sx.fill(); } requestAnimationFrame(skyLoop); })(0);
 
 let tok = localStorage.getItem('gtok') || '', S = null, off = 0, es = null, me = null;
-let serverTaps = 0, pending = 0, sending = false, lastCd = -1, lastPlace = 0, celebrated = false;
+let serverTaps = 0, pending = 0, sending = false, lastCd = -1, lastPlace = 0, celebrated = false, round = -1;
 const tapTimes = [];
 $('#name').value = localStorage.getItem('gname') || '';
 
@@ -233,12 +233,15 @@ function listen() {
 }
 function render() {
   if (S.ph === 'gone') { es && es.close(); tok = ''; localStorage.removeItem('gtok'); show('join'); return; }
+  // новый раунд (в т.ч. «Новый старт» прямо с итогов, без лобби) — сбрасываем всё прошлое
+  if (S.r !== round) { round = S.r; serverTaps = 0; pending = 0; lastPlace = 0; celebrated = false; tapTimes.length = 0; $('#cr').innerHTML = ''; $('#place').textContent = '–'; $('#taps').textContent = '0'; }
   const prevKey = me ? me.car + me.color + me.name : '';
   me = S.me; document.body.style.setProperty('--c', me.color);
   if (S.ph === 'lobby') { serverTaps = 0; pending = 0; lastPlace = 0; celebrated = false; $('#cr').innerHTML = '';
     show('wait'); if (prevKey !== me.car + me.color + me.name || !$('#stage').innerHTML) paintGarage(); $('#nW').textContent = S.n; return; }
   if (S.ph === 'countdown') { show('cd'); return; }
   if (S.ph === 'race' && !S.fin) { serverTaps = Math.max(serverTaps, S.taps); show('race'); hud(); return; }
+  if (S.ph === 'race' || S.ph === 'results') serverTaps = S.taps;
   show('done');
   $('#dPlace').textContent = S.place || '–';
   $('#cup').textContent = S.place === 1 ? '🏆' : S.place === 2 ? '🥈' : S.place === 3 ? '🥉' : '🏁';
