@@ -89,12 +89,27 @@ input::placeholder{color:rgba(255,255,255,.4)}
 .left{margin-top:8px;font-size:13px;font-weight:700;color:rgba(255,255,255,.65)}
 .left b{color:#fff}
 #tapzone{position:relative;flex:1;width:100%;min-height:0;display:grid;place-items:center;touch-action:none}
-#tap{position:relative;width:min(76vw,46dvh,340px);aspect-ratio:1;border-radius:50%;border:0;color:#1A1036;font:900 clamp(34px,11vw,46px) Montserrat,sans-serif;letter-spacing:.04em;
+#tap{position:relative;width:100%;aspect-ratio:1;border-radius:50%;border:0;color:#1A1036;font:900 clamp(34px,11vw,46px) Montserrat,sans-serif;letter-spacing:.04em;
   background:radial-gradient(circle at 35% 28%,#FFF8D6,#FFD23F 38%,#FF8A3D 100%);box-shadow:0 0 0 10px rgba(255,210,63,.14),0 0 60px rgba(255,170,60,.55),inset 0 -14px 26px rgba(180,60,0,.35),inset 0 8px 14px rgba(255,255,255,.5);touch-action:none;transition:transform .05s}
 #tap::before{content:"";position:absolute;inset:-22px;border-radius:50%;border:3px solid rgba(255,210,63,.5);animation:halo 1.4s ease-out infinite}
 @keyframes halo{from{transform:scale(.9);opacity:1}to{transform:scale(1.15);opacity:0}}
 #tap.hit{transform:scale(.92)}
 #tap small{display:block;font-size:12px;font-weight:800;letter-spacing:.24em;margin-top:2px;opacity:.7}
+.tapwrap{position:relative;width:min(80vw,48dvh,360px);aspect-ratio:1;display:grid;place-items:center}
+.tapwrap svg.pr{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);transform:rotate(-90deg);pointer-events:none}
+.tapwrap svg.pr circle{fill:none;stroke-width:7}
+.tapwrap svg.pr .bg{stroke:rgba(255,255,255,.08)}
+.tapwrap svg.pr .fg{stroke:url(#prg);stroke-linecap:round;transition:stroke-dashoffset .12s linear;filter:drop-shadow(0 0 6px rgba(255,210,63,.7))}
+.top3{width:100%;max-width:440px;display:flex;gap:6px;margin-top:8px}
+.top3 div{flex:1;min-width:0;display:flex;align-items:center;gap:5px;padding:7px 8px;border-radius:12px;font-size:12.5px;font-weight:800}
+.top3 div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top3 div.me{border-color:#FFD23F;background:rgba(255,210,63,.14)}
+.dtop{width:100%;max-width:340px;margin-top:16px;padding:6px 14px;border-radius:18px;text-align:left}
+.dtop div{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:15px;font-weight:800;border-bottom:1px solid rgba(255,255,255,.07)}
+.dtop div:last-child{border-bottom:0}
+.dtop div span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtop div em{font-style:normal;font-size:13px;color:rgba(255,255,255,.6)}
+.dtop div.me span{color:#FFD23F}
 .rip{position:absolute;width:40px;height:40px;margin:-20px;border-radius:50%;border:3px solid rgba(255,210,63,.9);pointer-events:none;animation:rip .5s ease-out forwards}
 @keyframes rip{to{transform:scale(4);opacity:0}}
 .plus{position:absolute;margin:-12px 0 0 -10px;font-weight:900;font-size:20px;color:#FFD23F;pointer-events:none;animation:plus .6s ease-out forwards;text-shadow:0 0 8px rgba(255,170,60,.8)}
@@ -155,7 +170,11 @@ input::placeholder{color:rgba(255,255,255,.4)}
   </div>
   <div class="road" id="road"><div class="fill" id="fill"></div><div class="cr" id="cr"></div></div>
   <div class="left" id="left"></div>
-  <div id="tapzone"><button id="tap" type="button">БАС!<small>ЖЫЛДАМ!</small></button></div>
+  <div class="top3" id="top3"></div>
+  <div id="tapzone"><div class="tapwrap">
+    <svg class="pr" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="prg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF4FD8"/><stop offset=".5" stop-color="#FFD23F"/><stop offset="1" stop-color="#3DDCFF"/></linearGradient></defs><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="prc" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
+    <button id="tap" type="button">БАС!<small>ЖЫЛДАМ!</small></button>
+  </div></div>
 </section>
 
 <section class="scr" id="done">
@@ -164,6 +183,7 @@ input::placeholder{color:rgba(255,255,255,.4)}
   <div class="big neon" id="dPlace">–</div>
   <div class="orn">ОРЫН</div>
   <div class="tm glass" id="dTime"></div>
+  <div class="dtop glass" id="dTop" hidden></div>
   <div class="tip" id="dTip">Нәтижелер экранда шығады.</div>
 </section>
 
@@ -172,6 +192,7 @@ input::placeholder{color:rgba(255,255,255,.4)}
 
 <script>
 const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const COLORS = ['#FF3B6B', '#FFD23F', '#3DDC97', '#3BA7FF', '#B66DFF', '#FF8A3D', '#29E3E3', '#FF6FD8', '#9BE15D', '#F2F2F2', '#FF5252', '#7C8CFF'];
 const CARS = [
   c => `<svg viewBox="0 0 64 26"><path d="M4 18c0-3 2-5 6-6l8-6c2-1.5 4-2 7-2h12c3 0 5 1 7 3l5 5c5 .6 9 2 10 5v3c0 1-1 2-2 2H6c-1 0-2-1-2-2z" fill="${c}"/><path d="M21 7.5h9v5H15zM33 7.5h6c1.6 0 2.6.6 3.6 1.6l3 3.4H33z" fill="#0B0826" opacity=".75"/><circle cx="16" cy="21" r="4.6" fill="#111"/><circle cx="16" cy="21" r="2" fill="#bbb"/><circle cx="49" cy="21" r="4.6" fill="#111"/><circle cx="49" cy="21" r="2" fill="#bbb"/><rect x="58" y="14" width="4" height="2.4" rx="1" fill="#FFF6B0"/></svg>`,
@@ -246,7 +267,7 @@ setInterval(async () => {
 function render() {
   if (S.ph === 'gone') { es && es.close(); tok = ''; localStorage.removeItem('gtok'); show('join'); return; }
   // новый раунд (в т.ч. «Новый старт» прямо с итогов, без лобби) — сбрасываем всё прошлое
-  if (S.r !== round) { round = S.r; serverTaps = 0; pending = 0; lastPlace = 0; celebrated = false; tapTimes.length = 0; $('#cr').innerHTML = ''; $('#place').textContent = '–'; $('#taps').textContent = '0'; }
+  if (S.r !== round) { round = S.r; serverTaps = 0; pending = 0; inflight = null; bInit = false; lastPlace = 0; celebrated = false; tapTimes.length = 0; $('#cr').innerHTML = ''; $('#place').textContent = '–'; $('#taps').textContent = '0'; }
   const prevKey = me ? me.car + me.color + me.name : '';
   me = S.me; document.body.style.setProperty('--c', me.color);
   if (S.ph === 'lobby') { serverTaps = 0; pending = 0; lastPlace = 0; celebrated = false; $('#cr').innerHTML = '';
@@ -260,10 +281,14 @@ function render() {
   $('#dTitle').textContent = S.fin ? 'МӘРЕ!' : 'ЖАРЫС АЯҚТАЛДЫ';
   $('#dTime').textContent = S.fin ? '⏱ ' + (S.fin / 1000).toFixed(1) + ' секунд' : Math.round(S.taps / S.goal * 100) + '% жол жүрдіңіз';
   $('#dTip').textContent = S.ph === 'results' ? 'Нәтижелер экранда! Келесі айналымды күтіңіз.' : 'Басқалар мәреге жетіп жатыр… Нәтижелер экранда шығады.';
+  const dt = $('#dTop'); if (S.top && S.top.length) { dt.hidden = false; dt.innerHTML = S.top.map((q, i) => `<div class="${q[0] === me.name ? 'me' : ''}">${['🥇', '🥈', '🥉'][i]} <span>${esc(q[0])}</span><em>${q[4] ? (q[4] / 1000).toFixed(1) + ' с' : Math.round(q[3] / S.goal * 100) + '%'}</em></div>`).join(''); } else dt.hidden = true;
   if (!celebrated && S.fin) { celebrated = true; confetti(S.place <= 3 ? 220 : 90); if (navigator.vibrate) navigator.vibrate([60, 40, 120]); }
 }
 function hud() {
-  const t = Math.min(S.goal, serverTaps + pending), k = t / S.goal;
+  const t = shown(), k = t / S.goal;
+  $('#prc').style.strokeDashoffset = 289 * (1 - k);
+  const tp = (S.top || []).map((q, i) => `<div class="glass${q[0] === me.name ? ' me' : ''}">${['🥇', '🥈', '🥉'][i]} <span>${esc(q[0])}</span></div>`).join('');
+  if ($('#top3').innerHTML !== tp) $('#top3').innerHTML = tp;
   $('#taps').textContent = t;
   const pl = $('#place'); if (S.place && S.place !== lastPlace) { if (lastPlace && S.place < lastPlace) { pl.classList.remove('up'); void pl.offsetWidth; pl.classList.add('up'); } lastPlace = S.place; pl.textContent = S.place; }
   $('#fill').style.width = (k * 100) + '%';
@@ -284,27 +309,48 @@ setInterval(() => { const now = performance.now(); while (tapTimes.length && now
   requestAnimationFrame(loop);
 })();
 
-/* нажатия: каждое касание пальцем = 1, отправляем пачкой раз в 200 мс */
+/* ═══ нажатия: каждое касание пальцем = 1 ═══
+   Надёжная доставка: пачки с номером (seq). Пока сервер не подтвердил пачку — повторяем её с тем же номером
+   (сервер не засчитает дважды). Запрос с таймаутом — зависший интернет не «замораживает» отправку.
+   Ограничение 30/с как на сервере — счётчик на телефоне всегда совпадает с сервером. */
+const SID = Math.random().toString(36).slice(2, 12);
+const RATE = 30, BURST = 36;
+let seq = 0, inflight = null, bucket = 6, bAt = 0;
+let bInit = false;
+function allow() {
+  const t = performance.now();
+  // первое нажатие раунда — та же стартовая квота, что и на сервере (6 + до 0.4 с набежавшего)
+  if (!bInit) { bInit = true; bucket = 6; bAt = t - Math.max(0, Math.min(400, Date.now() + off - S.startAt)); }
+  bucket = Math.min(BURST, bucket + (t - bAt) / 1000 * RATE); bAt = t; if (bucket >= 1) { bucket--; return true; } return false;
+}
+const shown = () => Math.min(S ? S.goal : 0, serverTaps + (inflight ? inflight.n : 0) + pending);
 const zone = $('#tapzone'), btn = $('#tap');
+function canTap() { return S && !S.fin && (S.ph === 'race' || (S.ph === 'countdown' && Date.now() + off >= S.startAt)); }
 function hit(x, y) {
-  if (!S || (S.ph !== 'race' && !(S.ph === 'countdown' && Date.now() + off >= S.startAt)) || S.fin) return;
-  if (serverTaps + pending >= S.goal) return;
+  if (!canTap() || shown() >= S.goal || !allow()) return;
   pending++; tapTimes.push(performance.now()); hud();
   btn.classList.add('hit'); clearTimeout(hit.t); hit.t = setTimeout(() => btn.classList.remove('hit'), 55);
   if (navigator.vibrate) navigator.vibrate(6);
-  const r = document.createElement('div');
-  if (Math.random() < .5) { r.className = 'rip'; } else { r.className = 'plus'; r.textContent = '+1'; }
-  r.style.left = x + 'px'; r.style.top = y + 'px'; zone.appendChild(r); setTimeout(() => r.remove(), 620);
+  if (zone.childElementCount < 14) { const r = document.createElement('div');
+    if (Math.random() < .5) r.className = 'rip'; else { r.className = 'plus'; r.textContent = '+1'; }
+    r.style.left = x + 'px'; r.style.top = y + 'px'; zone.appendChild(r); setTimeout(() => r.remove(), 620); }
 }
 zone.addEventListener('touchstart', e => { e.preventDefault(); const b = zone.getBoundingClientRect(); for (const t of e.changedTouches) hit(t.clientX - b.left, t.clientY - b.top); }, { passive: false });
 zone.addEventListener('mousedown', e => { const b = zone.getBoundingClientRect(); hit(e.clientX - b.left, e.clientY - b.top); });
-setInterval(async () => {
-  if (!pending || sending || !tok) return;
-  const n = pending; pending = 0; sending = true;
-  try { const r = await api('/api/game/tap', { t: tok, n }); if (typeof r.taps === 'number') serverTaps = r.taps; }
-  catch { pending += n; }
-  sending = false; if (S && S.ph === 'race') hud();
-}, 200);
+async function sendBatch(bt) {
+  bt.sentAt = Date.now(); const ac = new AbortController(), to = setTimeout(() => ac.abort(), 2500);
+  try {
+    const r = await fetch('/api/game/tap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: tok, n: bt.n, seq: bt.seq, sid: SID }), signal: ac.signal }).then(r => r.json());
+    if (r.error === 'gone') { inflight = null; return; }
+    if (inflight === bt) { if (typeof r.taps === 'number') serverTaps = r.taps; inflight = null; $('#conn').textContent = ''; }
+  } catch { bt.sentAt = 0; $('#conn').textContent = 'Интернет баяу… басуларыңыз сақталып тұр'; }
+  finally { clearTimeout(to); if (S && S.ph === 'race') hud(); }
+}
+setInterval(() => {
+  if (!tok) return;
+  if (inflight) { if (!inflight.busy && Date.now() - inflight.sentAt > 700) { inflight.busy = true; sendBatch(inflight).finally(() => { if (inflight) inflight.busy = false; }); } return; }
+  if (pending > 0) { inflight = { seq: ++seq, n: pending, sentAt: 0, busy: true }; pending = 0; sendBatch(inflight).finally(() => { if (inflight) inflight.busy = false; }); }
+}, 120);
 document.addEventListener('gesturestart', e => e.preventDefault());
 
 /* конфетти на финише */
@@ -318,6 +364,9 @@ function confetti(N) {
     if (e < 3.8) requestAnimationFrame(f); else x.clearRect(0, 0, W, H); })(t0);
 }
 
+document.addEventListener('visibilitychange', () => { if (!document.hidden && tok && (!es || es.readyState === 2)) listen(); });
+let wl = null; async function keepAwake() { try { if (navigator.wakeLock && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => wl = null); } } catch {} }
+['touchstart', 'click'].forEach(ev => document.addEventListener(ev, keepAwake, { passive: true }));
 if (tok) listen(); else show('join');
 </script>
 </body>
