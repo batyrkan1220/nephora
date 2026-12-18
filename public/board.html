@@ -1678,6 +1678,28 @@ html.ny .pop .pl,html.ny.neo .pop .pl{font-size:2.1vh;padding:.9vh 2.4vh;margin-
 html.ny .pop .nyfw1,html.ny .pop .nyfw2,html.ny .pop .nyfw3{position:absolute;width:30vh;height:30vh;opacity:.9;animation:nyfwp 2.4s ease-in-out infinite;pointer-events:none}
 html.ny .pop .nyfw1{left:14vw;top:8vh}html.ny .pop .nyfw2{right:13vw;top:14vh;animation-delay:-.8s}html.ny .pop .nyfw3{left:20vw;bottom:6vh;width:22vh;height:22vh;animation-delay:-1.6s}
 html.lite.ny .pop .nyfw1,html.lite.ny .pop .nyfw2,html.lite.ny .pop .nyfw3,html.lite.ny #fsAsk .okb{animation:none}
+
+/* 🎄 шапка: единая сетка — все карточки одной высоты и формы, адаптивно */
+html.ny .hd{display:grid!important;grid-template-columns:auto repeat(4,minmax(0,1fr)) minmax(0,1.32fr) minmax(0,.78fr);gap:.75em;align-items:stretch;height:6.6em;margin-bottom:.2em}
+html.ny .hd>*{min-width:0}
+html.ny .hd .slw{display:flex;align-items:center;justify-content:center;position:relative;padding:0 .4em}
+html.ny .pz,html.ny.neo3 .stat,html.ny.neo3 .stat.kp,html.ny.neo3 .stat.kb,html.ny.neo3 .clock{height:auto!important;min-height:0;min-width:0!important;width:auto!important;margin:0!important;align-self:stretch!important;border-radius:1.15em!important;box-sizing:border-box}
+html.ny .pz{display:flex;align-items:center;gap:.65em;padding:.5em .8em .5em .65em!important}
+html.ny .pzi,html.ny .pzi img{height:4.3em}html.ny .pzi img{width:4.3em}html.ny .pzi.n3 img{width:3em;height:3em}
+html.ny .pzh b{font-size:1.75em}
+html.ny .pz .pzm{font-size:.84em!important;line-height:1.2;-webkit-line-clamp:2}
+html.ny .pzr{flex:none;width:1.8em;height:1.8em;font-size:.95em}
+html.ny.neo3 .stat,html.ny.neo3 .stat.kp,html.ny.neo3 .stat.kb{display:flex!important;flex-direction:column;justify-content:center;padding:.5em 1em!important;gap:.1em}
+html.ny.neo3 .stat small{font-size:.8em!important;line-height:1.2;letter-spacing:.01em}
+html.ny.neo3 .stat b,html.ny.neo3 .stat b.num{font-size:1.85em!important;line-height:1.1}
+html.ny .stat.kp b{overflow:visible;text-overflow:clip}
+html.ny.neo3 .stat .pb{margin-top:.25em}
+html.ny.neo3 .stat .fc{font-size:.66em!important;margin-top:.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ny.neo3 .clock{display:flex!important;flex-direction:column;justify-content:center;align-items:center;padding:.4em .5em!important;font-size:1.6em!important}
+html.ny.neo3 .clock .cdate{font-size:.5em;margin-bottom:.1em}
+html.ny.neo3 .stat .fc b,html.ny.neo3 .stat .pb b,html.ny.neo3 .stat .pb *{font-size:1em!important}
+html.ny .pzh b{font-size:1.6em}html.ny .pzi.n3 img{width:2.6em;height:2.6em}html.ny .pzi.n3 img+img{margin-left:-1em}html.ny .pzx{flex:1;min-width:0}html.ny .pzh{overflow:hidden}
+html.ny.neo3 .clock b{font-size:1em}
 /* 🇰🇿 кнопка «Тест продажа» на праздничном экране */
 html.kz .kzv .kztb{position:absolute;left:2vw;bottom:4vh;z-index:3;pointer-events:auto;font-size:1.7vh;padding:1vh 1.1vw;border-radius:1.6vh;background:linear-gradient(180deg,#FFF0A8,#FEC50C 55%,#E0A000);color:#00344a;border:1px solid #fff3c4;box-shadow:0 0 2.4vh rgba(254,197,12,.6)}
 </style>
