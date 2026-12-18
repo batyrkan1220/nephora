@@ -2305,7 +2305,7 @@ const queue = []; let showing = false;
 function popup(e) { queue.push(e); if (!showing) next(); }
 /* 🎄 пролёт саней: только в новогоднем дизайне */
 function nyFly(host, top, sec) {
-  if (!document.documentElement.classList.contains('ny')) return;
+  return; // Аяз ата на санях отключён по просьбе
   let sp = ''; for (let i = 0; i < 9; i++) sp += `<s style="--x:${(95 + Math.random() * 40).toFixed(0)}%;--y:${(40 + Math.random() * 40).toFixed(0)}%;--z:${(4 + Math.random() * 6).toFixed(0)}px;--l:${(Math.random() * 1.6).toFixed(2)}s"></s>`;
   const f = document.createElement('div'); f.className = 'nyfly'; f.style.setProperty('--t', top || '7vh'); f.style.setProperty('--fd', (sec || 9) + 's');
   f.innerHTML = '<b></b><i></i>' + sp; host.appendChild(f);
@@ -2314,7 +2314,7 @@ function nyFly(host, top, sec) {
 (() => { let dir = 0;
   const fly = () => {
     const H = document.documentElement;
-    if (H.classList.contains('ny') && !H.classList.contains('popping') && !document.hidden) {
+    if (false && H.classList.contains('ny') && !H.classList.contains('popping') && !document.hidden) {
       const f = document.createElement('div'); f.className = 'nyidle' + (dir % 2 ? ' lr' : '');
       const tops = ['18vh', '46vh', '72vh']; f.style.setProperty('--t', tops[Math.floor(dir / 2) % tops.length]);
       let sp = ''; for (let i = 0; i < 7; i++) sp += `<s style="--x:${(95 + Math.random() * 40).toFixed(0)}%;--y:${(40 + Math.random() * 40).toFixed(0)}%;--z:${(3 + Math.random() * 5).toFixed(0)}px;--l:${(Math.random() * 1.6).toFixed(2)}s"></s>`;
