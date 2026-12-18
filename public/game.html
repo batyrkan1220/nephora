@@ -234,7 +234,8 @@ function render() {
 function onPhase(ph, prev) {
   if (ph === 'race') { lanesEls.clear(); slots.clear(); $('#lanes').innerHTML = ''; beep(1046, .5, 'square', .18); }
   if (ph === 'results') { renderResults(); fanfare(); confetti(); }
-  if (ph === 'lobby') { lobbySeen.clear(); $('#grid').innerHTML = ''; }
+  if (ph !== 'results') confId++; // новый раунд — конфетти с итогов убираем
+  if (ph === 'lobby') { lobbySeen.clear(); $('#grid').innerHTML = ''; delete $('#grid').dataset.ids; } // перерисовать всех заново
 }
 function renderLobby() {
   $('#nPl').textContent = S.n;
@@ -293,7 +294,9 @@ function renderResults() {
 }
 
 /* конфетти на итогах */
+let confId = 0;
 function confetti() {
+  const my = ++confId;
   const c = $('#confetti'), x = c.getContext('2d'), W = c.width = innerWidth, H = c.height = innerHeight, P = [];
   const cols = ['#FF4FD8', '#FFD23F', '#3DDCFF', '#3DDC97', '#fff', '#B66DFF'];
   for (let i = 0; i < 260; i++) P.push({ x: Math.random() * W, y: -Math.random() * H, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, r: Math.random() * 6, vr: (Math.random() - .5) * .3, w: 8 + Math.random() * 8, h: 10 + Math.random() * 10, c: cols[i % cols.length] });
@@ -301,13 +304,17 @@ function confetti() {
   (function f(t) { const e = (t - t0) / 1000; x.clearRect(0, 0, W, H);
     for (const p of P) { p.x += p.vx; p.y += p.vy; p.r += p.vr; if (p.y > H + 20 && e < 5) { p.y = -20; p.x = Math.random() * W; }
       x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.globalAlpha = Math.max(0, 1 - Math.max(0, e - 6) / 2); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2 * Math.abs(Math.cos(e * 5 + p.r)), p.w, p.h * Math.abs(Math.cos(e * 5 + p.r)) + 1); x.restore(); }
-    if (e < 8) requestAnimationFrame(f); else x.clearRect(0, 0, W, H); })(t0);
+    if (e < 8 && my === confId) requestAnimationFrame(f); else x.clearRect(0, 0, W, H); })(t0);
 }
 
 /* поток состояния */
+let lastMsg = Date.now(), lastSse = Date.now(), polling = false;
+function onState(d) { lastMsg = Date.now(); off = d.now - Date.now(); S = d; render(); $('#conn').textContent = ''; }
+// запасной канал, если поток молчит
+setInterval(async () => { if (polling || Date.now() - lastSse < 2500) return; polling = true; try { onState(await fetch('/api/game/poll', { cache: 'no-store' }).then(r => r.json())); } catch {} polling = false; }, 700);
 function connect() {
   const es = new EventSource('/api/game/screen');
-  es.onmessage = e => { const d = JSON.parse(e.data); off = d.now - Date.now(); S = d; render(); $('#conn').textContent = ''; };
+  es.onmessage = e => { lastSse = Date.now(); onState(JSON.parse(e.data)); };
   es.onerror = () => { $('#conn').textContent = 'Байланыс қалпына келуде…'; };
 }
 connect();

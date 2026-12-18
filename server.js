@@ -667,6 +667,7 @@ async function handle(req, res) {
   }
   if (p === '/api/game/screen') return game.streamScreen(req, res);
   if (p === '/api/game/me') return game.streamPhone(req, res, url.searchParams.get('t') || '');
+  if (p === '/api/game/poll') return send(res, 200, url.searchParams.get('t') ? game.pollPhone(url.searchParams.get('t')) : game.pollScreen());
   if (p === '/api/game/join' && req.method === 'POST') { let b = {}; try { b = JSON.parse(await readBody(req, 2e3) || '{}'); } catch {} return send(res, 200, game.join(b.name, b.token)); }
   if (p === '/api/game/style' && req.method === 'POST') { let b = {}; try { b = JSON.parse(await readBody(req, 500) || '{}'); } catch {} return send(res, 200, game.style(String(b.t || ''), b.car, b.color)); }
   if (p === '/api/game/tap' && req.method === 'POST') { let b = {}; try { b = JSON.parse(await readBody(req, 500) || '{}'); } catch {} return send(res, 200, game.tap(String(b.t || ''), b.n)); }
@@ -1500,6 +1501,7 @@ async function handle(req, res) {
   }
   await store.set('config', cfg);
   loadSnap();
+  await game.attach(store).catch(e => console.error('game: attach failed', e.message));
   http.createServer((req, res) => handle(req, res).catch(e => {
     console.error(e); if (!res.headersSent) send(res, 500, { error: String(e.message || e) });
   })).listen(PORT, () => console.log('Leaderboard on :' + PORT));

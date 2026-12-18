@@ -201,7 +201,8 @@ async function join() {
   try {
     const r = await api('/api/game/join', { name, token: tok });
     if (r.error) { $('#err').textContent = r.error; return; }
-    tok = r.token; me = r.me; localStorage.setItem('gtok', tok); localStorage.setItem('gname', name); $('#name').blur(); listen();
+    tok = r.token; me = r.me; localStorage.setItem('gtok', tok); localStorage.setItem('gname', name); $('#name').blur();
+    paintGarage(); show('wait'); listen(); // сразу на экран ожидания, не дожидаясь потока
   } catch { $('#err').textContent = 'Байланыс жоқ, қайталап көріңіз'; }
   finally { $('#go').disabled = false; }
 }
@@ -228,9 +229,19 @@ $('#colors').onclick = e => { const b = e.target.closest('[data-col]'); if (b) s
 function listen() {
   if (es) es.close();
   es = new EventSource('/api/game/me?t=' + encodeURIComponent(tok));
-  es.onmessage = e => { const d = JSON.parse(e.data); if (d.now) off = d.now - Date.now(); S = d; $('#conn').textContent = ''; render(); };
+  es.onmessage = e => { lastSse = Date.now(); onState(JSON.parse(e.data)); };
   es.onerror = () => { $('#conn').textContent = 'Байланыс қалпына келуде…'; };
 }
+function onState(d) { lastMsg = Date.now(); if (d.now) off = d.now - Date.now(); S = d; $('#conn').textContent = ''; render(); }
+/* запасной канал: если поток (SSE) молчит > 2.5 с (плохой интернет, прокси оператора) — спрашиваем сервер сами */
+let lastMsg = Date.now(), lastSse = Date.now(), polling = false;
+setInterval(async () => {
+  if (!tok || polling || Date.now() - lastSse < 2500) return; // поток молчит — опрашиваем каждые 0.7 с
+  polling = true;
+  try { const d = await fetch('/api/game/poll?t=' + encodeURIComponent(tok), { cache: 'no-store' }).then(r => r.json()); onState(d); }
+  catch { $('#conn').textContent = 'Байланыс қалпына келуде…'; }
+  polling = false;
+}, 700);
 function render() {
   if (S.ph === 'gone') { es && es.close(); tok = ''; localStorage.removeItem('gtok'); show('join'); return; }
   // новый раунд (в т.ч. «Новый старт» прямо с итогов, без лобби) — сбрасываем всё прошлое
