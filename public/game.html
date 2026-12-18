@@ -91,6 +91,7 @@ body[data-ph=countdown] #cd{display:flex}
 /* ═════ гонка ═════ */
 #race{display:none}
 .top{position:absolute;left:3vw;right:3vw;top:2.6vh;display:flex;align-items:center;gap:2vw}
+.left{font-size:2.2vh;font-weight:800;letter-spacing:.08em;color:rgba(255,255,255,.7);margin-top:.3vh}.left.hot{color:#FF5A6E}
 .timer{font-size:7vh;font-weight:900;font-variant-numeric:tabular-nums;color:#3DDC97;text-shadow:0 0 2vh rgba(61,220,151,.6);min-width:22vh}
 .ttl{font-size:3vh;font-weight:900;letter-spacing:.2em}
 .ttl small{display:block;margin-top:.6vh;font-size:1.9vh;font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.6)}
@@ -232,7 +233,7 @@ html.lite .pc{animation:none}
 <!-- ═════ гонка ═════ -->
 <section id="race" class="view">
   <div class="top">
-    <div class="timer" id="timer">0:00.0</div>
+    <div class="tbox"><div class="timer" id="timer">0:00.0</div><div class="left" id="leftT"></div></div>
     <div class="ttl">ЖАРЫС <small id="goalTxt"></small></div>
     <div class="podl" id="podl"></div>
     <div class="fin">Мәреде: <b id="finN">0</b> / <span id="allN">0</span></div>
@@ -409,7 +410,7 @@ function renderLobby() {
       n.textContent = k > 0 ? k : 'АЛҒА!'; n.classList.toggle('go', k <= 0); n.classList.remove('anim'); void n.offsetWidth; n.classList.add('anim');
       if (k > 0) SFX.light(); else SFX.go(); }
   }
-  if (S && S.ph === 'race') { const t = Math.max(0, Date.now() + off - S.startAt) / 1000; $('#timer').textContent = Math.floor(t / 60) + ':' + (t % 60).toFixed(1).padStart(4, '0'); }
+  if (S && S.ph === 'race') { const t = Math.max(0, Date.now() + off - S.startAt) / 1000; $('#timer').textContent = Math.floor(t / 60) + ':' + (t % 60).toFixed(1).padStart(4, '0'); const lf = Math.max(0, Math.ceil((S.lim || 90e3) / 1000 - t)), le = $('#leftT'); le.textContent = 'қалды ' + lf + ' с'; le.classList.toggle('hot', lf <= 10); }
   requestAnimationFrame(cdLoop);
 })();
 
@@ -418,7 +419,7 @@ function banner(t) { const b = $('#banner'); b.innerHTML = t; b.classList.add('o
 function renderRace() {
   const track = $('#track'), lanesN = Math.min(20, Math.max(8, S.n)), H = track.clientHeight, W = track.clientWidth, lh = H / lanesN;
   track.style.setProperty('--lh', lh + 'px'); $('#lanes').style.setProperty('--lh', lh + 'px');
-  $('#finN').textContent = S.fin; $('#allN').textContent = S.n; $('#goalTxt').textContent = `${S.goal} рет басу — мәре`;
+  $('#finN').textContent = S.fin; $('#allN').textContent = S.n; $('#goalTxt').textContent = `${S.goal} рет басу — мәре · лимит ${Math.round((S.lim || 90e3) / 1000)} с`;
   $('#shown').textContent = S.n > 20 ? `${S.n} қатысушының алғашқы 20-сы көрсетілуде` : '';
   $('#podl').innerHTML = S.p.slice(0, 3).filter(p => p[4] > 0).map((p, i) => `<div>${MEDAL[i]} <span>${esc(p[1])}</span></div>`).join('');
   // смена лидера — баннер и звук (не чаще раза в 2.5 с)

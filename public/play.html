@@ -78,6 +78,7 @@ input::placeholder{color:rgba(255,255,255,.4)}
 .hud span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.18em;color:rgba(255,255,255,.55)}
 .hud b{display:block;margin-top:2px;font-size:clamp(26px,8vw,34px);line-height:1.05;font-weight:900;font-variant-numeric:tabular-nums}
 .hud .pl b{color:#FFD23F}
+.tleft{margin-top:4px;font-size:13px;font-weight:800;letter-spacing:.06em;color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums}.tleft.hot{color:#FF5A6E}
 .hud .pl b.up{animation:up2 .5s}
 @keyframes up2{40%{transform:scale(1.35);color:#3DDC97}}
 .road{position:relative;width:100%;max-width:440px;height:52px;margin-top:10px;border-radius:26px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid rgba(255,255,255,.08)}
@@ -169,7 +170,7 @@ input::placeholder{color:rgba(255,255,255,.4)}
     <div class="glass"><span>ЖЫЛДАМДЫҚ</span><b id="spd">0</b></div>
   </div>
   <div class="road" id="road"><div class="fill" id="fill"></div><div class="cr" id="cr"></div></div>
-  <div class="left" id="left"></div>
+  <div class="left" id="left"></div><div class="tleft" id="tleft"></div>
   <div class="top3" id="top3"></div>
   <div id="tapzone"><div class="tapwrap">
     <svg class="pr" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="prg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF4FD8"/><stop offset=".5" stop-color="#FFD23F"/><stop offset="1" stop-color="#3DDCFF"/></linearGradient></defs><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="prc" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
@@ -297,7 +298,7 @@ function hud() {
   $('#left').innerHTML = t >= S.goal ? 'Мәре!' : `Мәреге дейін <b>${S.goal - t}</b> рет басу`;
 }
 /* скорость: нажатий за последнюю секунду */
-setInterval(() => { const now = performance.now(); while (tapTimes.length && now - tapTimes[0] > 1000) tapTimes.shift(); if (document.body.dataset.s === 'race') $('#spd').textContent = tapTimes.length; }, 150);
+setInterval(() => { const now = performance.now(); while (tapTimes.length && now - tapTimes[0] > 1000) tapTimes.shift(); if (document.body.dataset.s === 'race') { $('#spd').textContent = tapTimes.length; if (S && S.lim && S.startAt) { const lf = Math.max(0, Math.ceil((S.lim - (Date.now() + off - S.startAt)) / 1000)), e = $('#tleft'); e.textContent = '⏱ қалды ' + lf + ' с'; e.classList.toggle('hot', lf <= 10); } } }, 150);
 
 /* отсчёт по часам сервера */
 (function loop() {

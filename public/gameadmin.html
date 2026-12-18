@@ -35,10 +35,11 @@ body{min-height:100vh;font-family:Montserrat,system-ui,sans-serif;color:#fff;pad
 .start{width:100%;margin-top:16px;padding:22px;border:0;border-radius:20px;font:900 22px Montserrat,sans-serif;letter-spacing:.06em;color:#1A1036;background:linear-gradient(90deg,#FFD23F,#FF9F3D);box-shadow:0 12px 34px rgba(255,170,60,.35);cursor:pointer;transition:transform .1s}
 .start:active{transform:scale(.98)}
 .start:disabled{opacity:.35;cursor:default;box-shadow:none}
-.seg{display:flex;gap:6px;margin-top:14px;padding:5px;border-radius:16px;background:rgba(0,0,0,.25)}
-.seg button{flex:1;padding:11px 4px;border:0;border-radius:12px;background:transparent;color:rgba(255,255,255,.7);font:800 13px Montserrat,sans-serif;cursor:pointer;line-height:1.25}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding:5px;border-radius:16px;background:rgba(0,0,0,.25)}
+.seg button{flex:1 1 calc(50% - 6px);padding:11px 4px;border:0;border-radius:12px;background:transparent;color:rgba(255,255,255,.7);font:800 13px Montserrat,sans-serif;cursor:pointer;line-height:1.25}
 .seg button small{display:block;font-size:10.5px;font-weight:600;opacity:.7}
 .seg button.on{background:#fff;color:#1A1036}
+.lim{margin-top:10px;font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.75);text-align:center}.lim b{color:#FFD23F}
 .seg input{width:72px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font:800 14px Montserrat,sans-serif;text-align:center}
 .cdn{font-size:110px;font-weight:900;line-height:1;background:linear-gradient(90deg,#FF4FD8,#FFD23F,#3DDCFF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .timer{font-size:52px;font-weight:900;color:#3DDC97;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(61,220,151,.5)}
@@ -121,7 +122,9 @@ const CARS = [
 ];
 const car = (t, c) => CARS[t % 4](c);
 const PH = { lobby: 'Сбор игроков', countdown: 'Отсчёт 5-4-3-2-1', race: 'Гонка идёт', results: 'Итоги' };
-const GOALS = [[60, 'Быстро', '~5 с'], [120, 'Норма', '~10 с'], [200, 'Долго', '~15 с']];
+const GOALS = [[60, 'Быстро', '~8 с'], [120, 'Норма', '~15 с'], [200, 'Долго', '~25 с'], [300, 'Марафон', '~40 с']];
+const limS = g => Math.min(180, Math.max(30, Math.round(g / 4) + 15)); // то же правило, что на сервере
+const limTxt = g => `<div class="lim" id="limT">Цель <b>${g} нажатий</b> · лимит времени <b>${limS(g)} с</b><br>Кто не дошёл до финиша за ${limS(g)} с — места по количеству нажатий</div>`;
 let S = null, FULL = [], A = { screens: 0, phones: 0 }, off = 0, goal = +localStorage.getItem('ggoal') || 0, heroKey = '';
 
 async function act(a, body = {}) {
@@ -142,7 +145,7 @@ function hero() {
     if (heroKey === key) return; heroKey = key;
     const g = goal || S.goal;
     h.innerHTML = `<div class="big">${S.n}</div><div class="lbl">ИГРОКОВ ПОДКЛЮЧИЛОСЬ</div>
-      <div class="seg" id="seg">${GOALS.map(([v, t, d]) => `<button data-g="${v}" class="${v === g ? 'on' : ''}">${t}<small>${v} нажатий · ${d}</small></button>`).join('')}</div>
+      <div class="seg" id="seg">${GOALS.map(([v, t, d]) => `<button data-g="${v}" class="${v === g ? 'on' : ''}">${t}<small>${v} нажатий · ${d}<br>лимит ${limS(v)} с</small></button>`).join('')}</div>${limTxt(g)}
       <button class="start" id="go" ${S.n ? '' : 'disabled'}>▶ СТАРТ</button>
       <div class="msg" id="msg">${S.n ? '' : 'Ждём, пока игроки отсканируют QR'}</div>`;
     $('#go').onclick = () => act('start', { goal: goal || S.goal });
@@ -154,8 +157,8 @@ function hero() {
     return;
   }
   if (ph === 'race') {
-    if (heroKey !== 'race') { heroKey = 'race'; h.innerHTML = `<div class="timer" id="tm">0:00.0</div><div class="lbl" id="finT"></div><div class="bars" id="bars"></div><div class="row"><button class="btn stop" id="stop">⏹ Остановить гонку</button></div><div class="msg" id="msg"></div>`; $('#stop').onclick = () => { if (confirm('Остановить гонку и показать итоги сейчас?')) act('stop'); }; }
-    $('#finT').textContent = `НА ФИНИШЕ ${S.fin} ИЗ ${S.n} · ЦЕЛЬ ${S.goal} НАЖАТИЙ`;
+    if (heroKey !== 'race') { heroKey = 'race'; h.innerHTML = `<div class="timer" id="tm">0:00.0</div><div class="lim" id="leftA" style="margin:0 0 8px;font-size:15px"></div><div class="lbl" id="finT"></div><div class="bars" id="bars"></div><div class="row"><button class="btn stop" id="stop">⏹ Остановить гонку</button></div><div class="msg" id="msg"></div>`; $('#stop').onclick = () => { if (confirm('Остановить гонку и показать итоги сейчас?')) act('stop'); }; }
+    $('#finT').textContent = `НА ФИНИШЕ ${S.fin} ИЗ ${S.n} · ЦЕЛЬ ${S.goal} НАЖАТИЙ · ЛИМИТ ${limS(S.goal)} С`;
     $('#bars').innerHTML = S.p.slice(0, 10).map((p, i) => `<div class="bar" style="--c:${p[2]}"><i>${i + 1}</i><div class="nm"><span>${esc(p[1])}${p[5] ? ' 🏁' : ''}</span><div class="tr"><u style="width:${Math.min(100, p[4] / S.goal * 100)}%"></u></div></div><em>${p[5] ? fmt(p[5]) : p[4]}</em></div>`).join('');
     return;
   }
@@ -163,17 +166,17 @@ function hero() {
     const key = 'res' + S.r; if (heroKey === key) return; heroKey = key;
     const t = S.p.slice(0, 3), ord = [1, 0, 2];
     h.innerHTML = `<div class="lbl">ПОБЕДИТЕЛИ</div><div class="podium">${ord.map(i => t[i] ? `<div class="p${i + 1}">${car(t[i][3], t[i][2])}<b>${esc(t[i][1])}</b><small>${t[i][5] ? fmt(t[i][5]) : Math.round(t[i][4] / S.goal * 100) + '%'}</small><s>${i + 1}</s></div>` : '<div></div>').join('')}</div>
-      <div class="seg" id="seg">${GOALS.map(([v, t, d]) => `<button data-g="${v}" class="${v === (goal || S.goal) ? 'on' : ''}">${t}<small>${v} нажатий · ${d}</small></button>`).join('')}</div>
+      <div class="seg" id="seg">${GOALS.map(([v, t, d]) => `<button data-g="${v}" class="${v === (goal || S.goal) ? 'on' : ''}">${t}<small>${v} нажатий · ${d}<br>лимит ${limS(v)} с</small></button>`).join('')}</div>${limTxt(goal || S.goal)}
       <button class="start" id="go">🔁 ЕЩЁ РАУНД · СТАРТ</button>
       <div class="row"><button class="btn" id="lob">⏸ Вернуться к сбору игроков</button></div><div class="msg" id="msg"></div>`;
     $('#go').onclick = () => act('start', { goal: goal || S.goal });
     $('#lob').onclick = () => act('again');
-    $('#seg').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; goal = +b.dataset.g; localStorage.setItem('ggoal', goal); document.querySelectorAll('#seg [data-g]').forEach(x => x.classList.toggle('on', x === b)); act('goal', { goal }); };
+    $('#seg').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; goal = +b.dataset.g; localStorage.setItem('ggoal', goal); document.querySelectorAll('#seg [data-g]').forEach(x => x.classList.toggle('on', x === b)); $('#limT').outerHTML = limTxt(goal); act('goal', { goal }); };
   }
 }
 (function loop() {
   if (S && S.ph === 'countdown' && $('#cdn')) { const k = Math.ceil((S.startAt - (Date.now() + off)) / 1000); $('#cdn').textContent = k > 0 ? k : 'GO'; }
-  if (S && S.ph === 'race' && $('#tm')) { const t = Math.max(0, Date.now() + off - S.startAt) / 1000; $('#tm').textContent = Math.floor(t / 60) + ':' + (t % 60).toFixed(1).padStart(4, '0'); }
+  if (S && S.ph === 'race' && $('#tm')) { const t = Math.max(0, Date.now() + off - S.startAt) / 1000; $('#tm').textContent = Math.floor(t / 60) + ':' + (t % 60).toFixed(1).padStart(4, '0') ; const la = $('#leftA'); if (la) { const lf = Math.max(0, Math.ceil(limS(S.goal) - t)); la.innerHTML = 'осталось <b>' + lf + ' с</b> из ' + limS(S.goal); la.style.color = lf <= 10 ? '#FF5A6E' : ''; } }
   requestAnimationFrame(loop);
 })();
 
