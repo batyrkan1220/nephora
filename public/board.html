@@ -1650,6 +1650,34 @@ html.ny .li .av{box-shadow:0 0 0 1.5px rgba(232,195,114,.8)}
 html.ny.neo3 .scd .ring span{font-weight:900}
 html.ny.neo3 .scd .ring.ok{box-shadow:0 0 1.4em rgba(255,210,122,.45)}
 html.lite.ny .pz::after,html.lite.ny .wsum::after,html.lite.ny .li.first::after{display:none}
+
+/* 🎄 «Нажмите OK» — красно-золотое окно с кнопкой пульта */
+#fsAsk .okb{display:none}
+html.ny #fsAsk{background:radial-gradient(ellipse at 50% 45%,rgba(120,10,24,.55),rgba(30,0,6,.82))}
+html.ny #fsAsk div{position:relative;gap:1.6vh;padding:5vh 7vw 4.4vh;border-radius:3.4vh;background:linear-gradient(165deg,#b51a2e,#7a0c1a);border:2px solid #E8C372;box-shadow:0 0 0 .7vh rgba(232,195,114,.16),0 0 8vh rgba(255,190,90,.35),0 4vh 9vh rgba(20,0,4,.6);color:#fff}
+html.ny #fsAsk div::before{content:"";position:absolute;inset:1vh;border-radius:2.6vh;border:1px solid rgba(255,226,150,.45);pointer-events:none}
+html.ny #fsAsk b{display:none}
+html.ny #fsAsk .okb{display:grid;place-items:center;width:13vh;height:13vh;border-radius:50%;font-style:normal;font-size:4.6vh;font-weight:900;letter-spacing:.04em;color:#5a1408;background:radial-gradient(circle at 35% 30%,#FFF8DC,#F2C65E 50%,#B9801E);box-shadow:0 0 0 .8vh rgba(255,226,150,.25),0 0 4vh rgba(255,200,110,.75),inset 0 -.6vh 1vh rgba(120,70,0,.45);animation:nyok 1.4s ease-in-out infinite}
+@keyframes nyok{0%,100%{transform:scale(1);box-shadow:0 0 0 .8vh rgba(255,226,150,.25),0 0 4vh rgba(255,200,110,.75),inset 0 -.6vh 1vh rgba(120,70,0,.45)}50%{transform:scale(.92);box-shadow:0 0 0 2.2vh rgba(255,226,150,.08),0 0 6vh rgba(255,200,110,.95),inset 0 -.3vh .6vh rgba(120,70,0,.45)}}
+html.ny #fsAsk span{font-size:4.6vh;font-weight:900;color:#FFE9A8;text-shadow:0 .3vh 0 rgba(60,0,8,.6)}
+html.ny #fsAsk small{font-size:2.4vh;color:#ffe7c2}
+/* 🎄 окно «Новая продажа» */
+html.ny .pop,html.ny.neo .pop{background:radial-gradient(ellipse at 50% 42%,rgba(150,18,36,.55),rgba(30,0,6,.88))!important}
+html.ny .pop .card,html.ny.neo .pop .card{width:min(46vw,780px);overflow:visible;padding:7.4vh 3vw 4.4vh;border-radius:3.6vh}
+html.ny .pop .card::before{content:""!important;display:block!important;position:absolute;inset:1.1vh;border-radius:2.8vh;border:1px solid rgba(255,226,150,.5);background:radial-gradient(ellipse 80% 40% at 50% 0%,rgba(255,210,130,.22),transparent 70%);animation:none!important;pointer-events:none}
+html.ny .pop .kzpt{position:absolute;left:50%;top:-2.6vh;transform:translateX(-50%);margin:0!important;width:42vh;padding:1.5vh 0 1.7vh;font-size:2.4vh!important;letter-spacing:.26em!important;color:#fff!important;text-shadow:0 .2vh .4vh rgba(60,0,8,.7);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 60' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e23a44'/%3E%3Cstop offset='1' stop-color='%23860c1c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 14H34V52H0L12 33Z M320 14H286V52H320L308 33Z' fill='%236e0a16'/%3E%3Cpath d='M22 4H298V50H22Z' fill='url(%23r)' stroke='%23E8C372' stroke-width='3'/%3E%3C/svg%3E") center/100% 100% no-repeat;z-index:3}
+html.ny .pop .nybow{position:absolute;right:-2.6vh;top:-3.4vh;width:12vh;height:9vh;z-index:4;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='60 64 180 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFF1C4'/%3E%3Cstop offset='.45' stop-color='%23E8B54A'/%3E%3Cstop offset='1' stop-color='%238a5a08'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Cpath d='M139 100 C130 126 112 150 92 176 L104 184 C124 156 141 130 152 104Z'/%3E%3Cpath d='M148 104 C160 132 178 154 200 178 L212 170 C194 150 172 126 160 100Z'/%3E%3Cpath d='M143 93 C128 80 104 70 90 74 C78 78 80 92 92 99 C108 107 128 104 143 102Z'/%3E%3Cpath d='M157 93 C172 80 196 70 210 74 C222 78 220 92 208 99 C192 107 172 104 157 102Z'/%3E%3Cpath d='M141.5 91 Q150 88.5 158.5 91 Q160.5 99 158.5 107 Q150 109.5 141.5 107 Q139.5 99 141.5 91Z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 .6vh .8vh rgba(40,0,6,.55));transform:rotate(14deg)}
+html.ny .pop .psec,html.ny.neo .pop .psec{position:relative;z-index:2;margin-top:1vh}
+html.ny .pop .pav{width:21vh;height:21vh;margin:4.4vh auto 4.6vh;position:relative}
+html.ny .pop .pav .av,html.ny.neo .pop .pav .av{width:100%;height:100%;border-radius:50%!important;font-size:6vh}
+html.ny .pop .pav::before,html.ny .pop .pav::after{border-radius:50%!important}
+html.ny .pop .pav .nylr{width:142%;height:142%;z-index:0}
+html.ny .pop .nm{font-size:3.6vh!important}
+html.ny .pop .sm,html.ny.neo .pop .sm{font-size:8.4vh!important;font-weight:900;color:#FFD98A!important;background:linear-gradient(180deg,#FFF8DC 0%,#FFE29A 40%,#E2A93C 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none!important;filter:drop-shadow(0 .4vh 0 rgba(80,10,0,.55)) drop-shadow(0 0 2.4vh rgba(255,200,110,.55))}
+html.ny .pop .pl,html.ny.neo .pop .pl{font-size:2.1vh;padding:.9vh 2.4vh;margin-top:2vh}
+html.ny .pop .nyfw1,html.ny .pop .nyfw2,html.ny .pop .nyfw3{position:absolute;width:30vh;height:30vh;opacity:.9;animation:nyfwp 2.4s ease-in-out infinite;pointer-events:none}
+html.ny .pop .nyfw1{left:14vw;top:8vh}html.ny .pop .nyfw2{right:13vw;top:14vh;animation-delay:-.8s}html.ny .pop .nyfw3{left:20vw;bottom:6vh;width:22vh;height:22vh;animation-delay:-1.6s}
+html.lite.ny .pop .nyfw1,html.lite.ny .pop .nyfw2,html.lite.ny .pop .nyfw3,html.lite.ny #fsAsk .okb{animation:none}
 /* 🇰🇿 кнопка «Тест продажа» на праздничном экране */
 html.kz .kzv .kztb{position:absolute;left:2vw;bottom:4vh;z-index:3;pointer-events:auto;font-size:1.7vh;padding:1vh 1.1vw;border-radius:1.6vh;background:linear-gradient(180deg,#FFF0A8,#FEC50C 55%,#E0A000);color:#00344a;border:1px solid #fff3c4;box-shadow:0 0 2.4vh rgba(254,197,12,.6)}
 </style>
@@ -2262,7 +2290,7 @@ document.addEventListener('fullscreenchange', () => { const b = document.getElem
   setTimeout(() => {
     if (fsOn() || !fsAuto) return;
     const o = document.createElement('div'); o.id = 'fsAsk';
-    o.innerHTML = '<div><b>⛶</b><span>Нажмите OK на пульте</span><small>табло откроется на весь экран</small></div>';
+    o.innerHTML = '<div><b>⛶</b><i class="okb">OK</i><span>Нажмите OK на пульте</span><small>табло откроется на весь экран' + (document.documentElement.classList.contains('ny') ? ' и включится звук' : '') + '</small></div>';
     document.body.appendChild(o);
     const go = () => { fsAuto = false; fsEnter(); o.remove(); ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.removeEventListener(ev, go, true)); };
     ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, go, true));
@@ -2304,7 +2332,8 @@ function next() {
   const el = document.createElement('div'); el.className = 'pop';
   const PRm = document.documentElement.classList.contains('promo') ? (D.board.screen.promo || {}) : null;
   const KZm = document.documentElement.classList.contains('kz') || document.documentElement.classList.contains('ny');
-  el.innerHTML = `<div class="rays"></div><div class="card">${KZm ? '<span class="kzpt">Новая продажа</span>' : ''}${PRm ? `<div class="pprm"><b>${esc(PRm.title || '')}</b><span class="num">${esc(PRm.big || '')}</span></div><div class="pwm num">${esc(PRm.big || '')}</div>` : ''}${e.sector ? `<div class="psec">${/^сектор/i.test(e.sector) ? esc(e.sector) : 'Сектор ' + esc(e.sector)}</div>` : '<span class="tag">🎉 Новая продажа</span>'}<div class="pav">${av(e)}</div><div class="nm">${esc(e.name)}</div>
+  const NYP = document.documentElement.classList.contains('ny');
+  el.innerHTML = `<div class="rays"></div>${NYP ? NYFW('nyfw1', '') + NYFW('nyfw2', '') + NYFW('nyfw3', '') : ''}<div class="card">${NYP ? '<i class="nybow"></i>' : ''}${KZm ? '<span class="kzpt">Новая продажа</span>' : ''}${PRm ? `<div class="pprm"><b>${esc(PRm.title || '')}</b><span class="num">${esc(PRm.big || '')}</span></div><div class="pwm num">${esc(PRm.big || '')}</div>` : ''}${e.sector ? `<div class="psec">${/^сектор/i.test(e.sector) ? esc(e.sector) : 'Сектор ' + esc(e.sector)}</div>` : '<span class="tag">🎉 Новая продажа</span>'}<div class="pav">${NYP ? NYLAUREL : ''}${av(e)}</div><div class="nm">${esc(e.name)}</div>
     <div class="sm num">+<span id="psum">0 ₸</span></div>${e.title ? `<div class="tt">${esc(e.title)}</div>` : ''}
     ${e.place ? `<div class="pl">${e.place} место · ${money(e.total)} за месяц</div>` : ''}</div>`;
   document.body.appendChild(el); document.documentElement.classList.add('popping');
