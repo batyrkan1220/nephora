@@ -1708,6 +1708,11 @@ html.ny.neo3 .tickr{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://ww
 html.ny.neo3 .col::after{display:block!important;content:""!important;position:absolute!important;inset:auto!important;left:-1.5em!important;right:-1.5em!important;top:-1.9em!important;height:3.9em!important;width:auto!important;border:0!important;border-radius:0!important;transform:none!important;animation:none!important;box-shadow:none!important;background:url(/nysprig.svg) left top/auto 100% no-repeat,url(/nysprigr.svg) right top/auto 100% no-repeat!important;pointer-events:none;z-index:4;filter:drop-shadow(0 .35em .4em rgba(30,0,4,.5))}
 html.ny.neo3 .tickr{position:relative;overflow:visible}
 html.ny.neo3 .tickr::after{content:"";position:absolute;left:-2.8em;top:-1.6em;width:5.6em;height:3em;background:url(/nysprig.svg) left top/contain no-repeat;pointer-events:none;z-index:3}
+
+/* 💡 гирлянда: лампочки горят ярко и не прозрачные — стеклянный блик, мягкое свечение без затухания */
+html.ny #nygl b{width:13px;height:19px;margin-left:-6.5px;opacity:1!important;background:radial-gradient(circle at 38% 30%,#fff 0 14%,#FFF6D6 22%,var(--c) 55%,color-mix(in srgb,var(--c) 70%,#a05a00) 100%)!important;box-shadow:0 0 4px 1px #fff3c4,0 0 14px 5px var(--c),0 0 30px 10px color-mix(in srgb,var(--c) 45%,transparent)!important;animation:nyglow 2.6s ease-in-out infinite!important;animation-delay:var(--l)!important}
+@keyframes nyglow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+html.lite.ny #nygl b{animation:none!important}
 /* 🇰🇿 кнопка «Тест продажа» на праздничном экране */
 html.kz .kzv .kztb{position:absolute;left:2vw;bottom:4vh;z-index:3;pointer-events:auto;font-size:1.7vh;padding:1vh 1.1vw;border-radius:1.6vh;background:linear-gradient(180deg,#FFF0A8,#FEC50C 55%,#E0A000);color:#00344a;border:1px solid #fff3c4;box-shadow:0 0 2.4vh rgba(254,197,12,.6)}
 </style>
@@ -2039,7 +2044,7 @@ function render0() {
     if (nyOn) { const sp = document.getElementById('nysp'); if (sp && !sp.childElementCount) { let h = ''; for (let i = 0; i < 22; i++) h += `<i style="left:${(Math.random() * 98).toFixed(1)}vw;top:${(Math.random() * 96).toFixed(1)}vh;--s:${(12 + Math.random() * 22).toFixed(0)}px;--d:${(2.4 + Math.random() * 3).toFixed(1)}s;--l:${(-Math.random() * 5).toFixed(1)}s"></i>`; sp.innerHTML = h; } }
       nyDecor();
       const gl = document.getElementById('nygl'); if (gl && !gl.childElementCount) { // гирлянда: провод провисает дугами, лампочки мигают по очереди
-        const N = 9, C = ['#FFD98A', '#FFF1C4', '#F2B84B', '#FFE29A']; let d = 'M0 4', h = '', k = 0;
+        const N = 9, C = ['#FFC23A', '#FFE07A', '#FFAA2B', '#FFD24A']; let d = 'M0 4', h = '', k = 0;
         for (let i = 0; i < N; i++) { const x0 = i / N * 100, x1 = (i + 1) / N * 100; d += ` Q${(x0 + x1) / 2} 38 ${x1} 4`; for (let j = 1; j < 6; j++) { const t = j / 6, x = x0 + (x1 - x0) * t, y = 4 + 2 * 34 * t * (1 - t); h += `<b style="left:${x.toFixed(2)}%;top:${(y + 2).toFixed(1)}px;--c:${C[k % C.length]};--l:${(-(k % 3) * .8).toFixed(1)}s"></b>`; k++; } }
         gl.innerHTML = `<svg viewBox="0 0 100 48" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#3a1a0c" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>` + h; }
       const sn = document.getElementById('nysn'); if (sn && !sn.childElementCount) { const lite = document.documentElement.classList.contains('lite'); let h = ''; for (let i = 0; i < (lite ? 26 : 50); i++) h += `<i style="left:${(Math.random() * 100).toFixed(1)}vw;--s:${(4 + Math.random() * 7).toFixed(1)}px;--o:${(.45 + Math.random() * .5).toFixed(2)};--d:${(9 + Math.random() * 10).toFixed(1)}s;--l:${(-Math.random() * 19).toFixed(1)}s;--x:${(Math.random() * 6 - 3).toFixed(1)}vw"></i>`; sn.innerHTML = h; }
