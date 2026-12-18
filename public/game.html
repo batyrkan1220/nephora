@@ -109,6 +109,41 @@ body[data-ph=countdown] #cd{display:grid}
 .sound.on{display:none}
 body:not([data-ph=lobby]) .sound{display:none}
 .off{position:fixed;left:0;right:0;text-align:center;top:1vh;z-index:9;font-size:1.6vh;color:rgba(255,255,255,.4)}
+
+/* дорога «едет»: разметка бежит назад, у лидера корона */
+.lanes::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 3vw,transparent 3vw 6vw);-webkit-mask:repeating-linear-gradient(180deg,transparent 0 calc(var(--lh) - 2px),#000 calc(var(--lh) - 2px) var(--lh));mask:repeating-linear-gradient(180deg,transparent 0 calc(var(--lh) - 2px),#000 calc(var(--lh) - 2px) var(--lh));animation:dash .5s linear infinite}
+@keyframes dash{to{background-position:-6vw 0}}
+.car.lead .bd::before{content:"👑";position:absolute;left:30%;top:-48%;font-size:calc(var(--lh) * .5);filter:drop-shadow(0 0 .8vh rgba(255,210,63,.8))}
+.car .bd svg{animation:vib .18s linear infinite alternate}
+@keyframes vib{to{transform:translateY(-.12vh)}}
+/* ═════ телефон / вертикальный экран ═════ */
+@media (max-aspect-ratio:1/1){
+  #lobby{padding:4vh 5vw;overflow:auto}
+  .lb{display:flex;flex-direction:column;gap:3vh;height:auto}
+  .lbl{align-items:center;text-align:center}
+  .lbl h1{font-size:16vw}.lbl .k{font-size:3vw}
+  .lbl p{font-size:3.6vw;margin:2vh 0 3vh}
+  .qr{align-self:center;padding:3vw;border-radius:5vw}.qr img{width:58vw;height:58vw}
+  .url{font-size:6vw}
+  .lbr{padding-top:0}
+  .cnt{font-size:4.4vw}.cnt b{font-size:11vw}
+  .grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:11vw;gap:2vw;overflow:visible}
+  .pc{border-radius:3vw;padding:0 2.4vw;gap:2vw}.pc svg{width:10vw;height:4.4vw}.pc span{font-size:3.6vw}
+  .more,.wait{font-size:3.6vw}
+  .brand{display:none}
+  .top{top:2vh;flex-wrap:wrap;gap:2vw}.timer{font-size:9vw;min-width:0}.ttl{font-size:4vw}.ttl small{font-size:2.8vw}.fin{font-size:3.2vw;padding:1.4vw 2.4vw}.fin b{font-size:4vw}
+  .track{top:15vh;left:4vw;right:4vw;bottom:5vh}
+  .startln{left:2vw}
+  .car .nm{font-size:calc(var(--lh) * .4)}
+  .shown{font-size:2.6vw}
+  #results{padding:4vh 4vw;overflow:auto}
+  .rh h2{font-size:9.4vw}.rh .k{font-size:3vw}
+  .pod{height:auto;gap:2vw;margin-top:4vh}.pd{width:29vw}.pd svg{height:9vw}.pd .n{font-size:3.6vw}.pd .t{font-size:3vw}
+  .pd .st{font-size:10vw;border-radius:3vw 3vw 0 0}.pd.p1 .st{height:30vw}.pd.p2 .st{height:21vw}.pd.p3 .st{height:15vw}
+  .rl{grid-template-columns:1fr;max-width:none;padding:3vw 4vw;border-radius:4vw;gap:2vw}.rl div{font-size:3.6vw;gap:2vw}.rl i{width:7vw}
+  #cd .num{font-size:50vw}#cd .num.go{font-size:20vw}#cd .ring{width:76vw;height:76vw;margin:-38vw}#cd .sub{font-size:4.4vw}
+  .sound{font-size:3.2vw;padding:2vw 3vw;top:2vh;bottom:auto}
+}
 </style>
 </head>
 <body data-ph="lobby">
@@ -204,7 +239,7 @@ function onPhase(ph, prev) {
 function renderLobby() {
   $('#nPl').textContent = S.n;
   const g = $('#grid'), list = S.p.slice().reverse(); // новые сверху
-  const rowH = innerHeight * .076, gap = innerHeight * .012, rows = Math.max(1, Math.floor((g.clientHeight + gap) / (rowH + gap))), max = (rows - 1) * 4;
+  const rowH = innerHeight * .076, gap = innerHeight * .012, rows = Math.max(1, Math.floor((g.clientHeight + gap) / (rowH + gap))), max = matchMedia('(max-aspect-ratio:1/1)').matches ? 40 : (rows - 1) * 4;
   const want = list.slice(0, S.n > max + 4 ? max : max + 4);
   const ids = want.map(p => p[0]).join(',');
   if (g.dataset.ids === ids) return; g.dataset.ids = ids;
