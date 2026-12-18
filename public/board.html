@@ -1546,7 +1546,7 @@ html.ny #nysp i{background:radial-gradient(circle,#fff 0 18%,rgba(255,226,150,.9
 /* шапка: лого · приз 1 · приз 2 · HAPPY NEW YEAR 2027 · приз 3 · касса месяца · часы */
 html.ny .prz{display:contents}
 html.ny .hd{align-items:center;flex-wrap:nowrap}
-html.ny .hd .slw{order:0}html.ny .pz.r1{order:1}html.ny .pz.r2{order:2}html.ny .nyttl{order:3}html.ny .pz.r3{order:4}html.ny .stat.kp{display:none!important}html.ny .stat.kb{order:6}html.ny .clock{order:7}html.ny .tbtn{order:8}
+html.ny .hd .slw{order:0}html.ny .pz.r1{order:1}html.ny .pz.r2{order:2}html.ny .nyttl{order:3}html.ny .pz.r3{order:4}html.ny .stat.kp{order:5;flex:none;min-width:15.2em;width:auto;max-width:none}html.ny .stat.kp b{overflow:visible;text-overflow:clip}html.ny .stat.kp small{white-space:nowrap}html.ny .stat.kb{order:6}html.ny .clock{order:7}html.ny .tbtn{order:8}
 html.ny .pz{align-self:stretch;flex:1 1 0;min-width:0;padding:.45em .8em .45em .6em;gap:.55em}
 html.ny .pz .pzm{white-space:normal;line-height:1.15;font-size:.85em}
 .nyttl{display:none}
@@ -1560,7 +1560,7 @@ html.ny .nyttl .fw{position:absolute;width:9em;height:9em;pointer-events:none;z-
 @keyframes nyfwp{0%,100%{opacity:.35;transform:scale(.92)}50%{opacity:.95;transform:scale(1.04)}}
 html.lite.ny .nyttl .fw,html.lite.ny .nyttl .st,html.lite.ny #nybl i,html.lite.ny .stage3 .fw{animation:none}
 /* карточки шапки */
-html.ny .pz,html.ny.neo3 .stat,html.ny.neo3 .stat.kb,html.ny.neo3 .clock{background:linear-gradient(155deg,rgba(150,24,40,.82),rgba(92,10,22,.88))!important;border:1.5px solid rgba(232,195,114,.75)!important;box-shadow:0 1vh 2.4vh rgba(40,0,6,.45),inset 0 1px 0 rgba(255,241,196,.35)!important}
+html.ny .pz,html.ny.neo3 .stat,html.ny.neo3 .stat.kp,html.ny.neo3 .stat.kb,html.ny.neo3 .clock{background:linear-gradient(155deg,rgba(150,24,40,.82),rgba(92,10,22,.88))!important;border:1.5px solid rgba(232,195,114,.75)!important;box-shadow:0 1vh 2.4vh rgba(40,0,6,.45),inset 0 1px 0 rgba(255,241,196,.35)!important}
 html.ny.neo3 .stat small{color:#ffe7c2}
 html.ny .pz.r1 .pzr{--zc:#F2C65E}html.ny .pz.r2 .pzr{--zc:#d9dde4}html.ny .pz.r3 .pzr{--zc:#d88a5a}
 html.ny.neo3 .stat .tr{background:rgba(40,0,8,.6)!important}
@@ -1640,7 +1640,7 @@ html.ny .pzr{width:2em;height:2em;font-size:1.05em}
 html.ny.neo3 .stat .pb .tr{height:.55em;background:rgba(40,0,8,.55)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
 html.ny.neo3 .stat .pb .tr i{background:linear-gradient(90deg,#B9801E,#FFE29A 70%,#FFF6D6)!important;box-shadow:0 0 .6em rgba(255,210,122,.7)}
 html.ny.neo3 .stat .pb .pc,html.ny.neo3 .stat .pb span{color:#FFE29A!important}
-html.ny .nyd{display:inline-flex;align-items:baseline;gap:.35em;margin-top:.3em;padding:.12em .6em;border-radius:99px;background:rgba(40,0,8,.4);border:1px solid rgba(232,195,114,.5);width:max-content}
+html.ny .nyd{display:none!important;align-items:baseline;gap:.35em;margin-top:.3em;padding:.12em .6em;border-radius:99px;background:rgba(40,0,8,.4);border:1px solid rgba(232,195,114,.5);width:max-content}
 /* подиум: цифры рельефнее, блик на сумме лидера */
 html.ny.neo3 .pw.p1 .wsum{position:relative;overflow:hidden}
 html.ny.neo3 .pw.p1 .wsum::after,html.ny.neo3 .li.first::after{content:"";position:absolute;top:0;bottom:0;left:0;width:22%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-160%) skewX(-18deg);animation:nyshine 5s ease-in-out infinite;pointer-events:none}
@@ -2024,7 +2024,7 @@ function render0() {
         <div class="prt">${esc(PR.title || '')}</div><div class="prbig num">${esc(PR.big || '')}</div>
         <div class="prsub">${esc(PR.sub || '')}${PR.to ? ` · <span id="prcd" data-to="${PR.to}"></span>` : ''}</div></div>` : ''}
       ${T.dayPlan ? `<div class="stat plan kp"><small>${prOn ? 'Касса сегодня' : 'Касса сегодня'} · план ${short(T.dayPlan)} ₸</small><b class="num dlk" data-scope="day" data-nm="Вся компания" title="Сделки и что не попало в кассу">${CU('h-day', T.daySum)}</b>${bar(T.daySum, T.dayPlan)}${fcDay(T)}</div>`
-        : `<div class="stat kp"><small>${prOn ? 'Касса сегодня' : 'Касса сегодня · вся компания'}</small><b class="num dlk" data-scope="day" data-nm="Вся компания" title="Сделки и что не попало в кассу">${CU('h-day', T.daySum)}</b>${fcDay(T)}</div>`}
+        : `<div class="stat kp"><small>${prOn || document.documentElement.classList.contains('ny') ? 'Касса сегодня' : 'Касса сегодня · вся компания'}</small><b class="num dlk" data-scope="day" data-nm="Вся компания" title="Сделки и что не попало в кассу">${CU('h-day', T.daySum)}</b>${fcDay(T)}</div>`}
       ${T.plan ? `<div class="stat plan kb"><small>Касса за месяц · план ${short(T.plan)} ₸</small><b class="num">${CU('h-sum', T.sum)}</b>${bar(T.sum, T.plan)}${fcLine(T)}<div class="nyd">Сегодня: <b class="num">${money(T.daySum)}</b></div></div>`
         : `<div class="stat kb"><small>${prOn ? 'Касса за месяц' : 'Касса за месяц · вся компания'}</small><b class="num">${CU('h-sum', T.sum)}</b>${fcLine(T)}<div class="nyd">Сегодня: <b class="num">${money(T.daySum)}</b></div></div>`}
       <div class="clock num"><small class="cdate">${fd(D.period.today)}</small><b id="clock"></b></div>
