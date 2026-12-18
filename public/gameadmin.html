@@ -163,10 +163,12 @@ function hero() {
     const key = 'res' + S.r; if (heroKey === key) return; heroKey = key;
     const t = S.p.slice(0, 3), ord = [1, 0, 2];
     h.innerHTML = `<div class="lbl">ПОБЕДИТЕЛИ</div><div class="podium">${ord.map(i => t[i] ? `<div class="p${i + 1}">${car(t[i][3], t[i][2])}<b>${esc(t[i][1])}</b><small>${t[i][5] ? fmt(t[i][5]) : Math.round(t[i][4] / S.goal * 100) + '%'}</small><s>${i + 1}</s></div>` : '<div></div>').join('')}</div>
+      <div class="seg" id="seg">${GOALS.map(([v, t, d]) => `<button data-g="${v}" class="${v === (goal || S.goal) ? 'on' : ''}">${t}<small>${v} нажатий · ${d}</small></button>`).join('')}</div>
       <button class="start" id="go">🔁 ЕЩЁ РАУНД · СТАРТ</button>
       <div class="row"><button class="btn" id="lob">⏸ Вернуться к сбору игроков</button></div><div class="msg" id="msg"></div>`;
     $('#go').onclick = () => act('start', { goal: goal || S.goal });
     $('#lob').onclick = () => act('again');
+    $('#seg').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; goal = +b.dataset.g; localStorage.setItem('ggoal', goal); document.querySelectorAll('#seg [data-g]').forEach(x => x.classList.toggle('on', x === b)); act('goal', { goal }); };
   }
 }
 (function loop() {

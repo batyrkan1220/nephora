@@ -267,7 +267,7 @@ setInterval(async () => {
 function render() {
   if (S.ph === 'gone') { es && es.close(); tok = ''; localStorage.removeItem('gtok'); show('join'); return; }
   // новый раунд (в т.ч. «Новый старт» прямо с итогов, без лобби) — сбрасываем всё прошлое
-  if (S.r !== round) { round = S.r; serverTaps = 0; pending = 0; inflight = null; bInit = false; lastPlace = 0; celebrated = false; tapTimes.length = 0; $('#cr').innerHTML = ''; $('#place').textContent = '–'; $('#taps').textContent = '0'; }
+  if (S.r !== round) { round = S.r; serverTaps = 0; pending = 0; inflight = null; lastPlace = 0; celebrated = false; tapTimes.length = 0; $('#cr').innerHTML = ''; $('#place').textContent = '–'; $('#taps').textContent = '0'; }
   const prevKey = me ? me.car + me.color + me.name : '';
   me = S.me; document.body.style.setProperty('--c', me.color);
   if (S.ph === 'lobby') { serverTaps = 0; pending = 0; lastPlace = 0; celebrated = false; $('#cr').innerHTML = '';
@@ -314,15 +314,10 @@ setInterval(() => { const now = performance.now(); while (tapTimes.length && now
    (сервер не засчитает дважды). Запрос с таймаутом — зависший интернет не «замораживает» отправку.
    Ограничение 30/с как на сервере — счётчик на телефоне всегда совпадает с сервером. */
 const SID = Math.random().toString(36).slice(2, 12);
-const RATE = 30, BURST = 36;
-let seq = 0, inflight = null, bucket = 6, bAt = 0;
-let bInit = false;
-function allow() {
-  const t = performance.now();
-  // первое нажатие раунда — та же стартовая квота, что и на сервере (6 + до 0.4 с набежавшего)
-  if (!bInit) { bInit = true; bucket = 6; bAt = t - Math.max(0, Math.min(400, Date.now() + off - S.startAt)); }
-  bucket = Math.min(BURST, bucket + (t - bAt) / 1000 * RATE); bAt = t; if (bucket >= 1) { bucket--; return true; } return false;
-}
+const RATE = 30;
+let seq = 0, inflight = null;
+// тот же предел, что на сервере (чуть строже): всего не больше 6 + 30·секунд гонки — сервер никогда не отбросит нажатие
+function allow() { const el = Math.max(0, Date.now() + off - S.startAt) / 1000; return shown() + 1 <= Math.floor(6 + el * RATE); }
 const shown = () => Math.min(S ? S.goal : 0, serverTaps + (inflight ? inflight.n : 0) + pending);
 const zone = $('#tapzone'), btn = $('#tap');
 function canTap() { return S && !S.fin && (S.ph === 'race' || (S.ph === 'countdown' && Date.now() + off >= S.startAt)); }
