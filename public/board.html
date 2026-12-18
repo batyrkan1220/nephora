@@ -1521,12 +1521,111 @@ html.neo3 .cd .lst .li .w .dp{flex:0 1 auto;min-width:0;margin-top:0;display:fle
 html.neo3 .cd .lst .li{max-height:3.6em}
 html.neo3 .cd .lst .li .av{width:2.3em;height:2.3em}
 
+/* ═══ 🎄 HAPPY NEW YEAR 2027 — красно-золотой дизайн (поверх html.ny) ═══ */
+@font-face{font-family:NYT;src:url(/fonts/nyt.woff2) format("woff2");font-weight:900;font-display:block}
+html.ny{--ng:#FFD98A;--gd:#E8C372;--gd2:#FFF1C4;--rd:#9E1424}
+html.ny,html.ny body{background:#5a0812 radial-gradient(ellipse 90% 70% at 50% 16%,#c41f35 0%,#97142a 38%,#6a0b18 72%,#430610 100%) fixed!important}
+html.ny #nysn{display:none!important}
+#nybk,#nyrb,#nybl{display:none}
+html.ny #nybk{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.85;background:
+ radial-gradient(circle at 6% 12%,rgba(255,214,140,.55) 0 .5vh,transparent .9vh),radial-gradient(circle at 14% 64%,rgba(255,214,140,.35) 0 .9vh,transparent 1.8vh),radial-gradient(circle at 23% 32%,rgba(255,190,120,.3) 0 1.4vh,transparent 2.6vh),
+ radial-gradient(circle at 31% 88%,rgba(255,214,140,.4) 0 .6vh,transparent 1.2vh),radial-gradient(circle at 44% 8%,rgba(255,230,170,.45) 0 .7vh,transparent 1.4vh),radial-gradient(circle at 57% 94%,rgba(255,214,140,.3) 0 1.2vh,transparent 2.4vh),
+ radial-gradient(circle at 63% 14%,rgba(255,230,170,.5) 0 .5vh,transparent 1vh),radial-gradient(circle at 71% 52%,rgba(255,190,120,.25) 0 1.6vh,transparent 3vh),radial-gradient(circle at 82% 9%,rgba(255,214,140,.45) 0 .9vh,transparent 1.7vh),
+ radial-gradient(circle at 90% 70%,rgba(255,214,140,.35) 0 1vh,transparent 2vh),radial-gradient(circle at 97% 30%,rgba(255,230,170,.5) 0 .6vh,transparent 1.2vh),radial-gradient(circle at 3% 92%,rgba(255,214,140,.3) 0 1.4vh,transparent 2.8vh),
+ radial-gradient(ellipse 60% 40% at 50% 0%,rgba(255,170,120,.18),transparent 70%)}
+html.ny #nyrb{display:block;position:fixed;inset:0;z-index:0;pointer-events:none}
+#nyrb svg{position:absolute}
+#nyrb .r1{left:-2vw;bottom:-6vh;width:30vw;height:46vh}#nyrb .r2{right:-3vw;top:-5vh;width:28vw;height:40vh;transform:scale(-1,-1)}#nyrb .r3{right:-2vw;bottom:-6vh;width:22vw;height:38vh;transform:scaleX(-1)}
+html.ny #nybl{display:block;position:fixed;inset:0;z-index:17;pointer-events:none}
+#nybl i{position:absolute;top:0;width:var(--w);height:var(--h);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 160'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='72%25' r='60%25'%3E%3Cstop offset='0' stop-color='%23FFF6D6'/%3E%3Cstop offset='.35' stop-color='%23F2C65E'/%3E%3Cstop offset='.8' stop-color='%23A8730F'/%3E%3Cstop offset='1' stop-color='%236e4706'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M30 0V104' stroke='%23d9b25c' stroke-width='1.4'/%3E%3Crect x='24' y='100' width='12' height='9' rx='2' fill='%23c99a3c'/%3E%3Ccircle cx='30' cy='132' r='26' fill='url(%23g)'/%3E%3Cpath d='M8 126q22 10 44 0' stroke='%23fff3c4' stroke-opacity='.55' stroke-width='1.6' fill='none'/%3E%3Cpath d='M7 136q23 10 46 0' stroke='%238a5a08' stroke-opacity='.5' stroke-width='1.4' fill='none'/%3E%3Cellipse cx='21' cy='122' rx='5' ry='3.2' fill='%23fff' fill-opacity='.75' transform='rotate(-30 21 122)'/%3E%3C/svg%3E") center top/contain no-repeat;transform-origin:50% 0;animation:nysw 5s ease-in-out infinite;filter:drop-shadow(0 .8vh 1.2vh rgba(40,0,6,.55))}
+html.ny #app{background:transparent!important;border:0!important;box-shadow:none!important;z-index:2}
+/* гирлянда — тёплые лампочки */
+html.ny #nygl b::before{background:#5a3a14}
+/* блёстки — золотые */
+html.ny #nysp i{background:radial-gradient(circle,#fff 0 18%,rgba(255,226,150,.9) 22%,transparent 60%);filter:drop-shadow(0 0 6px rgba(255,210,122,.95))}
+/* шапка: лого · приз 1 · приз 2 · HAPPY NEW YEAR 2027 · приз 3 · касса месяца · часы */
+html.ny .prz{display:contents}
+html.ny .hd{align-items:center;flex-wrap:nowrap}
+html.ny .hd .slw{order:0}html.ny .pz.r1{order:1}html.ny .pz.r2{order:2}html.ny .nyttl{order:3}html.ny .pz.r3{order:4}html.ny .stat.kp{display:none!important}html.ny .stat.kb{order:6}html.ny .clock{order:7}html.ny .tbtn{order:8}
+html.ny .pz{align-self:stretch;flex:1 1 0;min-width:0;padding:.45em .8em .45em .6em;gap:.55em}
+html.ny .pz .pzm{white-space:normal;line-height:1.15;font-size:.85em}
+.nyttl{display:none}
+html.ny .nyttl{display:flex;flex-direction:column;align-items:center;flex:none;width:21em;margin:-1.4em -.2em -1.1em;position:relative;font-family:NYT,Georgia,serif;font-weight:900;line-height:.9;text-transform:uppercase;letter-spacing:.01em}
+html.ny .nyttl span{display:block;color:#FFD98A;background:linear-gradient(180deg,#FFF8DC 0%,#FFE29A 30%,#E9B44C 58%,#B9801E 80%,#F4D27E 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 .06em 0 #6a1a0c) drop-shadow(0 .12em .18em rgba(40,0,6,.6));white-space:nowrap}
+html.ny .nyttl .h1{font-size:3.1em}html.ny .nyttl .h2{font-size:3.25em;margin-top:.02em}html.ny .nyttl .h3{font-size:3.3em;margin-top:.04em}
+html.ny .nyttl .h2 i{font-style:normal;font-size:.5em;vertical-align:.35em;margin:0 .06em}
+html.ny .nyttl .st{position:absolute;color:#FFE9A8;font-style:normal;text-shadow:0 0 .5em rgba(255,220,140,.95);animation:nyst 2.6s ease-in-out infinite}
+@keyframes nyst{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+html.ny .nyttl .fw{position:absolute;width:9em;height:9em;pointer-events:none;z-index:-1;opacity:.85;animation:nyfwp 3.2s ease-in-out infinite}
+@keyframes nyfwp{0%,100%{opacity:.35;transform:scale(.92)}50%{opacity:.95;transform:scale(1.04)}}
+html.lite.ny .nyttl .fw,html.lite.ny .nyttl .st,html.lite.ny #nybl i,html.lite.ny .stage3 .fw{animation:none}
+/* карточки шапки */
+html.ny .pz,html.ny.neo3 .stat,html.ny.neo3 .stat.kb,html.ny.neo3 .clock{background:linear-gradient(155deg,rgba(150,24,40,.82),rgba(92,10,22,.88))!important;border:1.5px solid rgba(232,195,114,.75)!important;box-shadow:0 1vh 2.4vh rgba(40,0,6,.45),inset 0 1px 0 rgba(255,241,196,.35)!important}
+html.ny.neo3 .stat small{color:#ffe7c2}
+html.ny .pz.r1 .pzr{--zc:#F2C65E}html.ny .pz.r2 .pzr{--zc:#d9dde4}html.ny .pz.r3 .pzr{--zc:#d88a5a}
+html.ny.neo3 .stat .tr{background:rgba(40,0,8,.6)!important}
+html.ny.neo3 .stat .tr i,html.ny.neo3 .stat .tr>*{background:linear-gradient(90deg,#B9801E,#FFE29A)!important}
+html.ny .nyd{display:block;margin-top:.05em;font-size:.66em;line-height:1.2;color:#ffe7c2}html.ny.neo3 .stat.kb{padding-top:.5em;padding-bottom:.45em}html.ny.neo3 .stat.kb .fc{margin-top:.1em}html.ny .nyd b{color:#FFD98A;font-weight:800}.nyd{display:none}
+html.ny.neo3 .fc{color:#ffe7c2}html.ny.neo3 .fc b{color:#FFD98A}
+/* панели */
+html.ny.neo3 .col,html.ny.neo3 .col.cd,html.ny.neo3 .col.cp,html.ny.neo3 .col.cs{background:linear-gradient(170deg,rgba(128,16,32,.9),rgba(84,8,20,.93))!important;border:1.5px solid rgba(232,195,114,.7)!important;box-shadow:0 1.6vh 4vh rgba(40,0,6,.5),inset 0 1px 0 rgba(255,241,196,.3)!important;overflow:visible}
+html.ny.neo3 .col::after{display:none!important}
+/* заголовки колонок — красная лента с золотыми завитками */
+html.ny.neo3 .ch{position:relative;justify-content:center;padding:0;margin:-1.75em -.4em .55em;height:3.6em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 660 72' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e23a44'/%3E%3Cstop offset='.55' stop-color='%23b5152a'/%3E%3Cstop offset='1' stop-color='%23860c1c'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23a8730f'/%3E%3Cstop offset='.3' stop-color='%23FFE9A8'/%3E%3Cstop offset='.6' stop-color='%23E8B54A'/%3E%3Cstop offset='1' stop-color='%238a5a08'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M150 14 Q70 4 26 34 Q10 48 26 56 Q44 62 50 46 Q54 34 40 38' fill='none' stroke='url(%23g)' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M510 14 Q590 4 634 34 Q650 48 634 56 Q616 62 610 46 Q606 34 620 38' fill='none' stroke='url(%23g)' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M118 8 H542 Q562 36 542 64 H118 Q98 36 118 8Z' fill='url(%23r)' stroke='url(%23g)' stroke-width='3.5'/%3E%3Cpath d='M128 14 H532' stroke='%23ffb3a3' stroke-opacity='.45' stroke-width='2'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+html.ny.neo3 .ch .ci{display:none!important}
+html.ny.neo3 .ch b,html.ny.neo3 .cs .ch b,html.ny.neo3 .cd .ch b,html.ny.neo3 .cp .ch b{font-size:1.55em;font-weight:800;color:#fff;text-shadow:0 2px 6px rgba(60,0,8,.7);letter-spacing:.01em}
+html.ny .cols3{margin-top:1.3em}
+html.ny.neo3 .cp .ch::before{content:"";position:absolute;left:50%;top:-2.25em;width:6em;height:2.5em;transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%239a650a'/%3E%3Cstop offset='.35' stop-color='%23FFF1C4'/%3E%3Cstop offset='.6' stop-color='%23F2C65E'/%3E%3Cstop offset='1' stop-color='%238a5a08'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Cpath d='M66 6h38v14c0 14-8 24-19 26-11-2-19-12-19-26z'/%3E%3Cpath d='M66 10h-10c0 12 6 18 13 19l-1-5c-4-1-7-5-7-9h5zM104 10h10c0 12-6 18-13 19l1-5c4-1 7-5 7-9h-5z'/%3E%3Crect x='81' y='45' width='8' height='9'/%3E%3Cpath d='M71 54h28l3 8H68z'/%3E%3C/g%3E%3Cg fill='%23E8B54A'%3E%3Cellipse cx='52' cy='52' rx='8' ry='3' transform='rotate(-25 52 52)'/%3E%3Cellipse cx='40' cy='46' rx='8' ry='3' transform='rotate(-40 40 46)'/%3E%3Cellipse cx='31' cy='37' rx='8' ry='3' transform='rotate(-58 31 37)'/%3E%3Cellipse cx='118' cy='52' rx='8' ry='3' transform='rotate(25 118 52)'/%3E%3Cellipse cx='130' cy='46' rx='8' ry='3' transform='rotate(40 130 46)'/%3E%3Cellipse cx='139' cy='37' rx='8' ry='3' transform='rotate(58 139 37)'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 .3em .5em rgba(40,0,6,.6))}
+/* строки */
+html.ny.neo3 .li,html.ny.neo3 .li.m2,html.ny.neo3 .li.m3,html.ny.neo3 .li.m1:not(.first){background:linear-gradient(90deg,rgba(140,20,36,.9),rgba(104,12,26,.9))!important;border:1px solid rgba(232,195,114,.42)!important;box-shadow:0 .4vh 1.2vh rgba(40,0,6,.4)!important}
+html.ny.neo3 .li .v,html.ny.neo3 .cp .li .v,html.ny.neo3 .li .v *{color:#FFD98A!important;-webkit-text-fill-color:#FFD98A!important;text-shadow:0 1px 3px rgba(40,0,6,.6)!important}
+html.ny.neo3 .li .pl{background:radial-gradient(circle at 35% 30%,#ff6a6a,#b8121f 65%,#7a0a14);border:2px solid #E8C372;color:#fff;box-shadow:0 0 .6em rgba(255,200,120,.35)}
+html.ny.neo3 .li.m1 .pl,html.ny.neo3 .scd:nth-child(1) .sr{background:radial-gradient(circle at 35% 30%,#fff6d6,#F2C65E 45%,#a8730f)!important;color:#5a2a00!important;border:1.5px solid #fff1c4!important}
+html.ny.neo3 .li.m2 .pl,html.ny.neo3 .scd:nth-child(2) .sr{background:radial-gradient(circle at 35% 30%,#fff,#cfd4dc 45%,#7d838e)!important;color:#2a2f38!important;border:1.5px solid #fff!important}
+html.ny.neo3 .li.m3 .pl,html.ny.neo3 .scd:nth-child(3) .sr{background:radial-gradient(circle at 35% 30%,#ffe2cc,#d88a5a 45%,#7a3a16)!important;color:#fff!important;border:1.5px solid #ffd2b0!important}
+html.ny.neo3 .li.first,html.ny.neo3 .li.m1.first,html.ny .li.m1.first{background:linear-gradient(100deg,#FFF1C4 0%,#F4D27E 30%,#E2AE45 65%,#F6DA8E 100%)!important;border:1.5px solid #fff6d6!important;box-shadow:0 0 2.2vh rgba(255,200,110,.6),0 .6vh 1.6vh rgba(40,0,6,.5)!important}
+html.ny.neo3 .li.first .nm,html.ny.neo3 .li.first .v,html.ny.neo3 .li.first .v *,html.ny.neo3 .li.first .dp{color:#5a1408!important;-webkit-text-fill-color:#5a1408!important;text-shadow:none!important}
+html.ny.neo3 .li.first .pl{background:radial-gradient(circle at 35% 30%,#fff6d6,#F2C65E 45%,#a8730f)!important;color:#5a2a00!important;border-color:#fff!important}
+html.ny .li .dp .el,html.ny .li .dp .sp{background:rgba(60,4,12,.35)!important;color:#FFE29A!important;border:1px solid rgba(232,195,114,.6)!important}
+html.ny .li.first .dp .el,html.ny .li.first .dp .sp{background:#9E1424!important;color:#FFE29A!important;-webkit-text-fill-color:#FFE29A;border-color:#9E1424!important}
+/* секторы */
+html.ny.neo3 .scd{background:linear-gradient(90deg,rgba(140,20,36,.9),rgba(104,12,26,.9))!important;border:1px solid rgba(232,195,114,.42)!important}
+html.ny.neo3 .scd .sr{background:radial-gradient(circle at 35% 30%,#ff6a6a,#b8121f 65%,#7a0a14);border:1.5px solid #E8C372;color:#fff}
+html.ny.neo3 .scd .ring,html.ny.neo3 .scd.lead .ring,html.ny.neo3 .scd .ring.ok{background:radial-gradient(closest-side,rgba(96,10,22,.97) 76%,transparent 77% 100%),conic-gradient(#F2C65E calc(var(--p)*1%),rgba(255,210,122,.16) 0)!important}
+html.ny.neo3 .scd .ring span{color:#FFE9A8}
+html.ny.neo3 .scd .tag{background:rgba(255,210,122,.14);color:#FFE29A;border:1px solid rgba(232,195,114,.6)}
+html.ny .scd .sline,html.ny .scd small{color:#ffe7c2}html.ny .scd .sline b{color:#FFD98A}
+/* подиум: золото · серебро · бронза */
+html.ny.neo3 .sc3{filter:drop-shadow(0 1.4vh 1.6vh rgba(40,0,6,.6))!important}
+html.ny.neo3 .war{background:linear-gradient(180deg,#FFF1C4 0%,#E8B54A 50%,#8a5a08 100%)!important;box-shadow:0 0 1.8vh rgba(255,200,110,.6),0 .8vh 1.6vh rgba(40,0,6,.6)!important}
+html.ny.neo3 .war .av,html.ny.neo3 .war .q{background:#7a0c1a!important;color:#FFE29A}
+html.ny.neo3 .wnp,html.ny.neo3 .wnp.first{background:linear-gradient(180deg,rgba(150,24,40,.96),rgba(96,10,22,.96))!important;border:1.5px solid #E8C372!important;box-shadow:0 .4vh 1.2vh rgba(40,0,6,.5)!important}
+html.ny.neo3 .wsum,html.ny.neo3 .pw.p1 .wsum{color:#5a1408!important;-webkit-text-fill-color:#5a1408;background:linear-gradient(180deg,#FFF6D6,#F4D27E)!important;border:1px solid #fff6d6!important;box-shadow:0 0 1.6vh rgba(255,200,110,.55)!important;text-shadow:none!important}
+.nylr{display:none}
+html.ny .pw.p1 .war{position:relative}
+html.ny .nylr{display:block;position:absolute;left:50%;top:50%;width:150%;height:150%;transform:translate(-50%,-50%);pointer-events:none;z-index:-1}
+html.ny.neo3 .stage3 .fw{position:absolute;width:11em;height:11em;z-index:0;opacity:.8;pointer-events:none;animation:nyfwp 3.4s ease-in-out infinite}
+/* бегущая строка */
+html.ny .tickr{background:linear-gradient(90deg,rgba(130,18,34,.94),rgba(92,10,22,.94))!important;border:1.5px solid rgba(232,195,114,.7)!important}
+html.ny .ti2 i{color:#FFE29A!important;border-color:rgba(232,195,114,.7)!important}
+html.ny .ti em,html.ny .ti2 em{color:#FFD98A!important;-webkit-text-fill-color:#FFD98A}html.ny .tsep{color:#E8C372}
+/* окно продажи и обгон */
+html.ny .pop,html.ny.neo .pop{background:radial-gradient(circle at 50% 45%,rgba(160,20,40,.5),rgba(40,2,8,.86))!important}
+html.ny .pop .card,html.ny.neo .pop .card{background:linear-gradient(165deg,rgba(170,26,44,.97),rgba(96,10,22,.98))!important;border:2px solid #E8C372!important;box-shadow:0 0 0 .6vh rgba(232,195,114,.18),0 0 9vh rgba(255,190,90,.4),0 4vh 9vh rgba(30,0,4,.6)!important}
+html.ny .pop .psec,html.ny .pop .tag,html.ny.neo .pop .psec,html.ny.neo .pop .tag{background:linear-gradient(180deg,#FFF1C4,#E8B54A)!important;color:#5a1408!important;box-shadow:0 0 3vh rgba(255,200,110,.55)!important}
+html.ny .pop .av,html.ny.neo .pop .av{background:#7a0c1a!important;color:#FFE29A!important;box-shadow:0 0 0 .7vh #E8C372,0 0 5vh rgba(255,190,90,.6)!important}
+html.ny .pop .tt,html.ny.neo .pop .tt{color:#ffe7c2}
+html.ny .pop .pl,html.ny.neo .pop .pl{background:rgba(40,0,8,.5)!important;border:1px solid rgba(232,195,114,.6)!important;color:#FFE29A}
+html.ny .ovt-r{background:radial-gradient(ellipse at 50% 30%,#c41f35,#6a0b18 70%,#3d050c)!important}
+html.ny .ovt-tag{background:linear-gradient(180deg,#FFF1C4,#E8B54A)!important;color:#5a1408!important}
+html.ny .ovt-q{color:#ffe7c2}
+
 /* 🇰🇿 кнопка «Тест продажа» на праздничном экране */
 html.kz .kzv .kztb{position:absolute;left:2vw;bottom:4vh;z-index:3;pointer-events:auto;font-size:1.7vh;padding:1vh 1.1vw;border-radius:1.6vh;background:linear-gradient(180deg,#FFF0A8,#FEC50C 55%,#E0A000);color:#00344a;border:1px solid #fff3c4;box-shadow:0 0 2.4vh rgba(254,197,12,.6)}
 </style>
 </head>
 <body>
-<video id="kzbg" muted loop playsinline preload="none" poster="/kzflag.jpg"></video><canvas id="kzfw"></canvas><div id="kzsh"></div><div id="nysp"></div><div id="nygl"></div><div id="nysn"></div>
+<video id="kzbg" muted loop playsinline preload="none" poster="/kzflag.jpg"></video><canvas id="kzfw"></canvas><div id="kzsh"></div><div id="nysp"></div><div id="nygl"></div><div id="nysn"></div><div id="nybk"></div><div id="nyrb"></div><div id="nybl"></div>
 <div class="aura"><i></i><i></i><i></i><i></i></div>
 <div id="aurora"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div><canvas id="neoBg"></canvas><div id="neoGlobe"></div><svg id="neoWave" viewBox="0 0 1920 300" preserveAspectRatio="none"><path class="w1" d="M0,200 C300,120 600,280 960,180 C1320,80 1620,240 1920,160"/><path class="w2" d="M0,230 C360,170 700,300 1000,210 C1300,120 1600,260 1920,200"/></svg>
 <div id="app"><div class="center">Загрузка…</div></div>
@@ -1626,6 +1725,31 @@ const PRIZES = [
   { t: 8e6, lbl: '8 млн', name: 'Сертификат 1000 $', img: ['cert'], c: '#dfe6f2' },
   { t: 5e6, lbl: '5 млн', name: 'Dyson · PS5 · iPad', img: ['dyson', 'ps5', 'ipad'], c: '#f0a56b' },
 ];
+/* 🎄 2027: салют-вспышка, лавровый венок, пьедестал золото/серебро/бронза, ленты, шары */
+function NYFW(cls, st) { let l = ''; for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, r1 = 14 + (i % 2) * 6, r2 = 40 + (i % 3) * 6; l += `<path d="M${(50 + Math.cos(a) * r1).toFixed(1)} ${(50 + Math.sin(a) * r1).toFixed(1)}L${(50 + Math.cos(a) * r2).toFixed(1)} ${(50 + Math.sin(a) * r2).toFixed(1)}"/><circle cx="${(50 + Math.cos(a) * (r2 + 3)).toFixed(1)}" cy="${(50 + Math.sin(a) * (r2 + 3)).toFixed(1)}" r="1.3"/>`; }
+  return `<svg class="${cls}" style="${st}" viewBox="0 0 100 100"><g stroke="#FFD98A" stroke-width=".9" stroke-linecap="round" fill="#FFF1C4" opacity=".9">${l}</g><circle cx="50" cy="50" r="3" fill="#fff6d6"/></svg>`; }
+const NYLAUREL = (() => { let l = '';
+  for (let i = 0; i <= 10; i++) { const a = (108 + i * 13) * Math.PI / 180, x = 50 + Math.cos(a) * 43, y = 50 + Math.sin(a) * 43, rot = (108 + i * 13) + 90;
+    for (const o of [-1, 1]) { const ox = x + Math.cos(a) * o * 3.2, oy = y + Math.sin(a) * o * 3.2, sz = 1 - i * .035; l += `<ellipse cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" rx="${(6.4 * sz).toFixed(1)}" ry="${(2.4 * sz).toFixed(1)}" transform="rotate(${(rot + o * 32).toFixed(0)} ${ox.toFixed(1)} ${oy.toFixed(1)})"/>`; } }
+  const br = `<path d="M${(50 + Math.cos(1.85) * 43).toFixed(1)} ${(50 + Math.sin(1.85) * 43).toFixed(1)} A43 43 0 0 1 ${(50 + Math.cos(4.25) * 43).toFixed(1)} ${(50 + Math.sin(4.25) * 43).toFixed(1)}" fill="none" stroke="#B9801E" stroke-width="1.2"/>`;
+  return `<svg class="nylr" viewBox="0 0 100 100"><defs><linearGradient id="nlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1C4"/><stop offset=".5" stop-color="#E8B54A"/><stop offset="1" stop-color="#9a650a"/></linearGradient></defs><g fill="url(#nlg)">${br}${l}</g><g fill="url(#nlg)" transform="translate(100 0) scale(-1 1)">${br}${l}</g></svg>`; })();
+const NYPED = (() => {
+  const cyl = (cx, ty, rx, ry, by, g, t, n, fs) => `<path d="M${cx - rx - 6},${by - 4} L${cx - rx - 6},${by + 4} A${rx + 6},${ry + 1} 0 0 0 ${cx + rx + 6},${by + 4} L${cx + rx + 6},${by - 4}Z" fill="url(#${g})"/><ellipse cx="${cx}" cy="${by - 4}" rx="${rx + 6}" ry="${ry + 1}" fill="url(#${t})"/>
+    <path d="M${cx - rx},${ty} L${cx - rx},${by - 4} A${rx},${ry} 0 0 0 ${cx + rx},${by - 4} L${cx + rx},${ty}Z" fill="url(#${g})"/>
+    <ellipse cx="${cx}" cy="${ty}" rx="${rx + 4}" ry="${ry + 1.5}" fill="url(#${g})"/><ellipse cx="${cx}" cy="${ty - 1.5}" rx="${rx}" ry="${ry}" fill="url(#${t})"/><ellipse cx="${cx}" cy="${ty - 1.5}" rx="${rx * .72}" ry="${ry * .62}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>
+    <text x="${cx}" y="${(ty + by) / 2 + fs * .38}" text-anchor="middle" font-size="${fs}" font-weight="900" font-family="Inter,sans-serif" fill="url(#${t})" stroke="rgba(60,20,0,.55)" stroke-width="1.4" paint-order="stroke">${n}</text>`;
+  const lg = (id, a) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0">${a.map((c, i) => `<stop offset="${(i / (a.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+  const rg = (id, a) => `<radialGradient id="${id}" cx=".4" cy=".35" r=".75">${a.map((c, i) => `<stop offset="${(i / (a.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('')}</radialGradient>`;
+  return `<svg class="sc3 nyped" viewBox="0 0 480 135"><defs>${lg('ngG', ['#7a4c00', '#E8B54A', '#FFF3C4', '#F2C65E', '#a8730f', '#6e4300'])}${rg('ngT', ['#FFF8E0', '#F4D27E', '#C9922A'])}${lg('nsG', ['#5d626c', '#c3c8d0', '#ffffff', '#d9dde4', '#8d939e', '#4d525c'])}${rg('nsT', ['#ffffff', '#dfe3ea', '#9aa0aa'])}${lg('nbG', ['#5c2a12', '#c57440', '#ffd2b0', '#d88a5a', '#8a4420', '#4a200c'])}${rg('nbT', ['#ffe6d2', '#e3a074', '#9a5228'])}</defs>
+    <ellipse cx="240" cy="122" rx="232" ry="12" fill="rgba(30,0,4,.45)"/>
+    ${cyl(104, 72, 60, 11, 116, 'nsG', 'nsT', 2, 30)}${cyl(376, 80, 60, 11, 118, 'nbG', 'nbT', 3, 28)}${cyl(240, 46, 84, 14, 120, 'ngG', 'ngT', 1, 44)}</svg>`; })();
+function nyDecor() {
+  const rb = document.getElementById('nyrb'); if (rb && !rb.childElementCount) {
+    const rib = c => `<svg class="${c}" viewBox="0 0 300 400" preserveAspectRatio="none"><defs><linearGradient id="rbg${c}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a08"/><stop offset=".3" stop-color="#FFE9A8"/><stop offset=".55" stop-color="#E8B54A"/><stop offset=".8" stop-color="#FFF1C4"/><stop offset="1" stop-color="#9a650a"/></linearGradient></defs><path d="M-10 120 C60 140 40 220 110 230 C180 240 150 320 230 330 C270 336 290 360 300 410" fill="none" stroke="url(#rbg${c})" stroke-width="22" stroke-linecap="round" opacity=".9"/><path d="M-10 150 C80 170 30 270 120 280 C190 288 170 360 240 380" fill="none" stroke="url(#rbg${c})" stroke-width="10" stroke-linecap="round" opacity=".7"/></svg>`;
+    rb.innerHTML = rib('r1') + rib('r2') + rib('r3'); }
+  const bl = document.getElementById('nybl'); if (bl && !bl.childElementCount)
+    bl.innerHTML = [['-1.6vw', '4.6vw', '36vh', '-.6s'], ['8.6vw', '2.4vw', '8vh', '-2.1s'], ['97.9vw', '4.4vw', '31vh', '-1.2s']].map(([l, w, h, d]) => `<i style="left:${l};--w:${w};--h:${h};animation-delay:${d}"></i>`).join('');
+}
 function prizes() {
   const card = (z, k) => {
     const pic = `<span class="pzi n${z.img.length}">${z.img.map(n => `<img src="/prize/${n}.webp?v=3" alt="">`).join('')}</span>`;
@@ -1789,13 +1913,14 @@ function render0() {
   // подиум дня (дизайн neo3): договая надпись, лучи, ореол, 3 аватара на неоновой 3D-сцене
   const podium = L => {
     const P = [L[1], L[0], L[2]], cls = ['p2', 'p1', 'p3'];
-    const avs = P.map((r, k) => `<div class="pw ${cls[k]} ${r ? '' : 'none'}"><div class="war ${k === 1 ? 'first' : ''}">${r ? av(r) : '<span class="q">?</span>'}</div>
+    const NYM = document.documentElement.classList.contains('ny');
+    const avs = P.map((r, k) => `<div class="pw ${cls[k]} ${r ? '' : 'none'}"><div class="war ${k === 1 ? 'first' : ''}">${NYM && k === 1 ? NYLAUREL : ''}${r ? av(r) : '<span class="q">?</span>'}</div>
       <div class="wnp ${k === 1 ? 'first' : ''}"><b>${r ? esc(String(r.name).split(' ')[0]) : '—'}</b></div>${r ? `<span class="wsum num dlk" data-uid="${r.uid}" data-scope="day" data-nm="${esc(r.name)}">${money(r.daySum)}</span>` : ''}</div>`).join('');
     return `<div class="podium3"><svg class="arch3" viewBox="0 0 420 76"><defs><path id="wa3" d="M 32,68 Q 210,10 388,68" fill="transparent"/><linearGradient id="ag3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8f4ff"/><stop offset=".45" stop-color="#68c8ff"/><stop offset="1" stop-color="#2b8eff"/></linearGradient></defs>
       <text text-anchor="middle"><textPath href="#wa3" startOffset="50%">${L.length ? 'ДЕНЬ ПОБЕДИТЕЛЕЙ!' : 'ЖДЁМ ПЕРВУЮ ПРОДАЖУ'}</textPath></text></svg>
       <div class="stage3"><div class="beams3"></div><div class="halo3"></div><i class="bb3" style="width:19px;height:19px;top:18px;left:58%"></i><i class="bb3" style="width:14px;height:14px;top:82px;left:36%;animation-delay:1.4s"></i><i class="bb3" style="width:13px;height:13px;top:72px;right:16%;animation-delay:2.1s"></i>
-      <div class="pws">${avs}</div>
-      <svg class="sc3" viewBox="0 0 480 135"><defs><linearGradient id="pT" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#144ec4"/><stop offset=".5" stop-color="#5cc2ff"/><stop offset="1" stop-color="#144ec4"/></linearGradient><linearGradient id="pS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#227eff"/><stop offset=".48" stop-color="#0b2f82"/><stop offset="1" stop-color="#05133b"/></linearGradient><linearGradient id="nR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0077ff"/><stop offset=".3" stop-color="#6be4ff"/><stop offset=".5" stop-color="#fff"/><stop offset=".7" stop-color="#6be4ff"/><stop offset="1" stop-color="#0077ff"/></linearGradient><radialGradient id="sG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(85,205,255,.55)"/><stop offset=".7" stop-color="rgba(25,115,255,.18)"/><stop offset="1" stop-color="rgba(10,45,140,0)"/></radialGradient></defs>
+      ${NYM ? NYFW('fw', 'left:2%;top:-1em') + NYFW('fw', 'right:2%;top:-.4em') : ''}<div class="pws">${avs}</div>
+      ${NYM ? NYPED : ''}<svg class="sc3" ${NYM ? 'style="display:none"' : ''} viewBox="0 0 480 135"><defs><linearGradient id="pT" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#144ec4"/><stop offset=".5" stop-color="#5cc2ff"/><stop offset="1" stop-color="#144ec4"/></linearGradient><linearGradient id="pS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#227eff"/><stop offset=".48" stop-color="#0b2f82"/><stop offset="1" stop-color="#05133b"/></linearGradient><linearGradient id="nR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0077ff"/><stop offset=".3" stop-color="#6be4ff"/><stop offset=".5" stop-color="#fff"/><stop offset=".7" stop-color="#6be4ff"/><stop offset="1" stop-color="#0077ff"/></linearGradient><radialGradient id="sG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(85,205,255,.55)"/><stop offset=".7" stop-color="rgba(25,115,255,.18)"/><stop offset="1" stop-color="rgba(10,45,140,0)"/></radialGradient></defs>
         <ellipse cx="240" cy="108" rx="232" ry="24" fill="url(#sG)"/><ellipse cx="240" cy="108" rx="226" ry="20" fill="none" stroke="rgba(75,185,255,.45)" stroke-width="1.2" stroke-dasharray="14 6 4 6"/>
         <ellipse cx="240" cy="102" rx="212" ry="21" fill="#061847" stroke="url(#nR)" stroke-width="2.5"/><path d="M34,87L446,87L452,101C452,114 356,122 240,122C124,122 28,114 28,101Z" fill="url(#pS)" stroke="#42a2ff" stroke-width="1.5"/>
         <path d="M48,66L158,66L158,91L36,91Z" fill="url(#pS)" stroke="#52b0ff" stroke-width="1.5"/><ellipse cx="102" cy="66" rx="55" ry="10.5" fill="url(#pT)" stroke="#a6ecff" stroke-width="1.6"/><ellipse cx="102" cy="66" rx="38" ry="6.5" fill="none" stroke="rgba(210,248,255,.65)"/>
@@ -1824,10 +1949,11 @@ function render0() {
     const NY = D.board.screen.ny || {}, nyOn = !kzOn && (/[?&]ny=1/.test(qs) || (!/[?&]ny=0/.test(qs) && !prOn && NY.on && (!NY.from || D.period.today >= NY.from) && (!NY.to || D.period.today <= NY.to)));
     document.documentElement.classList.toggle('ny', !!nyOn);
     if (nyOn) { const sp = document.getElementById('nysp'); if (sp && !sp.childElementCount) { let h = ''; for (let i = 0; i < 22; i++) h += `<i style="left:${(Math.random() * 98).toFixed(1)}vw;top:${(Math.random() * 96).toFixed(1)}vh;--s:${(12 + Math.random() * 22).toFixed(0)}px;--d:${(2.4 + Math.random() * 3).toFixed(1)}s;--l:${(-Math.random() * 5).toFixed(1)}s"></i>`; sp.innerHTML = h; } }
+      nyDecor();
       const gl = document.getElementById('nygl'); if (gl && !gl.childElementCount) { // гирлянда: провод провисает дугами, лампочки мигают по очереди
-        const N = 9, C = ['#ff4b3a', '#FFD27A', '#3ef08b', '#5cc8ff', '#ff8ad8']; let d = 'M0 4', h = '', k = 0;
+        const N = 9, C = ['#FFD98A', '#FFF1C4', '#F2B84B', '#FFE29A']; let d = 'M0 4', h = '', k = 0;
         for (let i = 0; i < N; i++) { const x0 = i / N * 100, x1 = (i + 1) / N * 100; d += ` Q${(x0 + x1) / 2} 38 ${x1} 4`; for (let j = 1; j < 6; j++) { const t = j / 6, x = x0 + (x1 - x0) * t, y = 4 + 2 * 34 * t * (1 - t); h += `<b style="left:${x.toFixed(2)}%;top:${(y + 2).toFixed(1)}px;--c:${C[k % C.length]};--l:${(-(k % 3) * .8).toFixed(1)}s"></b>`; k++; } }
-        gl.innerHTML = `<svg viewBox="0 0 100 48" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#24352b" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>` + h; }
+        gl.innerHTML = `<svg viewBox="0 0 100 48" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#3a1a0c" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>` + h; }
       const sn = document.getElementById('nysn'); if (sn && !sn.childElementCount) { const lite = document.documentElement.classList.contains('lite'); let h = ''; for (let i = 0; i < (lite ? 26 : 50); i++) h += `<i style="left:${(Math.random() * 100).toFixed(1)}vw;--s:${(4 + Math.random() * 7).toFixed(1)}px;--o:${(.45 + Math.random() * .5).toFixed(2)};--d:${(9 + Math.random() * 10).toFixed(1)}s;--l:${(-Math.random() * 19).toFixed(1)}s;--x:${(Math.random() * 6 - 3).toFixed(1)}vw"></i>`; sn.innerHTML = h; }
     kzVid(v, kzOn); }
   if (prOn) document.documentElement.style.setProperty('--pr', PR.color || '#E53935');
@@ -1836,13 +1962,14 @@ function render0() {
       <span class="slw"><img class="slogo" src="/logo.png?v=1" alt="Safa Group" decoding="async"><i class="nyhat"></i></span>
       <div class="ttl"><h1>${esc(D.board.name.split(' ').slice(0, -1).join(' '))} <b>${esc(D.board.name.split(' ').slice(-1)[0])}</b></h1>${D.error ? `<div class="per num"><span class="err">Bitrix24: ${esc(D.error)}</span></div>` : ''}</div>
       ${prizes()}
+      <div class="nyttl">${NYFW('fw', 'left:-3.5em;top:-1.5em')}${NYFW('fw', 'right:-3.5em;top:-1em')}<i class="st" style="left:.2em;top:1.4em;font-size:1.4em">✦</i><i class="st" style="right:.2em;top:2.6em;font-size:1.1em;animation-delay:-1.3s">✦</i><i class="st" style="left:2.6em;bottom:.3em;animation-delay:-.7s">✦</i><i class="st" style="right:2.4em;bottom:.6em;font-size:1.3em;animation-delay:-2s">✦</i><span class="h1">Happy</span><span class="h2">New<i>✦</i>Year</span><span class="h3">2027</span></div>
       ${prOn ? `<div class="prb"><span class="prs s1">✦</span><span class="prs s2">✦</span><span class="prs s3">✦</span>
         <div class="prt">${esc(PR.title || '')}</div><div class="prbig num">${esc(PR.big || '')}</div>
         <div class="prsub">${esc(PR.sub || '')}${PR.to ? ` · <span id="prcd" data-to="${PR.to}"></span>` : ''}</div></div>` : ''}
       ${T.dayPlan ? `<div class="stat plan kp"><small>${prOn ? 'Касса сегодня' : 'Касса сегодня'} · план ${short(T.dayPlan)} ₸</small><b class="num dlk" data-scope="day" data-nm="Вся компания" title="Сделки и что не попало в кассу">${CU('h-day', T.daySum)}</b>${bar(T.daySum, T.dayPlan)}${fcDay(T)}</div>`
         : `<div class="stat kp"><small>${prOn ? 'Касса сегодня' : 'Касса сегодня · вся компания'}</small><b class="num dlk" data-scope="day" data-nm="Вся компания" title="Сделки и что не попало в кассу">${CU('h-day', T.daySum)}</b>${fcDay(T)}</div>`}
-      ${T.plan ? `<div class="stat plan kb"><small>Касса за месяц · план ${short(T.plan)} ₸</small><b class="num">${CU('h-sum', T.sum)}</b>${bar(T.sum, T.plan)}${fcLine(T)}</div>`
-        : `<div class="stat kb"><small>${prOn ? 'Касса за месяц' : 'Касса за месяц · вся компания'}</small><b class="num">${CU('h-sum', T.sum)}</b>${fcLine(T)}</div>`}
+      ${T.plan ? `<div class="stat plan kb"><small>Касса за месяц · план ${short(T.plan)} ₸</small><b class="num">${CU('h-sum', T.sum)}</b>${bar(T.sum, T.plan)}${fcLine(T)}<div class="nyd">Сегодня: <b class="num">${money(T.daySum)}</b></div></div>`
+        : `<div class="stat kb"><small>${prOn ? 'Касса за месяц' : 'Касса за месяц · вся компания'}</small><b class="num">${CU('h-sum', T.sum)}</b>${fcLine(T)}<div class="nyd">Сегодня: <b class="num">${money(T.daySum)}</b></div></div>`}
       <div class="clock num"><small class="cdate">${fd(D.period.today)}</small><b id="clock"></b></div>
       ${D.board.screen.testBtn ? '<button class="tbtn tsale" id="tSale" title="Тестовый заказ: окно и звук только на этом экране">🔊<span>Тест<br>продажа</span></button>' : ''}
       
