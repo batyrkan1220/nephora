@@ -1713,6 +1713,11 @@ html.ny.neo3 .tickr::after{content:"";position:absolute;left:-2.8em;top:-1.6em;w
 html.ny #nygl b{width:13px;height:19px;margin-left:-6.5px;opacity:1!important;background:radial-gradient(circle at 38% 30%,#fff 0 14%,#FFF6D6 22%,var(--c) 55%,color-mix(in srgb,var(--c) 70%,#a05a00) 100%)!important;box-shadow:0 0 4px 1px #fff3c4,0 0 14px 5px var(--c),0 0 30px 10px color-mix(in srgb,var(--c) 45%,transparent)!important;animation:nyglow 2.6s ease-in-out infinite!important;animation-delay:var(--l)!important}
 @keyframes nyglow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
 html.lite.ny #nygl b{animation:none!important}
+
+/* 💡 гирлянда — настоящее фото лампочек (вместо нарисованных) */
+html.ny #nygl{height:9.4vh;top:-1.4vh;background:url(/nygarland.webp?v=2) left top/auto 100% repeat-x;filter:drop-shadow(0 .4vh .6vh rgba(30,0,4,.35))}
+html.ny #nygl>*{display:none!important}
+html.ny .hd{margin-top:2.4vh!important}
 /* 🇰🇿 кнопка «Тест продажа» на праздничном экране */
 html.kz .kzv .kztb{position:absolute;left:2vw;bottom:4vh;z-index:3;pointer-events:auto;font-size:1.7vh;padding:1vh 1.1vw;border-radius:1.6vh;background:linear-gradient(180deg,#FFF0A8,#FEC50C 55%,#E0A000);color:#00344a;border:1px solid #fff3c4;box-shadow:0 0 2.4vh rgba(254,197,12,.6)}
 </style>
