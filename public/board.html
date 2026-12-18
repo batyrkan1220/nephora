@@ -1962,7 +1962,6 @@ function render0() {
       <span class="slw"><img class="slogo" src="/logo.png?v=1" alt="Safa Group" decoding="async"><i class="nyhat"></i></span>
       <div class="ttl"><h1>${esc(D.board.name.split(' ').slice(0, -1).join(' '))} <b>${esc(D.board.name.split(' ').slice(-1)[0])}</b></h1>${D.error ? `<div class="per num"><span class="err">Bitrix24: ${esc(D.error)}</span></div>` : ''}</div>
       ${prizes()}
-      <div class="nyttl">${NYFW('fw', 'left:-3.5em;top:-1.5em')}${NYFW('fw', 'right:-3.5em;top:-1em')}<i class="st" style="left:.2em;top:1.4em;font-size:1.4em">✦</i><i class="st" style="right:.2em;top:2.6em;font-size:1.1em;animation-delay:-1.3s">✦</i><i class="st" style="left:2.6em;bottom:.3em;animation-delay:-.7s">✦</i><i class="st" style="right:2.4em;bottom:.6em;font-size:1.3em;animation-delay:-2s">✦</i><span class="h1">Happy</span><span class="h2">New<i>✦</i>Year</span><span class="h3">2027</span></div>
       ${prOn ? `<div class="prb"><span class="prs s1">✦</span><span class="prs s2">✦</span><span class="prs s3">✦</span>
         <div class="prt">${esc(PR.title || '')}</div><div class="prbig num">${esc(PR.big || '')}</div>
         <div class="prsub">${esc(PR.sub || '')}${PR.to ? ` · <span id="prcd" data-to="${PR.to}"></span>` : ''}</div></div>` : ''}
