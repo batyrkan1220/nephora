@@ -1679,7 +1679,7 @@ html.ny .pop .nyfw1{left:14vw;top:8vh}html.ny .pop .nyfw2{right:13vw;top:14vh;an
 html.lite.ny .pop .nyfw1,html.lite.ny .pop .nyfw2,html.lite.ny .pop .nyfw3,html.lite.ny #fsAsk .okb{animation:none}
 
 /* 🎄 шапка: единая сетка — все карточки одной высоты и формы, адаптивно */
-html.ny .hd{display:grid!important;grid-template-columns:auto repeat(3,minmax(0,1fr)) repeat(2,minmax(0,1.22fr)) minmax(0,.78fr);gap:.75em;align-items:stretch;height:6.6em;margin-bottom:.2em}
+html.ny .hd{display:grid!important;grid-template-columns:auto repeat(3,minmax(0,1fr)) repeat(2,minmax(0,1.22fr)) minmax(0,.78fr);gap:.75em;align-items:stretch;height:auto;min-height:6.6em;margin-bottom:.2em}
 html.ny .hd>*{min-width:0}
 html.ny .hd .slw{display:flex;align-items:center;justify-content:center;position:relative;padding:0 .4em}
 html.ny .pz,html.ny.neo3 .stat,html.ny.neo3 .stat.kp,html.ny.neo3 .stat.kb,html.ny.neo3 .clock{height:auto!important;min-height:0;min-width:0!important;width:auto!important;margin:0!important;align-self:stretch!important;border-radius:1.15em!important;box-sizing:border-box}
@@ -1723,6 +1723,13 @@ html.ny .hd{margin-top:2.4vh!important}
 html.ny.neo3 .stage3{height:auto;padding-bottom:.6em}
 html.ny.neo3 .nyped{display:block;width:100%;max-width:560px;margin:0 auto;overflow:visible}
 html.ny.neo3 .pws{gap:2.2em}
+
+/* касса: всё содержимое карточки всегда видно — карточка растёт по контенту, ничего не обрезается */
+html.ny.neo3 .stat,html.ny.neo3 .stat.kp,html.ny.neo3 .stat.kb{overflow:visible!important;padding-top:.95em!important;padding-bottom:.55em!important;justify-content:flex-start}
+html.ny.neo3 .stat .pb{display:flex;align-items:center;gap:.6em;margin-top:.3em}
+html.ny.neo3 .stat .pb .tr{flex:1;min-width:0}
+html.ny.neo3 .stat .pb .pc,html.ny.neo3 .stat .pb>span{font-size:.95em!important;line-height:1}
+html.ny.neo3 .stat .fc{line-height:1.25;margin-top:.3em!important;white-space:normal!important}
 /* 🇰🇿 кнопка «Тест продажа» на праздничном экране */
 html.kz .kzv .kztb{position:absolute;left:2vw;bottom:4vh;z-index:3;pointer-events:auto;font-size:1.7vh;padding:1vh 1.1vw;border-radius:1.6vh;background:linear-gradient(180deg,#FFF0A8,#FEC50C 55%,#E0A000);color:#00344a;border:1px solid #fff3c4;box-shadow:0 0 2.4vh rgba(254,197,12,.6)}
 </style>
