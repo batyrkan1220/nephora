@@ -1730,6 +1730,13 @@ html.ny.neo3 .stat .pb{display:flex;align-items:center;gap:.6em;margin-top:.3em}
 html.ny.neo3 .stat .pb .tr{flex:1;min-width:0}
 html.ny.neo3 .stat .pb .pc,html.ny.neo3 .stat .pb>span{font-size:.95em!important;line-height:1}
 html.ny.neo3 .stat .fc{line-height:1.25;margin-top:.3em!important;white-space:normal!important}
+
+/* шапка: заголовок/ошибка Bitrix не занимают ячейку сетки — иначе карточки съезжают */
+html.ny .hd{position:relative}
+html.ny .hd>.ttl{position:absolute!important;left:.6em;bottom:-1.35em;width:auto;max-width:40%;flex:none;grid-column:auto;pointer-events:none;z-index:5}
+html.ny .hd>.ttl h1{display:none!important}
+html.ny .hd>.ttl .per{font-size:.72em;margin:0;white-space:nowrap}
+html.ny .hd>.ttl .err{color:#ffb3a8!important;background:rgba(60,0,8,.55);padding:.1em .6em;border-radius:99px}
 /* 🇰🇿 кнопка «Тест продажа» на праздничном экране */
 html.kz .kzv .kztb{position:absolute;left:2vw;bottom:4vh;z-index:3;pointer-events:auto;font-size:1.7vh;padding:1vh 1.1vw;border-radius:1.6vh;background:linear-gradient(180deg,#FFF0A8,#FEC50C 55%,#E0A000);color:#00344a;border:1px solid #fff3c4;box-shadow:0 0 2.4vh rgba(254,197,12,.6)}
 </style>
