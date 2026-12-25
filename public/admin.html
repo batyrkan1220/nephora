@@ -826,14 +826,12 @@ pages.lm = async () => {
       ${x.wrong ? `<div class="warn" style="margin-top:10px">⚠️ ${x.wrong} передач — менеджерам не из его секторов</div>` : ''}
       <h4 style="margin:16px 0 6px">По секторам</h4>
       ${x.bySector.map(r => `<div style="display:flex;align-items:center;gap:10px;margin:5px 0"><span style="width:130px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.name)}${r.mine ? '' : ' <span title="не его сектор">⚠️</span>'}</span><div class="lmbar" style="flex:1">${prog(x.total ? r.cnt / x.total * 100 : 0, r.mine ? C2[i] : '#F59E0B')}</div><b class="num" style="width:40px;text-align:right">${r.cnt}</b></div>`).join('') || '<div class="empty">Передач нет</div>'}
-      <h4 style="margin:16px 0 6px">Кому передал</h4>
-      <div class="tw"><table><thead><tr><th>Менеджер</th><th>Сектор</th><th>Всего</th><th>Сегодня</th><th>В работе</th><th>Закрыто</th></tr></thead><tbody>
-        ${x.managers.map(r => `<tr><td>${av(r.name, uPhoto(r.uid))} <b>${esc(r.name)}</b></td><td>${esc(r.sector)}</td><td class="num"><b>${r.cnt}</b></td><td class="num">${r.todayN || ''}</td><td class="num">${r.open}</td><td class="num">${r.closed}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Нет данных</td></tr>'}
+      <h4 style="margin:16px 0 6px">Кому передал <small class="hint">нажмите на менеджера — откроется список сделок со временем</small></h4>
+      <div class="tw"><table><thead><tr><th>Менеджер</th><th>Сектор</th><th>Всего</th><th>Сегодня</th><th>В работе</th><th>Закрыто</th><th>Последняя</th></tr></thead><tbody>
+        ${x.managers.map(r => { const last = x.log.find(z => z.uid === r.uid); return `<tr class="lmm" data-lm-i="${i}" data-uid="${esc(r.uid)}" style="cursor:pointer"><td><b>▸ ${esc(r.name)}</b></td><td>${esc(r.sector)}</td><td class="num"><b>${r.cnt}</b></td><td class="num">${r.todayN || ''}</td><td class="num">${r.open}</td><td class="num">${r.closed}</td><td class="num" style="white-space:nowrap">${last ? dt(last.at) : ''}</td></tr><tr class="lmx" hidden><td colspan="7"></td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">Нет данных</td></tr>'}
       </tbody></table></div>
       <h4 style="margin:16px 0 6px">Где сейчас переданные сделки</h4>
-      ${x.byStage.map(([k, n]) => `<div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:3px 0;border-bottom:1px solid var(--line,#eee)"><span>${esc(k)}</span><b class="num">${n} <small class="hint" style="display:block">${x.total ? Math.round(n / x.total * 100) + '%' : ''}</small></b></div>`).join('') || '<div class="empty">—</div>'}
-      <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Журнал передач (${x.log.length})</summary>
-        ${x.log.map(r => `<div class="lr"><div class="n"><b>${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">#${r.id}</a>` : '#' + r.id} → ${esc(r.to)} <small class="hint" style="display:block">${esc(r.sector)}</small>${r.wrong ? ' ⚠️' : ''}</b><small>${esc(r.t)} · ${dt(r.at)}</small></div></div>`).join('') || '<div class="empty">Передач пока не записано</div>'}</details>
+      ${x.byStage.map(([k, n]) => `<div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:3px 0;border-bottom:1px solid var(--line,#eee)"><span>${esc(k)}</span><b class="num" style="white-space:nowrap">${n} <small class="hint">${x.total ? Math.round(n / x.total * 100) + '%' : ''}</small></b></div>`).join('') || '<div class="empty">—</div>'}
       ${x.waitingList.length ? `<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600;color:#DC2626">Ждут распределения (${x.waitingList.length})</summary>${x.waitingList.map(d => `<div class="lr"><div class="n"><b>${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">#${d.id}</a>` : '#' + d.id} ${esc(d.t)}</b><small>создана ${dt(d.cr)}</small></div></div>`).join('')}</details>` : ''}
     </div>`;
   $('#view').innerHTML = `
@@ -847,7 +845,29 @@ pages.lm = async () => {
     <div class="row2 fr">${L.map(card).join('')}</div>
     <div class="card" style="margin-top:14px"><h3>По дням</h3><div class="tw"><table><thead><tr><th>День</th>${L.map((x, i) => `<th style="color:${C2[i]}">${esc(x.label)}</th>`).join('')}<th>Всего</th></tr></thead><tbody>
       ${days.map(k => { const v = L.map(x => (x.days || {})[k] || 0); return `<tr><td>${dd(k)}</td>${v.map(n => `<td class="num">${n || ''}</td>`).join('')}<td class="num"><b>${v.reduce((a, b) => a + b, 0)}</b></td></tr>`; }).join('') || `<tr><td colspan="${L.length + 2}" class="empty">Нет данных</td></tr>`}
-    </tbody></table></div></div>`;
+    </tbody></table></div></div>
+    <div class="card" style="margin-top:14px"><div class="chd"><div><h3>Журнал передач — полностью <small class="hint" id="lmCnt"></small></h3><p>Каждая передача: время, сделка, кто передал и кому. Нажмите на номер сделки — откроется в Bitrix24.</p></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <select class="in" id="lmWho" style="width:auto"><option value="">Все лидменеджеры</option>${L.map((x, i) => x.error ? '' : `<option value="${i}">${esc(x.name)}</option>`).join('')}</select>
+        <input class="in" id="lmQ" placeholder="Поиск: менеджер, сектор, № сделки" style="flex:1;min-width:200px">
+        <label style="display:flex;align-items:center;gap:6px;font-size:13.5px"><input type="checkbox" id="lmW"> только не свои секторы</label></div>
+      <div class="tw"><table><thead><tr><th>Время</th><th>Сделка</th><th>Лидменеджер</th><th>Кому</th><th>Сектор</th><th>Где сейчас</th></tr></thead><tbody id="lmLog"></tbody></table></div>
+      <div style="text-align:center;margin-top:10px"><button class="btn l s" id="lmMore" hidden>Показать ещё</button></div></div>`;
+  const ALL = L.flatMap((x, i) => (x.log || []).map(r => ({ ...r, lm: i, lmName: x.name }))).sort((a, z) => String(z.at).localeCompare(String(a.at)));
+  const link = id => R.lms.find(x => x.portal) ? `<a href="${esc(R.lms.find(x => x.portal).portal)}/crm/deal/details/${esc(id)}/" target="_blank" rel="noopener">#${esc(id)}</a>` : '#' + esc(id);
+  const trow = r => `<tr${r.wrong ? ' style="background:#FFFBEB"' : ''}><td class="num" style="white-space:nowrap">${dt(r.at)}</td><td>${link(r.id)} <small class="hint">${esc(r.t)}</small></td><td style="color:${C2[r.lm]};font-weight:600">${esc(r.lmName)}</td><td><b>${esc(r.to)}</b></td><td>${esc(r.sector)}${r.wrong ? ' ⚠️' : ''}</td><td><small>${esc(r.st || '')}</small></td></tr>`;
+  let shown = 0, list = ALL;
+  const draw = more => { const who = $('#lmWho').value, q = $('#lmQ').value.trim().toLowerCase(), w = $('#lmW').checked;
+    if (!more) { list = ALL.filter(r => (who === '' || String(r.lm) === who) && (!w || r.wrong) && (!q || (r.to + ' ' + r.sector + ' ' + r.id + ' ' + r.t).toLowerCase().includes(q))); shown = 0; $('#lmLog').innerHTML = ''; }
+    const add = list.slice(shown, shown + 300); shown += add.length;
+    $('#lmLog').insertAdjacentHTML('beforeend', add.map(trow).join('') || (shown ? '' : '<tr><td colspan="6" class="empty">Ничего не найдено</td></tr>'));
+    $('#lmCnt').textContent = `${list.length} передач` + (list.length > shown ? ` · показано ${shown}` : '');
+    $('#lmMore').style.display = shown >= list.length ? 'none' : ''; };
+  $('#lmWho').onchange = () => draw(); $('#lmQ').oninput = () => draw(); $('#lmW').onchange = () => draw(); $('#lmMore').onclick = () => draw(true);
+  draw();
+  document.querySelectorAll('.lmm').forEach(tr => tr.onclick = () => { const x = tr.nextElementSibling, open = x.hidden; x.hidden = !open; tr.querySelector('b').textContent = (open ? '▾ ' : '▸ ') + tr.querySelector('b').textContent.slice(2);
+    if (open && !x.dataset.done) { x.dataset.done = 1; const its = ALL.filter(r => String(r.lm) === tr.dataset.lmI && r.uid === tr.dataset.uid);
+      x.firstElementChild.innerHTML = `<div style="max-height:360px;overflow:auto">${its.map(r => `<div style="display:flex;gap:12px;padding:4px 0;border-bottom:1px solid #eef;font-size:13px"><span class="num" style="width:110px;color:#6b7186">${dt(r.at)}</span><span style="flex:1">${link(r.id)} ${esc(r.t)}</span><small>${esc(r.st || '')}</small></div>`).join('')}</div>`; } });
   const go = () => { LM.from = $('#lmF').value; LM.to = $('#lmT').value; pages.lm(); };
   $('#lmF').onchange = go; $('#lmT').onchange = go;
   document.querySelectorAll('[data-lm]').forEach(b => b.onclick = () => { [LM.from, LM.to] = b.dataset.lm.split('|'); pages.lm(); });
