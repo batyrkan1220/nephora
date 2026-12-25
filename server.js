@@ -1,3 +1,12 @@
+// Render (512 МБ) даёт Node лимит кучи ~256 МБ — данных CRM больше, процесс падал (heap out of memory).
+// Перезапускаем себя с лимитом 384 МБ: старт-команду на Render менять не нужно.
+if (!process.env.NEPHORA_CHILD && !process.execArgv.some(a => a.includes('max-old-space-size'))) {
+  const { spawn } = require('child_process');
+  const ch = spawn(process.execPath, ['--max-old-space-size=' + (process.env.HEAP_MB || 384), ...process.execArgv, __filename, ...process.argv.slice(2)], { stdio: 'inherit', env: { ...process.env, NEPHORA_CHILD: '1' } });
+  ['SIGTERM', 'SIGINT'].forEach(sig => process.on(sig, () => ch.kill(sig)));
+  ch.on('exit', (code, sig) => process.exit(code ?? (sig ? 1 : 0)));
+  return;
+}
 // Safa портал — сервер.
 // • Раз в N секунд забирает сделки из Bitrix24 (вебхук только на сервере)
 // • Отдаёт ТВ-табло по публичной ссылке /b/<ключ> и кабинет руководителя /admin
