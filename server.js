@@ -890,6 +890,9 @@ async function handle(req, res) {
   if ((m = p.match(/^\/api\/bx\/(\w+)\/?$/))) {
     const t = bxHookToken(), ok = m[1].length === t.length && crypto.timingSafeEqual(Buffer.from(m[1]), Buffer.from(t));
     if (!ok) return send(res, 403, { error: 'bad token' });
+    // событие сделки — сразу читаем её (журнал передач для «Лидменеджер»), остальное — обычная пересинхронизация
+    if (req.method === 'POST') { try { const q = new URLSearchParams(await readBody(req, 1e5)), ev = String(q.get('event') || '').toUpperCase(), id = q.get('data[FIELDS][ID]');
+      if (/^ONCRMDEAL(ADD|UPDATE)$/.test(ev) && id) { wh.dealEvent(id); return send(res, 200, { ok: true }); } } catch {} }
     kick('bitrix'); return send(res, 200, { ok: true });
   }
   // --- TikTok Ads: вебхук расходов (адрес с секретным ключом из раздела «TikTok реклама») ---
