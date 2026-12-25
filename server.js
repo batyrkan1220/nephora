@@ -176,6 +176,61 @@ function fromAdmin(q, scope) {
     stillOpen, cur, curOpen, curLeads,
   };
 }
+
+// «Лидменеджер»: сколько новых сделок (общая воронка, стадия «Новая сделка») каждый лид-менеджер передал менеджерам — по журналу смены ответственного
+const LEAD_MGRS = [
+  { email: 'dias.makhanov2004@mail.ru', label: 'Диас', sec: /gold|голд|hunter|хантер|volk|волк/i },
+  { email: 'abdu03kz@gmail.com', label: 'Абду', sec: null }, // все остальные секторы
+];
+function leadMgr(q, scope) {
+  const c = ctx(), today = C.todayKey(cfg.settings.tz), M = C.monthRange(today);
+  const from = q.get('from') || M.from, to = q.get('to') || today, base = bx.portal();
+  const allowed = AN.allowedUids(c, scope, {}), secOf = C.sectorMap(c);
+  const b = cfg.boards.find(x => x.active) || cfg.boards[0] || {}, off = new Set((b.offSectors || []).map(String));
+  const used = new Set(c.users.filter(u => u.active).map(u => secOf[u.id]).filter(Boolean).map(String));
+  const sectors = C.sectorsOf(c.deps).map(d => ({ id: String(d.id), name: d.name })).filter(x => used.has(x.id) && !off.has(x.id)); // продающие секторы
+  const secName = Object.fromEntries(sectors.map(x => [x.id, x.name]));
+  const nm = id => (cfg.managers[id] || {}).name || (c.userMap[id] || {}).name || ('#' + id);
+  const mask = t => String(t || '').replace(/(\d{4})\d{4}(\d{2})/g, '$1****$2');
+  const dfmt = new Intl.DateTimeFormat('en-CA', { timeZone: cfg.settings.tz }), day = v => { const t = new Date(v); return isNaN(t) ? '' : dfmt.format(t); };
+  const meta = Object.fromEntries(((cache.meta || {}).stages || []).map(x => [x.id, x])), stName = id => meta[id] ? meta[id].name : id;
+  const dias = sectors.filter(x => LEAD_MGRS[0].sec.test(x.name)).map(x => x.id);
+  const lms = LEAD_MGRS.map((L, i) => { const u = c.users.find(x => x.email === L.email);
+    return { ...L, i, uid: u ? u.id : '', name: u ? u.name : L.label, photo: u ? u.photo : '', secs: i === 0 ? dias : sectors.map(x => x.id).filter(id => !dias.includes(id)) }; });
+  const all = wh.transfers();
+  const out = lms.map(L => {
+    if (!L.uid) return { label: L.label, email: L.email, error: 'Не найден в Bitrix24 по почте ' + L.email };
+    const seen = new Set(), rows = [];
+    for (const x of all) {
+      if (x.e !== 'deal' || x.from !== L.uid || x.to === L.uid) continue;
+      const dk = day(x.at); if (dk < from || dk > to) continue;
+      const d = wh.byId('deal', x.id); if (d && d.cat !== '0') continue; // только общая (первичная) воронка
+      if (seen.has(x.id)) continue; seen.add(x.id);
+      rows.push({ x, d, dk, sec: secOf[x.to] || '' });
+    }
+    const bySec = {}, byMgr = {}, byDay = {}, byStage = {};
+    let wrong = 0, todayN = 0;
+    for (const r of rows) {
+      const ok = L.secs.includes(r.sec); if (!ok) wrong++;
+      if (r.dk === today) todayN++;
+      const S_ = bySec[r.sec] || (bySec[r.sec] = { id: r.sec, name: secName[r.sec] || 'Без сектора', cnt: 0, mine: L.secs.includes(r.sec) }); S_.cnt++;
+      if (allowed.has(r.x.to)) { const m = byMgr[r.x.to] || (byMgr[r.x.to] = { uid: r.x.to, name: nm(r.x.to), sector: secName[r.sec] || '', cnt: 0, todayN: 0, open: 0, closed: 0 }); m.cnt++; if (r.dk === today) m.todayN++; if (r.d && r.d.sem === 'F') m.closed++; else m.open++; }
+      byDay[r.dk] = (byDay[r.dk] || 0) + 1;
+      const st = r.d ? stName(r.d.st) : 'нет данных'; byStage[st] = (byStage[st] || 0) + 1;
+    }
+    const waiting = wh.all('deal').filter(d => d.uid === L.uid && d.cat === '0' && d.st === 'NEW');
+    return { label: L.label, email: L.email, uid: L.uid, name: L.name, photo: L.photo,
+      sectors: L.secs.map(id => secName[id] || id), total: rows.length, today: todayN, wrong,
+      waitingNow: waiting.length,
+      bySector: Object.values(bySec).sort((a, z) => z.cnt - a.cnt),
+      managers: Object.values(byMgr).sort((a, z) => z.cnt - a.cnt),
+      days: byDay, byStage: Object.entries(byStage).sort((a, z) => z[1] - a[1]).slice(0, 10),
+      log: rows.slice(-200).reverse().filter(r => allowed.has(r.x.to)).map(r => ({ id: r.x.id, to: nm(r.x.to), sector: secName[r.sec] || '', at: r.x.at, t: mask(r.x.t), wrong: !L.secs.includes(r.sec), url: base ? `${base}/crm/deal/details/${r.x.id}/` : '' })),
+      waitingList: waiting.sort((a, z) => String(z.cr).localeCompare(String(a.cr))).slice(0, 100).map(d => ({ id: d.id, t: mask(d.t), cr: d.cr, url: base ? `${base}/crm/deal/details/${d.id}/` : '' })) };
+  });
+  const firstLog = all.length ? day(all[0].at) : '';
+  return { from, to, today, firstLog, lms: out };
+}
 function waLeads(q, scope, isOwner) {
     const today = C.todayKey(cfg.settings.tz), c = ctx(), tz = cfg.settings.tz;
     const from = q.get('from') || C.monthRange(today).from, to = q.get('to') || today;
@@ -882,7 +937,7 @@ async function handle(req, res) {
   if (ownerOnly && !isOwner) return send(res, 403, { error: 'Доступно только владельцу' });
   if (req.method !== 'GET' && p.startsWith('/api/admin/')) MEMO.clear(); // изменили настройки/данные — отчёты пересчитать
   // тяжёлые отчёты: повторное открытие страницы — мгновенно из памяти (45 с)
-  if (req.method === 'GET' && /^\/api\/admin\/(profile\/\w+|overview|calls|calls\/list|calls\/minutes|funnel|sources|activity|fromadmin|wz\/leads|wz\/speed|eff|touches|sales|tv\/today|callai\/summary)$/.test(p)) {
+  if (req.method === 'GET' && /^\/api\/admin\/(profile\/\w+|overview|calls|calls\/list|calls\/minutes|funnel|sources|activity|fromadmin|lm|wz\/leads|wz\/speed|eff|touches|sales|tv\/today|callai\/summary)$/.test(p)) {
     const key = (user.id || user.login || '') + '|' + p + url.search, h = MEMO.get(key);
     if (h && Date.now() - h.t < 45e3) return send(res, 200, h.v);
     const end = res.end.bind(res), wh_ = res.writeHead.bind(res); let code = 200;
@@ -1230,6 +1285,7 @@ async function handle(req, res) {
   // WhatsApp-лиды по дням: сколько написало, сколько новых/повторных, с какого номера, что в CRM (сделка, стадия, менеджер, сумма)
   if (p === '/api/admin/activity') { const q = url.searchParams, c = ctx(); return send(res, 200, ACT.activity(c, AN.allowedUids(c, scope, { sector: q.get('sector') || '' }), cfg, q.get('day') || C.todayKey(cfg.settings.tz), { gap: Math.max(5, Math.min(120, +q.get('gap') || 20)) })); }
   if (p === '/api/admin/fromadmin') return send(res, 200, fromAdmin(url.searchParams, scope));
+  if (p === '/api/admin/lm') return send(res, 200, leadMgr(url.searchParams, scope));
   if (p === '/api/admin/wz/leads') return send(res, 200, waLeads(url.searchParams, scope, isOwner));
   if (p === '/api/admin/wz/report') {
     const q = url.searchParams, today = C.todayKey(cfg.settings.tz), c = ctx();
