@@ -232,7 +232,11 @@ function leadMgr(q, scope) {
       waitingList: waiting.sort((a, z) => String(z.cr).localeCompare(String(a.cr))).slice(0, 100).map(d => ({ id: d.id, t: mask(d.t), cr: d.cr, url: base ? `${base}/crm/deal/details/${d.id}/` : '' })) };
   });
   const firstLog = all.length ? day(all[0].at) : '';
-  return { from, to, today, firstLog, lms: out };
+  // составы секторов (как команды на странице «Учёт лидов»): все активные менеджеры, в том числе без лидов
+  const excl = new Set((b.exclude || []).map(String)), lmIds = new Set(lms.map(x => x.uid));
+  const teams = lms.flatMap(L => L.secs.map(id => ({ id, name: secName[id] || id, lm: L.i,
+    members: c.users.filter(u => u.active && String(secOf[u.id] || '') === id && !excl.has(String(u.id)) && !lmIds.has(u.id) && allowed.has(u.id) && !(cfg.managers[u.id] || {}).hidden).map(u => ({ uid: u.id, name: nm(u.id) })) })));
+  return { from, to, today, firstLog, lms: out, teams };
 }
 function waLeads(q, scope, isOwner) {
     const today = C.todayKey(cfg.settings.tz), c = ctx(), tz = cfg.settings.tz;
