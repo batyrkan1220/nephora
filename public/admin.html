@@ -804,110 +804,22 @@ pages.fromAdmin = async () => {
 };
 
 
-// «Лидменеджер»: сколько новых сделок («Новая сделка») каждый лид-менеджер передал менеджерам — как «Учёт лидов», но автоматически из Bitrix24
-const LM = { day: '', per: 'day', slot: 0, sort: 'rank' };
-const LM_H = [['1 период', '10:00–13:00', 0, 780], ['2 период', '14:00–17:00', 780, 1035], ['3 период', '17:30–21:00', 1035, 1440]];
-const lmSlot = at => { const t = new Date(at), m = +t.toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Asia/Almaty' }) * 60 + t.getUTCMinutes(); return m < 780 ? 1 : m < 1035 ? 2 : 3; };
+// «Лидменеджер»: сама страница — public/lm.html (одна для админки и для прямых ссылок без входа), здесь — ссылки и встроенный вид
 pages.lm = async () => {
-  if (!LM.day) LM.day = S.today;
-  const mEnd = k => { const [y, m] = k.split('-').map(Number); return k.slice(0, 8) + String(new Date(y, m, 0).getDate()).padStart(2, '0'); };
-  const from = LM.per === 'month' ? LM.day.slice(0, 8) + '01' : LM.day, toFix = LM.per === 'month' ? (mEnd(LM.day) > S.today ? S.today : mEnd(LM.day)) : LM.day;
-  if (!$('#lmTop')) $('#view').innerHTML = '<div class="card"><div class="empty">Загрузка…</div></div>';
-  let R; try { R = await api(`/api/admin/lm?from=${from}&to=${toFix}`); } catch (e) { $('#view').innerHTML = `<div class="warn">${esc(e.message)}</div>`; return; }
-  const C2 = ['#4B4FE8', '#0EA5E9'], TC = ['#c28a00', '#1f8a5b', '#4a67d6', '#db2777', '#0891b2', '#7c3aed', '#ea580c'];
-  const dt = v => new Date(v).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Almaty' });
-  const tm = v => new Date(v).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Almaty' });
-  const L = R.lms, portal = (L.find(x => x.portal) || {}).portal || '';
-  const ALL = L.flatMap((x, i) => (x.log || []).map(r => ({ ...r, lm: i, lmName: x.name, sl: lmSlot(r.at) }))).sort((a, z) => String(z.at).localeCompare(String(a.at)));
-  const inS = r => !LM.slot || r.sl === LM.slot, cur = ALL.filter(inS);
-  const ini = n => String(n).split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
-  const isToday = LM.per === 'day' && LM.day === S.today, nowSl = (() => { const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); return m < 780 ? 1 : m < 1035 ? 2 : 3; })();
-  const ttl = LM.per === 'month' ? new Date(LM.day + 'T12:00:00Z').toLocaleDateString('ru-RU', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : new Date(LM.day + 'T12:00:00Z').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'short', timeZone: 'UTC' });
-  // карточки секторов
-  const team = (T, k) => {
-    const rows = cur.filter(r => r.sector === T.name), cnt = {}; rows.forEach(r => cnt[r.uid] = (cnt[r.uid] || 0) + 1);
-    const names = [...T.members]; rows.forEach(r => { if (!names.some(m => m.uid === r.uid)) names.push({ uid: r.uid, name: r.to }); });
-    if (LM.sort === 'rank') names.sort((a, z) => (cnt[z.uid] || 0) - (cnt[a.uid] || 0));
-    const mx = Math.max(1, ...Object.values(cnt)), best = Math.max(0, ...Object.values(cnt)), c = TC[k % TC.length], lm = L[T.lm] || {};
-    return `<div class="lmt" style="--c:${c}"><div class="lmth"><div><b>${esc(T.name)}</b><small>лидменеджер: <span style="color:${C2[T.lm]};font-weight:700">${esc(lm.name || '')}</span></small></div><div class="lmtt"><b class="num">${rows.length}</b><small>лидов</small></div></div>
-      <div class="lmsh"><i style="width:${cur.length ? rows.length / cur.length * 100 : 0}%"></i></div>
-      ${names.map(m => { const v = cnt[m.uid] || 0, last = rows.find(r => r.uid === m.uid);
-        return `<div class="lmr${v && v === best ? ' top' : ''}" data-lu="${esc(m.uid)}" data-lsec="${esc(T.name)}"><span class="lmav">${esc(ini(m.name))}${v && v === best ? '<i>👑</i>' : ''}</span><div class="lmw"><b>${esc(m.name)}</b><div><span>${last ? 'последний ' + tm(last.at) : 'нет лидов'}</span><i><u style="width:${v / mx * 100}%"></u></i></div></div><b class="lmv num">${v}</b></div><div class="lmx" hidden></div>`; }).join('') || '<div class="empty">Нет менеджеров</div>'}</div>`;
-  };
-  const slotTot = [1, 2, 3].map(n => ALL.filter(r => r.sl === n).length), smx = Math.max(1, ...slotTot);
-  const days = {}; ALL.forEach(r => { const d = new Date(r.at).toLocaleDateString('en-CA', { timeZone: 'Asia/Almaty' }); (days[d] = days[d] || [0, 0])[r.lm]++; });
-  $('#view').innerHTML = `<style>
-    .lmbar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lmseg{display:inline-flex;background:#fff;border:1px solid #E4E6F0;border-radius:12px;padding:3px;gap:2px}
-    .lmseg button{border:0;background:none;border-radius:9px;padding:7px 12px;font:600 13.5px Inter,sans-serif;color:#6b7186;cursor:pointer;position:relative}.lmseg button small{display:block;font-size:10.5px;font-weight:500;opacity:.75}
-    .lmseg button.on{background:#4B4FE8;color:#fff}.lmseg .now{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:#12b76a}
-    .lmk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}.lmk .card b{display:block;font-size:34px;letter-spacing:-.03em}
-    .lmsl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}.lmsl button{all:unset;cursor:pointer;background:#fff;border-radius:16px;padding:11px 14px;box-shadow:0 1px 2px rgba(20,24,60,.05);border:2px solid transparent}.lmsl button.on{border-color:#4B4FE8}
-    .lmsl .h{display:flex;justify-content:space-between;align-items:baseline}.lmsl .h span{font-size:12.5px;color:#6b7186;font-weight:600}.lmsl .h b{font-size:22px}.lmsl .bar{height:6px;border-radius:9px;background:#F1F2F8;margin-top:7px;overflow:hidden;display:flex}
-    .lmg{display:flex;align-items:center;gap:10px;margin:18px 2px 10px}.lmg h3{margin:0}.lmg .pill{font-size:12.5px;font-weight:700;border-radius:99px;padding:3px 10px}
-    .lmts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));align-items:start}
-    .lmt{background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(20,24,60,.05),0 8px 24px -12px rgba(20,24,60,.12);overflow:hidden;padding-bottom:6px}
-    .lmth{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px 10px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 15%,#fff),#fff 70%)}.lmth b{font-size:18px}.lmth small{display:block;font-size:12.5px;color:#6b7186;font-weight:600}
-    .lmtt{text-align:right}.lmtt b{font-size:30px;line-height:1;color:var(--c)}.lmsh{height:5px;background:#F1F2F8;margin:0 16px 6px;border-radius:9px;overflow:hidden}.lmsh i{display:block;height:100%;background:var(--c)}
-    .lmr{display:flex;align-items:center;gap:10px;padding:7px 16px;cursor:pointer;border-top:1px solid #F1F2F8}.lmr:hover{background:#FAFAFD}
-    .lmav{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 14%,#fff);position:relative}.lmav i{position:absolute;top:-9px;right:-5px;font-size:13px;font-style:normal}.lmr.top .lmav{box-shadow:0 0 0 2px var(--c)}
-    .lmw{flex:1;min-width:0}.lmw b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmw div{display:flex;align-items:center;gap:8px}.lmw span{font-size:11.5px;color:#6b7186;white-space:nowrap}
-    .lmw i{flex:1;max-width:140px;height:4px;border-radius:9px;background:#F1F2F8;overflow:hidden}.lmw u{display:block;height:100%;background:var(--c);opacity:.75}
-    .lmv{font-size:22px;min-width:44px;text-align:right}.lmx{padding:4px 16px 8px 60px;background:#FAFAFD;max-height:280px;overflow:auto}.lmx div{display:flex;gap:10px;font-size:13px;padding:3px 0;border-bottom:1px solid #EEF}
-    @media (max-width:760px){.lmk{grid-template-columns:repeat(2,minmax(0,1fr))}.lmsl .h b{font-size:18px}}
-  </style>
-  <div class="card" id="lmTop"><div class="lmbar2">
-    <div class="lmseg"><button id="lmP">‹</button><input class="in" type="date" id="lmD" value="${LM.day}" style="border:0;width:150px"><button id="lmN">›</button><button id="lmT2" style="color:#4B4FE8">Сегодня</button></div>
-    <div class="lmseg">${[['day', 'День'], ['month', 'Месяц']].map(([k, n]) => `<button data-per="${k}" class="${LM.per === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-    <div class="lmseg">${LM_H.map((h, n) => `<button data-sl="${n + 1}" class="${LM.slot === n + 1 ? 'on' : ''}">${h[0]}<small>${h[1]}</small>${isToday && nowSl === n + 1 ? '<i class="now"></i>' : ''}</button>`).join('')}<button data-sl="0" class="${!LM.slot ? 'on' : ''}">Все<small>за ${LM.per === 'month' ? 'месяц' : 'день'}</small></button></div>
-    <span style="flex:1"></span><button class="btn l s" id="lmSort">${LM.sort === 'rank' ? '↕ По лидам' : '↕ По списку'}</button><button class="btn l s" id="lmCopy">📋 Отчёт</button></div>
-    ${F.sector ? `<div class="warn" style="margin:10px 0 0;display:flex;align-items:center;gap:10px;justify-content:space-between">Сейчас выбран один сектор — показаны только его менеджеры.<button class="btn s" id="lmAllSec">Показать все секторы</button></div>` : ''}
-    <p class="hint" style="margin:10px 0 0">Только «Новая сделка»: сделки, которые лидменеджер передал менеджеру (смена ответственного в Bitrix24). Время — когда передал. Нажмите на менеджера — список сделок со временем.${R.firstLog ? ' Журнал ведётся с ' + new Date(R.firstLog + 'T12:00:00Z').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' }) + '.' : ''}</p></div>
-  <div class="lmk">
-    <div class="card"><div class="lb">Всего лидов · ${esc(ttl)}${LM.slot ? ' · ' + LM.slot + ' период' : ''}</div><b class="num">${cur.length}</b></div>
-    ${L.map((x, i) => `<div class="card"><div class="lb">${esc(x.name || x.label)}</div><b class="num" style="color:${C2[i]}">${cur.filter(r => r.lm === i).length}</b><small class="hint">${x.error ? esc(x.error) : (cur.length ? Math.round(cur.filter(r => r.lm === i).length / cur.length * 100) : 0) + '% · ' + esc(x.sectors.join(', '))}</small></div>`).join('')}
-    <div class="card"><div class="lb">Ждут в «Новая сделка» сейчас</div><b class="num" style="color:${L.reduce((a, x) => a + (x.waitingNow || 0), 0) ? '#DC2626' : '#16A34A'}">${L.reduce((a, x) => a + (x.waitingNow || 0), 0)}</b><small class="hint">${L.map(x => esc(x.label) + ': ' + (x.waitingNow || 0)).join(' · ')}</small></div></div>
-  <div class="lmsl">${[1, 2, 3].map(n => `<button data-sl="${n}" class="${LM.slot === n ? 'on' : ''}"><div class="h"><span>${n} период${isToday && nowSl === n ? ' · сейчас' : ''}</span><b class="num">${slotTot[n - 1]}</b></div><div class="h"><span style="font-weight:500">${LM_H[n - 1][1]}</span><span>${L.map((x, i) => ALL.filter(r => r.sl === n && r.lm === i).length).join(' / ')}</span></div><div class="bar">${L.map((x, i) => `<i style="background:${C2[i]};width:${ALL.filter(r => r.sl === n && r.lm === i).length / smx * 100}%"></i>`).join('')}</div></button>`).join('')}</div>
-  ${L.map((x, i) => `<div class="lmg"><h3>${esc(x.name || x.label)}</h3><span class="pill" style="background:${C2[i]}18;color:${C2[i]}">${cur.filter(r => r.lm === i).length} лидов</span>${x.wrong ? `<span class="pill" style="background:#FFFBEB;color:#B45309">⚠️ ${cur.filter(r => r.lm === i && r.wrong).length} не в свои секторы</span>` : ''}</div>
-    <div class="lmts">${R.teams.map((T, k) => [T, k]).filter(([T]) => T.lm === i).map(([T, k]) => team(T, k)).join('')}</div>`).join('')}
-  <div class="row2 fr" style="margin-top:14px">
-    <div class="card"><h3>По дням</h3><div class="tw"><table><thead><tr><th>День</th>${L.map((x, i) => `<th style="color:${C2[i]}">${esc(x.label)}</th>`).join('')}<th>Всего</th></tr></thead><tbody>
-      ${Object.keys(days).sort().reverse().map(k => `<tr><td>${new Date(k + 'T12:00:00Z').toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', weekday: 'short', timeZone: 'UTC' })}</td>${days[k].map(n => `<td class="num">${n || ''}</td>`).join('')}<td class="num"><b>${days[k][0] + days[k][1]}</b></td></tr>`).join('') || '<tr><td colspan="4" class="empty">Нет данных</td></tr>'}</tbody></table></div></div>
-    <div class="card"><h3>Где сейчас переданные сделки</h3>${(() => { const st = {}; cur.forEach(r => st[r.st || '—'] = (st[r.st || '—'] || 0) + 1); return Object.entries(st).sort((a, z) => z[1] - a[1]).slice(0, 12).map(([k, n]) => `<div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:4px 0;border-bottom:1px solid #F1F2F8"><span>${esc(k)}</span><b class="num" style="white-space:nowrap">${n} <small class="hint">${cur.length ? Math.round(n / cur.length * 100) + '%' : ''}</small></b></div>`).join('') || '<div class="empty">—</div>'; })()}</div></div>
-  <div class="card" style="margin-top:14px"><div class="chd"><div><h3>Журнал передач — полностью <small class="hint" id="lmCnt"></small></h3></div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      <select class="in" id="lmWho" style="width:auto"><option value="">Все лидменеджеры</option>${L.map((x, i) => x.error ? '' : `<option value="${i}">${esc(x.name)}</option>`).join('')}</select>
-      <input class="in" id="lmQ" placeholder="Поиск: менеджер, сектор, № сделки" style="flex:1;min-width:200px">
-      <label style="display:flex;align-items:center;gap:6px;font-size:13.5px"><input type="checkbox" id="lmW"> только не свои секторы</label></div>
-    <div class="tw"><table><thead><tr><th>Время</th><th>Сделка</th><th>Лидменеджер</th><th>Кому</th><th>Сектор</th><th>Где сейчас</th></tr></thead><tbody id="lmLog"></tbody></table></div>
-    <div style="text-align:center;margin-top:10px"><button class="btn l s" id="lmMore">Показать ещё</button></div></div>`;
-  const link = id => portal ? `<a href="${esc(portal)}/crm/deal/details/${esc(id)}/" target="_blank" rel="noopener">#${esc(id)}</a>` : '#' + esc(id);
-  const trow = r => `<tr${r.wrong ? ' style="background:#FFFBEB"' : ''}><td class="num" style="white-space:nowrap">${dt(r.at)}</td><td>${link(r.id)} <small class="hint">${esc(r.t)}</small></td><td style="color:${C2[r.lm]};font-weight:600">${esc(r.lmName)}</td><td><b>${esc(r.to)}</b></td><td>${esc(r.sector)}${r.wrong ? ' ⚠️' : ''}</td><td><small>${esc(r.st || '')}</small></td></tr>`;
-  let shown = 0, list = cur;
-  const draw = more => { const who = $('#lmWho').value, q = $('#lmQ').value.trim().toLowerCase(), w = $('#lmW').checked;
-    if (!more) { list = cur.filter(r => (who === '' || String(r.lm) === who) && (!w || r.wrong) && (!q || (r.to + ' ' + r.sector + ' ' + r.id + ' ' + r.t).toLowerCase().includes(q))); shown = 0; $('#lmLog').innerHTML = ''; }
-    const add = list.slice(shown, shown + 300); shown += add.length;
-    $('#lmLog').insertAdjacentHTML('beforeend', add.map(trow).join('') || (shown ? '' : '<tr><td colspan="6" class="empty">Ничего не найдено</td></tr>'));
-    $('#lmCnt').textContent = `${list.length} передач` + (list.length > shown ? ` · показано ${shown}` : '');
-    $('#lmMore').style.display = shown >= list.length ? 'none' : ''; };
-  $('#lmWho').onchange = () => draw(); $('#lmQ').oninput = () => draw(); $('#lmW').onchange = () => draw(); $('#lmMore').onclick = () => draw(true); draw();
-  document.querySelectorAll('.lmr').forEach(r => r.onclick = () => { const x = r.nextElementSibling; x.hidden = !x.hidden;
-    if (!x.hidden && !x.dataset.done) { x.dataset.done = 1; const its = cur.filter(z => z.uid === r.dataset.lu && z.sector === r.dataset.lsec);
-      x.innerHTML = its.map(z => `<div><span class="num" style="width:100px;color:#6b7186">${LM.per === 'month' ? dt(z.at) : tm(z.at)}</span><span style="flex:1">${link(z.id)} ${esc(z.t)}</span><small>${esc(z.st || '')}</small></div>`).join('') || '<div class="empty">Нет сделок</div>'; } });
-  const go = () => pages.lm();
-  if ($('#lmAllSec')) $('#lmAllSec').onclick = () => { setSector(''); go(); };
-  $('#lmD').onchange = () => { LM.day = $('#lmD').value || S.today; go(); };
-  $('#lmP').onclick = () => { LM.day = LM.per === 'month' ? addD(LM.day.slice(0, 8) + '01', -1).slice(0, 8) + '01' : addD(LM.day, -1); go(); };
-  $('#lmN').onclick = () => { LM.day = LM.per === 'month' ? addD(LM.day.slice(0, 8) + '01', 32).slice(0, 8) + '01' : addD(LM.day, 1); if (LM.day > S.today) LM.day = S.today; go(); };
-  $('#lmT2').onclick = () => { LM.day = S.today; LM.per = 'day'; go(); };
-  document.querySelectorAll('[data-per]').forEach(b => b.onclick = () => { LM.per = b.dataset.per; go(); });
-  document.querySelectorAll('[data-sl]').forEach(b => b.onclick = () => { LM.slot = +b.dataset.sl; go(); });
-  $('#lmSort').onclick = () => { LM.sort = LM.sort === 'rank' ? 'list' : 'rank'; go(); };
-  $('#lmCopy').onclick = async () => {
-    let t = `📊 Лиды от лидменеджеров · ${ttl}${LM.slot ? ' · ' + LM.slot + ' период (' + LM_H[LM.slot - 1][1] + ')' : ''}: ${cur.length}`;
-    L.forEach((x, i) => { t += `\n\n${x.name}: ${cur.filter(r => r.lm === i).length}`; R.teams.filter(T => T.lm === i).forEach(T => { const rows = cur.filter(r => r.sector === T.name), c = {}; rows.forEach(r => c[r.to] = (c[r.to] || 0) + 1);
-      t += `\n— ${T.name}: ${rows.length}` + Object.entries(c).sort((a, z) => z[1] - a[1]).map(([n, v]) => `\n   ${n} — ${v}`).join(''); }); });
-    try { await navigator.clipboard.writeText(t); toast('Отчёт скопирован'); } catch { prompt('Скопируйте отчёт', t); } };
+  $('#view').innerHTML = '<div class="card"><div class="empty">Загрузка…</div></div>';
+  let U; try { U = await api('/api/admin/lm/link'); } catch (e) { $('#view').innerHTML = `<div class="warn">${esc(e.message)}</div>`; return; }
+  const row = (k, n, d, c) => `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px solid #F1F2F8">
+    <span style="width:10px;height:10px;border-radius:50%;background:${c};flex:none"></span><b style="width:150px">${n}</b><small class="hint" style="width:190px">${d}</small>
+    <input class="in" readonly value="${esc(U[k])}" style="flex:1;min-width:220px;font-size:12.5px" onclick="this.select()">
+    <button class="btn l s" data-cp="${esc(U[k])}">Скопировать</button><a class="btn l s" href="${esc(U[k])}" target="_blank" rel="noopener">Открыть ↗</a></div>`;
+  $('#view').innerHTML = `<div class="card"><div class="chd"><div><h3>Прямые ссылки без логина и пароля</h3><p>Открываются сразу на весь экран (кнопка ⛶), сами обновляются каждые 30 секунд — можно поставить на ТВ или отправить лидменеджеру. Только просмотр, изменить ничего нельзя.</p></div>
+      ${S.me.role === 'owner' ? '<button class="btn l s" id="lmNew" title="Старые ссылки перестанут работать">🔄 Новые ссылки</button>' : ''}</div>
+      ${row('all', 'Оба лидменеджера', 'вся картина', '#151827')}${row('0', 'Диас', 'Gold · Hunter · Volki', '#4B4FE8')}${row('1', 'Абду', 'Abadan · Million · Samgau', '#0EA5E9')}</div>
+    <iframe id="lmFrame" src="${esc(U.all)}?embed=1" style="width:100%;border:0;margin-top:14px;min-height:900px;display:block;background:transparent"></iframe>`;
+  document.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cp); toast('Ссылка скопирована'); } catch { prompt('Скопируйте ссылку', b.dataset.cp); } });
+  if ($('#lmNew')) $('#lmNew').onclick = async () => { if (!confirm('Создать новые ссылки? Старые перестанут открываться.')) return; await api('/api/admin/lm/link', { method: 'POST' }); pages.lm(); };
 };
+addEventListener('message', e => { const f = document.getElementById('lmFrame'); if (f && e.data && e.data.lmHeight) f.style.height = (e.data.lmHeight + 20) + 'px'; });
 
 /* ===== Профиль менеджера (по клику на имя) ===== */
 // профиль по клику отключён по просьбе владельца

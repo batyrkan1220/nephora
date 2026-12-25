@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4B4FE8">
+<title>Лидменеджер · Safa</title>
+<style>
+:root{--bg:#eef0f7;--card:#fff;--soft:#f5f6fb;--ink:#151827;--mute:#6b7186;--line:#e8e9f2;--ac:#4B4FE8;--d0:#4B4FE8;--d1:#0EA5E9;--sh:0 1px 2px rgba(20,24,60,.05),0 10px 28px -14px rgba(20,24,60,.16)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.num{font-variant-numeric:tabular-nums}
+main{max-width:1600px;margin:auto;padding:16px 18px 40px}
+body.embed main{padding:0 0 20px}
+/* шапка */
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--ac);display:grid;place-items:center;flex:none;box-shadow:0 6px 16px -6px var(--ac)}
+.logo svg{width:21px;height:21px}
+h1{margin:0;font-size:22px;letter-spacing:-.02em}
+.sub{font-size:12.5px;color:var(--mute);font-weight:500}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:#12b76a;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 11px}
+.live i{width:8px;height:8px;border-radius:50%;background:#12b76a;box-shadow:0 0 0 3px rgba(18,183,106,.2);animation:pl 2s infinite}
+.live.off{color:var(--mute)}.live.off i{background:#98a2b3;box-shadow:none;animation:none}
+@keyframes pl{50%{box-shadow:0 0 0 6px rgba(18,183,106,.06)}}
+.clock{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.ctr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border-radius:18px;padding:10px;box-shadow:var(--sh);margin-bottom:14px}
+.seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px;gap:2px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.seg::-webkit-scrollbar{display:none}
+.seg button{border:0;background:none;border-radius:9px;padding:7px 13px;font-weight:600;font-size:13.5px;color:var(--mute);white-space:nowrap;position:relative}
+.seg button small{display:block;font-size:10.5px;font-weight:500;opacity:.75}
+.seg button.on{background:var(--ac);color:#fff;box-shadow:0 3px 10px -3px var(--ac)}
+.seg button .now{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:#12b76a}
+.seg input{border:0;background:none;font-weight:700;font-size:14px;padding:4px 6px;width:140px;text-align:center}
+.seg .td{color:var(--ac)}
+.grow{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-weight:600;font-size:13.5px;white-space:nowrap}
+.btn:hover{border-color:#c9cbf7}
+.note{font-size:12.5px;color:var(--mute);margin:-4px 4px 14px}
+/* показатели */
+.kpis{display:grid;grid-template-columns:1.2fr repeat(var(--n,3),minmax(0,1fr));gap:12px}
+.kpi{background:var(--card);border-radius:20px;padding:15px 18px;box-shadow:var(--sh);position:relative;overflow:hidden;min-width:0}
+.kpi small{display:block;color:var(--mute);font-size:12.5px;font-weight:600}
+.kpi b{display:block;font-size:40px;letter-spacing:-.035em;line-height:1.1;margin-top:3px}
+.kpi .d{font-size:12.5px;color:var(--mute);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .ph{position:absolute;right:14px;top:14px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px}
+.kpi.main{background:linear-gradient(135deg,#4B4FE8,#7b5cf0);color:#fff}.kpi.main small,.kpi.main .d{color:rgba(255,255,255,.8)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.sl{all:unset;cursor:pointer;background:var(--card);border-radius:18px;padding:12px 15px;box-shadow:var(--sh);border:2px solid transparent}
+.sl.on{border-color:var(--ac)}
+.sl .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.sl .h span{font-size:12.5px;color:var(--mute);font-weight:600}.sl .h b{font-size:26px;letter-spacing:-.02em}
+.sl .bar{height:7px;border-radius:9px;background:var(--soft);margin-top:8px;overflow:hidden;display:flex}
+/* группы и команды */
+.grp{display:flex;align-items:center;gap:10px;margin:20px 2px 10px;flex-wrap:wrap}
+.grp .ph{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:13px}
+.grp h2{margin:0;font-size:20px;letter-spacing:-.02em}
+.pill{font-size:12.5px;font-weight:700;border-radius:99px;padding:4px 11px}
+.teams{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));align-items:start}
+.team{background:var(--card);border-radius:22px;box-shadow:var(--sh);overflow:hidden;padding-bottom:6px}
+.th{display:flex;justify-content:space-between;align-items:flex-start;padding:15px 17px 10px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 15%,var(--card)),var(--card) 72%)}
+.th b{font-size:19px;letter-spacing:-.01em}.th small{display:block;font-size:12.5px;color:var(--mute);font-weight:600}
+.th .tt{text-align:right}.th .tt b{display:block;font-size:34px;line-height:1;color:var(--c);letter-spacing:-.03em}
+.share{height:6px;background:var(--soft);margin:0 17px 6px;border-radius:9px;overflow:hidden}.share i{display:block;height:100%;background:var(--c);border-radius:9px}
+.mr{display:flex;align-items:center;gap:11px;padding:8px 17px;cursor:pointer;border-top:1px solid var(--line)}
+.mr:hover{background:var(--soft)}
+.av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12.5px;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card));position:relative}
+.av i{position:absolute;top:-10px;right:-6px;font-size:14px;font-style:normal}
+.mr.top .av{box-shadow:0 0 0 2px var(--c)}
+.mr.zero{opacity:.55}
+.w{flex:1;min-width:0}.w b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w div{display:flex;align-items:center;gap:8px;margin-top:2px}.w span{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.w i{flex:1;max-width:150px;height:5px;border-radius:9px;background:var(--soft);overflow:hidden}.w u{display:block;height:100%;background:var(--c);border-radius:9px}
+.v{font-size:24px;font-weight:800;min-width:46px;text-align:right;letter-spacing:-.02em}
+.mx{background:var(--soft);padding:4px 17px 8px 64px;max-height:300px;overflow:auto}
+.mx div{display:flex;gap:10px;font-size:13px;padding:4px 0;border-bottom:1px solid var(--line)}
+.mx time{width:92px;color:var(--mute);font-weight:600;flex:none}
+.empty{color:var(--mute);font-size:13.5px;padding:12px 17px}
+/* низ */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;align-items:start}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:15px 18px}
+.card h3{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.card h3 small{font-size:12.5px;color:var(--mute);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:7px 8px;border-bottom:1px solid var(--line)}td{padding:7px 8px;border-bottom:1px solid var(--line)}
+.tw{overflow-x:auto}
+.chk{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.chk div{background:var(--soft);border-radius:12px;padding:9px 11px}.chk b{display:block;font-size:22px}.chk span{font-size:12px;color:var(--mute);font-weight:600}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.flt input,.flt select{border:1px solid var(--line);background:var(--soft);border-radius:11px;padding:8px 11px}
+.flt input[type=search]{flex:1;min-width:180px}
+a{color:var(--ac);text-decoration:none;font-weight:600}
+tr.wr td{background:#FFFBEB}
+#more{display:block;margin:10px auto 0}
+.err{background:#fff1f0;color:#b42318;border-radius:14px;padding:14px;font-weight:600}
+@media (max-width:980px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media (max-width:560px){.sl .h+.h{display:none}.sl .h{flex-direction:column;align-items:flex-start;gap:0}main{padding:10px 10px 30px}.kpi b{font-size:30px}.kpi{padding:12px 14px}.sl .h b{font-size:20px}.sl{padding:10px}.clock{font-size:20px}.seg input{width:118px}.kpi .ph{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header class="top" id="hdr">
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M13.5 2L5 13.5h6L10 22l9-12.5h-6.2z"/></svg></div>
+    <div><h1 id="ttl">Лидменеджер</h1><div class="sub" id="sub">Safa Group · передача новых сделок менеджерам</div></div></div>
+  <div style="display:flex;align-items:center;gap:10px"><span class="live" id="live"><i></i><span>обновлено</span></span><span class="clock num" id="clock"></span><button class="btn" id="fs" title="Во весь экран">⛶</button></div>
+</header>
+<section class="ctr">
+  <div class="seg"><button id="prev">‹</button><input type="date" id="date" aria-label="Дата"><button id="next">›</button><button class="td" id="tdy">Сегодня</button></div>
+  <div class="seg" id="per"><button data-per="day">День</button><button data-per="month">Месяц</button></div>
+  <div class="seg" id="slt"></div>
+  <span class="grow"></span>
+  <button class="btn" id="sort">↕ По лидам</button>
+  <button class="btn" id="copy">📋 Отчёт</button>
+</section>
+<p class="note" id="note"></p>
+<div id="app"><div class="card"><div class="empty">Загрузка…</div></div></div>
+</main>
+<script>
+/* Лидменеджер: сколько сделок из «Новая сделка» лидменеджер передал менеджерам (смена ответственного в Bitrix24).
+   Страница открывается по секретной ссылке без входа и обновляется сама каждые 30 секунд. */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TZ='Asia/Almaty',TOK=(location.pathname.match(/\/lm\/([\w-]+)/)||[])[1]||'';
+const EMBED=new URLSearchParams(location.search).has('embed');if(EMBED)document.body.classList.add('embed');
+const isoTZ=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(d);
+const today=()=>isoTZ(new Date());
+const addD=(k,n)=>{const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const mEnd=k=>{const [y,m]=k.split('-').map(Number);return k.slice(0,8)+String(new Date(Date.UTC(y,m,0)).getUTCDate()).padStart(2,'0')};
+const fmtD=k=>new Date(k+'T12:00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'long',weekday:'short',timeZone:'UTC'});
+const fmtM=k=>new Date(k+'T12:00:00Z').toLocaleDateString('ru-RU',{month:'long',year:'numeric',timeZone:'UTC'});
+const tm=v=>new Date(v).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:TZ});
+const dt=v=>new Date(v).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:TZ});
+const minOf=v=>{const p=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:TZ}).format(new Date(v)).split(':');return +p[0]*60+ +p[1]};
+const H=[['1 период','10:00–13:00'],['2 период','14:00–17:00'],['3 период','17:30–21:00']];
+const slotOf=v=>{const m=minOf(v);return m<780?1:m<1035?2:3};
+const ini=n=>String(n).split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+const CL=['#4B4FE8','#0EA5E9'],TC=['#c28a00','#1f8a5b','#4a67d6','#db2777','#0891b2','#7c3aed','#ea580c','#64748b'];
+const S={day:today(),per:'day',slot:0,sort:'rank',open:new Set()};
+let R=null,run=0,lastOk=0;
+// ---------- данные ----------
+async function load(quiet){
+  const my=++run,from=S.per==='month'?S.day.slice(0,8)+'01':S.day,to=S.per==='month'?(mEnd(S.day)>today()?today():mEnd(S.day)):S.day;
+  if(!quiet&&!R)$('#app').innerHTML='<div class="card"><div class="empty">Загрузка…</div></div>';
+  try{
+    const r=await fetch((TOK?'/api/lm/'+TOK:'/api/admin/lm')+'?from='+from+'&to='+to,{cache:'no-store',credentials:'same-origin'});
+    const j=await r.json();if(my!==run)return;
+    if(!r.ok||j.error){$('#app').innerHTML='<div class="err">'+esc(j.error||'Не удалось загрузить данные')+'</div>';return}
+    R=j;lastOk=Date.now();render();
+  }catch(e){if(my===run&&!R)$('#app').innerHTML='<div class="err">Нет связи с сервером. Повторяю…</div>'}
+  live();
+}
+function live(){const ago=lastOk?Math.round((Date.now()-lastOk)/1000):null,on=ago!=null&&ago<90;$('#live').classList.toggle('off',!on);$('#live span').textContent=on?'live':'нет связи'}
+// ---------- отрисовка ----------
+function render(){
+  const L=R.lms,only=R.only,portal=(L.find(x=>x.portal)||{}).portal||'';
+  const ALL=L.flatMap((x,i)=>(x.log||[]).map(r=>({...r,lm:i,lmName:x.name,sl:slotOf(r.at)}))).sort((a,z)=>String(z.at).localeCompare(String(a.at)));
+  const cur=ALL.filter(r=>!S.slot||r.sl===S.slot),isToday=S.per==='day'&&S.day===today();
+  const nowM=minOf(Date.now()),nowSl=nowM<780?1:nowM<1035?2:3;
+  const show=L.map((x,i)=>i).filter(i=>!L[i].hidden);
+  const per=S.per==='month'?fmtM(S.day):fmtD(S.day);
+  $('#ttl').textContent=only!=null?'Лидменеджер · '+(L[only].name||L[only].label):'Лидменеджеры';
+  $('#sub').textContent=only!=null?'Секторы: '+(L[only].sectors||[]).join(', '):'Safa Group · передача новых сделок менеджерам';
+  document.title=$('#ttl').textContent+' · Safa';
+  // переключатели
+  $('#date').value=S.day;$$('#per button').forEach(b=>b.classList.toggle('on',b.dataset.per===S.per));
+  $('#slt').innerHTML=H.map((h,n)=>`<button data-sl="${n+1}" class="${S.slot===n+1?'on':''}">${h[0]}<small>${h[1]}</small>${isToday&&nowSl===n+1?'<i class="now"></i>':''}</button>`).join('')+`<button data-sl="0" class="${!S.slot?'on':''}">Все<small>за ${S.per==='month'?'месяц':'день'}</small></button>`;
+  $$('#slt button').forEach(b=>b.onclick=()=>{S.slot=+b.dataset.sl;render()});
+  $('#sort').textContent=S.sort==='rank'?'↕ По лидам':'↕ По списку';
+  $('#note').textContent='Считаются только сделки из стадии «Новая сделка» общей воронки, которые лидменеджер передал менеджеру (смена ответственного в Bitrix24). Время — момент передачи. Нажмите на менеджера — откроются его сделки со временем.'+(R.firstLog?' Журнал ведётся с '+fmtD(R.firstLog)+'.':'');
+  const cnt=i=>cur.filter(r=>r.lm===i).length,waiting=show.reduce((a,i)=>a+(L[i].waitingNow||0),0);
+  // команды лидменеджера: его секторы + «не свои»
+  const team=(i,T,k)=>{
+    const rows=cur.filter(r=>r.lm===i&&(T.other?!T.secs.includes(r.sector):r.sector===T.name)),c={};rows.forEach(r=>c[r.uid]=(c[r.uid]||0)+1);
+    const names=T.other?[]:[...T.members];rows.forEach(r=>{if(!names.some(m=>m.uid===r.uid))names.push({uid:r.uid,name:r.to,sec:r.sector})});
+    if(S.sort==='rank')names.sort((a,z)=>(c[z.uid]||0)-(c[a.uid]||0));
+    const mx=Math.max(1,...Object.values(c)),best=Math.max(0,...Object.values(c)),col=T.other?'#d97706':TC[k%TC.length],tot=cnt(i);
+    return `<article class="team" style="--c:${col}"><div class="th"><div><b>${esc(T.other?'⚠️ Не свои секторы':T.name)}</b><small>${T.other?'переданы менеджерам других секторов':names.length+' менеджеров · '+Object.keys(c).length+' получили'}</small></div><div class="tt"><b class="num">${rows.length}</b><small>${tot?Math.round(rows.length/tot*100)+'%':''}</small></div></div>
+      <div class="share"><i style="width:${tot?rows.length/tot*100:0}%"></i></div>
+      ${names.map(m=>{const v=c[m.uid]||0,last=rows.find(r=>r.uid===m.uid),key=i+'|'+(T.other?'o':T.name)+'|'+m.uid,op=S.open.has(key);
+        return `<div class="mr${v&&v===best?' top':''}${v?'':' zero'}" data-k="${esc(key)}"><span class="av">${esc(ini(m.name))}${v&&v===best?'<i>👑</i>':''}</span><div class="w"><b>${esc(m.name)}</b><div><span>${last?'последний '+(S.per==='month'?dt(last.at):tm(last.at)):'нет лидов'}${T.other&&m.sec?' · '+esc(m.sec):''}</span><i><u style="width:${v/mx*100}%"></u></i></div></div><b class="v num">${v}</b></div>${op?`<div class="mx">${rows.filter(r=>r.uid===m.uid).map(r=>`<div><time class="num">${S.per==='month'?dt(r.at):tm(r.at)}</time><span style="flex:1">${portal?`<a href="${esc(portal)}/crm/deal/details/${esc(r.id)}/" target="_blank" rel="noopener">#${esc(r.id)}</a>`:'#'+esc(r.id)} ${esc(r.t)}</span><small>${esc(r.st||'')}</small></div>`).join('')}</div>`:''}`}).join('')||'<div class="empty">Нет лидов</div>'}</article>`;
+  };
+  const groups=show.map(i=>{const x=L[i];if(x.error)return `<div class="err">${esc(x.error)}</div>`;
+    const ts=R.teams.filter(T=>T.lm===i),secs=ts.map(T=>T.name),other=cur.filter(r=>r.lm===i&&!secs.includes(r.sector)).length;
+    return `<div class="grp"><span class="ph" style="background:${CL[i]}">${esc(ini(x.name||x.label))}</span><h2>${esc(x.name||x.label)}</h2><span class="pill" style="background:${CL[i]}18;color:${CL[i]}">${cnt(i)} лидов</span><span class="pill" style="background:#eef0f7;color:#6b7186">${esc((x.sectors||[]).join(' · '))}</span></div>
+      <div class="teams">${ts.map(T=>team(i,T,R.teams.indexOf(T))).join('')}${other?team(i,{other:1,secs,members:[]},0):''}</div>`}).join('');
+  const sT=[1,2,3].map(n=>ALL.filter(r=>r.sl===n).length),smx=Math.max(1,...sT);
+  const days={};ALL.forEach(r=>{const d=isoTZ(new Date(r.at));(days[d]=days[d]||L.map(()=>0))[r.lm]++});
+  const st={};cur.forEach(r=>st[r.st||'—']=(st[r.st||'—']||0)+1);
+  const C=R.check||{};
+  $('#app').innerHTML=`
+    <section class="kpis" style="--n:${show.length+1}">
+      <div class="kpi main"><small>Всего лидов передано · ${esc(per)}${S.slot?' · '+S.slot+' период':''}</small><b class="num">${cur.length}</b><div class="d">${S.per==='day'?'по времени передачи':'за месяц'}</div></div>
+      ${show.map(i=>`<div class="kpi"><span class="ph" style="background:${CL[i]}">${esc(ini(L[i].name||''))}</span><small>${esc(L[i].name||L[i].label)}</small><b class="num" style="color:${CL[i]}">${cnt(i)}</b><div class="d">${only==null&&cur.length?Math.round(cnt(i)/cur.length*100)+'% · ':''}${esc((L[i].sectors||[]).join(', '))}</div></div>`).join('')}
+      <div class="kpi"><small>Ждут в «Новая сделка» сейчас</small><b class="num" style="color:${waiting?'#DC2626':'#16A34A'}">${waiting}</b><div class="d">${waiting?'не распределены':'всё распределено'}${only==null?' · '+show.map(i=>esc(L[i].label)+': '+(L[i].waitingNow||0)).join(' · '):''}</div></div>
+    </section>
+    <section class="slots">${[1,2,3].map(n=>`<button class="sl${S.slot===n?' on':''}" data-sl="${n}"><div class="h"><span>${n} период${isToday&&nowSl===n?' · сейчас':''}</span><b class="num">${sT[n-1]}</b></div><div class="h"><span style="font-weight:500">${H[n-1][1]}</span><span>${show.map(i=>ALL.filter(r=>r.sl===n&&r.lm===i).length).join(' / ')}</span></div><div class="bar">${show.map(i=>`<i style="background:${CL[i]};width:${ALL.filter(r=>r.sl===n&&r.lm===i).length/smx*100}%"></i>`).join('')}</div></button>`).join('')}</section>
+    ${groups}
+    <section class="two">
+      <div class="card"><h3>По дням <small>${esc(S.per==='month'?fmtM(S.day):'выбранный день')}</small></h3><div class="tw"><table><thead><tr><th>День</th>${show.map(i=>`<th style="color:${CL[i]}">${esc(L[i].label)}</th>`).join('')}${show.length>1?'<th>Всего</th>':''}</tr></thead><tbody>
+        ${Object.keys(days).sort().reverse().map(k=>`<tr><td>${esc(fmtD(k))}</td>${show.map(i=>`<td class="num">${days[k][i]||''}</td>`).join('')}${show.length>1?`<td class="num"><b>${show.reduce((a,i)=>a+days[k][i],0)}</b></td>`:''}</tr>`).join('')||'<tr><td colspan="4" class="empty">Нет данных</td></tr>'}</tbody></table></div></div>
+      <div class="card"><h3>Где сейчас переданные сделки <small>${cur.length} сделок</small></h3>${Object.entries(st).sort((a,z)=>z[1]-a[1]).slice(0,10).map(([k,n])=>`<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13.5px"><span style="width:44%">${esc(k)}</span><span style="flex:1;height:6px;border-radius:9px;background:var(--soft);overflow:hidden"><i style="display:block;height:100%;width:${n/cur.length*100}%;background:var(--ac)"></i></span><b class="num" style="width:76px;text-align:right">${n} <small style="color:var(--mute)">${Math.round(n/cur.length*100)}%</small></b></div>`).join('')||'<div class="empty">—</div>'}
+        ${only==null&&!S.slot?`<h3 style="margin-top:16px">Сверка <small>новые сделки общей воронки за период</small></h3><div class="chk"><div><b class="num">${C.created||0}</b><span>создано новых сделок</span></div><div><b class="num">${C.handed||0}</b><span>передано лидменеджерами</span></div><div><b class="num">${C.onLm||0}</b><span>созданы и ещё на лидменеджерах</span></div><div><b class="num">${C.otherCreators||0}</b><span>созданы сразу на менеджере</span></div></div>`:''}</div>
+    </section>
+    <section class="card" style="margin-top:16px"><h3>Журнал передач — полностью <small id="cnt"></small></h3>
+      <div class="flt">${only==null?`<select id="who"><option value="">Все лидменеджеры</option>${show.map(i=>`<option value="${i}">${esc(L[i].name)}</option>`).join('')}</select>`:''}<input type="search" id="q" placeholder="Поиск: менеджер, сектор, № сделки"><label style="display:flex;align-items:center;gap:6px;font-size:13.5px"><input type="checkbox" id="wr"> только не свои секторы</label></div>
+      <div class="tw"><table><thead><tr><th>Время</th><th>Сделка</th>${only==null?'<th>Лидменеджер</th>':''}<th>Кому</th><th>Сектор</th><th>Где сейчас</th></tr></thead><tbody id="log"></tbody></table></div>
+      <button class="btn" id="more">Показать ещё</button></section>`;
+  // журнал
+  const link=id=>portal?`<a href="${esc(portal)}/crm/deal/details/${esc(id)}/" target="_blank" rel="noopener">#${esc(id)}</a>`:'#'+esc(id);
+  let list=cur,shown=0;
+  const draw=more=>{const who=$('#who')?$('#who').value:'',q=$('#q').value.trim().toLowerCase(),w=$('#wr').checked;
+    if(!more){list=cur.filter(r=>(who===''||String(r.lm)===who)&&(!w||r.wrong)&&(!q||(r.to+' '+r.sector+' '+r.id+' '+r.t).toLowerCase().includes(q)));shown=0;$('#log').innerHTML=''}
+    const add=list.slice(shown,shown+300);shown+=add.length;
+    $('#log').insertAdjacentHTML('beforeend',add.map(r=>`<tr class="${r.wrong?'wr':''}"><td class="num" style="white-space:nowrap">${S.per==='month'?dt(r.at):tm(r.at)}</td><td>${link(r.id)} <small style="color:var(--mute)">${esc(r.t)}</small></td>${only==null?`<td style="color:${CL[r.lm]};font-weight:700">${esc(r.lmName)}</td>`:''}<td><b>${esc(r.to)}</b></td><td>${esc(r.sector)}${r.wrong?' ⚠️':''}</td><td><small>${esc(r.st||'')}</small></td></tr>`).join('')||(shown?'':'<tr><td colspan="6" class="empty">Ничего не найдено</td></tr>'));
+    $('#cnt').textContent=list.length+' передач'+(list.length>shown?' · показано '+shown:'');$('#more').style.display=shown>=list.length?'none':''};
+  if($('#who'))$('#who').onchange=()=>draw();$('#q').oninput=()=>draw();$('#wr').onchange=()=>draw();$('#more').onclick=()=>draw(true);draw();
+  $$('.sl').forEach(b=>b.onclick=()=>{S.slot=+b.dataset.sl;render()});
+  $$('.mr').forEach(r=>r.onclick=()=>{const k=r.dataset.k;S.open.has(k)?S.open.delete(k):S.open.add(k);const y=scrollY;render();scrollTo(0,y)});
+  fit();
+}
+// ---------- управление ----------
+$('#date').onchange=()=>{S.day=$('#date').value||today();R=null;load()};
+$('#prev').onclick=()=>{S.day=S.per==='month'?addD(S.day.slice(0,8)+'01',-1).slice(0,8)+'01':addD(S.day,-1);load()};
+$('#next').onclick=()=>{S.day=S.per==='month'?addD(S.day.slice(0,8)+'01',32).slice(0,8)+'01':addD(S.day,1);if(S.day>today())S.day=today();load()};
+$('#tdy').onclick=()=>{S.day=today();S.per='day';load()};
+$$('#per button').forEach(b=>b.onclick=()=>{S.per=b.dataset.per;load()});
+$('#sort').onclick=()=>{S.sort=S.sort==='rank'?'list':'rank';if(R)render()};
+$('#fs').onclick=()=>{const d=document.documentElement;document.fullscreenElement?document.exitFullscreen():(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d)};
+$('#copy').onclick=async()=>{if(!R)return;const L=R.lms,cur=L.flatMap((x,i)=>(x.log||[]).map(r=>({...r,lm:i,sl:slotOf(r.at)}))).filter(r=>!S.slot||r.sl===S.slot);
+  let t=`📊 Лиды от лидменеджеров · ${S.per==='month'?fmtM(S.day):fmtD(S.day)}${S.slot?' · '+S.slot+' период ('+H[S.slot-1][1]+')':''}: ${cur.length}`;
+  L.forEach((x,i)=>{if(x.hidden)return;t+=`\n\n${x.name}: ${cur.filter(r=>r.lm===i).length}`;R.teams.filter(T=>T.lm===i).forEach(T=>{const rows=cur.filter(r=>r.lm===i&&r.sector===T.name),c={};rows.forEach(r=>c[r.to]=(c[r.to]||0)+1);t+=`\n— ${T.name}: ${rows.length}`+Object.entries(c).sort((a,z)=>z[1]-a[1]).map(([n,v])=>`\n   ${n} — ${v}`).join('')})});
+  try{await navigator.clipboard.writeText(t);$('#copy').textContent='✓ Скопировано';setTimeout(()=>$('#copy').textContent='📋 Отчёт',1800)}catch(e){prompt('Скопируйте отчёт',t)}};
+const tick=()=>{$('#clock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:TZ});live()};
+setInterval(tick,1000);tick();
+// автообновление: каждые 30 секунд, если смотрим сегодня; в полночь — переходим на новый день
+let lastDay=today();
+setInterval(()=>{const d=today();if(d!==lastDay&&S.day===lastDay){S.day=d;lastDay=d}if(!document.hidden&&(S.day===today()||S.per==='month'))load(true)},30000);
+// во встроенном виде (админка) сообщаем высоту, чтобы рамка была без прокрутки
+function fit(){if(EMBED&&parent!==window)parent.postMessage({lmHeight:document.documentElement.scrollHeight},'*')}
+addEventListener('resize',fit);
+if(EMBED)$('#hdr').style.display='none';
+load();
+</script>
+</body>
+</html>

@@ -177,6 +177,9 @@ function fromAdmin(q, scope) {
   };
 }
 
+// отдельные прямые ссылки: all — оба лидменеджера, 0 — Диас, 1 — Абду
+const lmTokens = () => { let t = store.get('lm:tokens'); if (!t || !t.all || !t['0'] || !t['1']) { const g = () => require('crypto').randomBytes(12).toString('hex'); t = { all: (t && t.all) || g(), 0: (t && t['0']) || g(), 1: (t && t['1']) || g() }; store.set('lm:tokens', t); } return t; };
+const lmWhich = tok => { const t = lmTokens(); return Object.keys(t).find(k => t[k] === tok); };
 // «Лидменеджер»: сколько новых сделок (общая воронка, стадия «Новая сделка») каждый лид-менеджер передал менеджерам — по журналу смены ответственного
 const LEAD_MGRS = [
   { email: 'dias.makhanov2004@mail.ru', label: 'Диас', sec: /gold|голд|hunter|хантер|volk|волк/i },
@@ -236,7 +239,13 @@ function leadMgr(q, scope) {
   const excl = new Set((b.exclude || []).map(String)), lmIds = new Set(lms.map(x => x.uid));
   const teams = lms.flatMap(L => L.secs.map(id => ({ id, name: secName[id] || id, lm: L.i,
     members: c.users.filter(u => u.active && String(secOf[u.id] || '') === id && !excl.has(String(u.id)) && !lmIds.has(u.id) && allowed.has(u.id) && !(cfg.managers[u.id] || {}).hidden).map(u => ({ uid: u.id, name: nm(u.id) })) })));
-  return { from, to, today, firstLog, lms: out, teams };
+  // сверка: сколько новых сделок общей воронки создано за период и сколько из них уже ушло с лидменеджеров
+  const lmSet = new Set(lms.map(x => x.uid).filter(Boolean)), gotIds = new Set(out.flatMap(x => (x.log || []).map(r => r.id)));
+  const created = wh.all('deal').filter(d => d.cat === '0' && d.crd >= from && d.crd <= to);
+  const check = { created: created.length, onLm: created.filter(d => lmSet.has(d.uid)).length,
+    createdGiven: created.filter(d => gotIds.has(d.id)).length, handed: gotIds.size,
+    otherCreators: created.filter(d => !lmSet.has(d.uid) && !gotIds.has(d.id)).length };
+  return { from, to, today, firstLog, lms: out, teams, check, syncedAt: wh.status().lastRun || 0 };
 }
 function waLeads(q, scope, isOwner) {
     const today = C.todayKey(cfg.settings.tz), c = ctx(), tz = cfg.settings.tz;
@@ -682,6 +691,14 @@ async function handle(req, res) {
   // короткая ссылка для ТВ: /tv → активное табло (удобно набрать на пульте)
   // «Касса группы» на ТВ: вход тем же QR + паролем, что и табло (или из кабинета руководителя)
   if (/^\/group\/?$/i.test(p) && (tvSession(req) || auth.fromReq(req))) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(PUB, 'group.html'))); }
+  // «Лидменеджер» без входа: прямая ссылка с секретным ключом (для ТВ / руководителей), только чтение
+  if ((m = p.match(/^\/lm\/([\w-]{16,64})\/?$/)) && lmWhich(m[1])) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' }); return res.end(fs.readFileSync(path.join(PUB, 'lm.html'))); }
+  if ((m = p.match(/^\/api\/lm\/([\w-]{16,64})$/))) {
+    const w = lmWhich(m[1]); if (!w) return send(res, 404, { error: 'Ссылка недействительна' });
+    await wh.ready(); const R = leadMgr(url.searchParams, { role: 'owner', sectors: null });
+    if (w !== 'all') { const i = +w; R.only = i; R.teams = R.teams.filter(T => T.lm === i); R.lms = R.lms.map((x, k) => k === i ? x : { label: x.label, name: x.name, hidden: true, log: [] }); }
+    return send(res, 200, R);
+  }
   if (p === '/api/group') {
     const u = auth.fromReq(req); if (!tvSession(req) && !u) return send(res, 401, { error: 'Нужен вход', login: true });
     if (!u) return groupApi(res, url, { role: 'owner', sectors: null }); // ТВ: вся компания
@@ -734,7 +751,7 @@ async function handle(req, res) {
   if (p === '/api/game/join' && req.method === 'POST') { let b = {}; try { b = JSON.parse(await readBody(req, 2e3) || '{}'); } catch {} return send(res, 200, game.join(b.name, b.token)); }
   if (p === '/api/game/style' && req.method === 'POST') { let b = {}; try { b = JSON.parse(await readBody(req, 500) || '{}'); } catch {} return send(res, 200, game.style(String(b.t || ''), b.car, b.color)); }
   if (p === '/api/game/tap' && req.method === 'POST') { let b = {}; try { b = JSON.parse(await readBody(req, 500) || '{}'); } catch {} return send(res, 200, game.tap(String(b.t || ''), b.n, b.seq, b.sid)); }
-  if (p === '/robots.txt') return send(res, 200, 'User-agent: *\nAllow: /$\nAllow: /bottle\nAllow: /woman\nAllow: /nephora-logo\nAllow: /p/\nAllow: /stati\nDisallow: /admin\nDisallow: /pbx-setup.sh\nDisallow: /phone\nDisallow: /kviz\nDisallow: /api/\nDisallow: /tv\nDisallow: /group\nDisallow: /b/\nDisallow: /office\nDisallow: /zavod\nDisallow: /ai\nDisallow: /tvpair/\nDisallow: /game\nDisallow: /g\nDisallow: /lead\nSitemap: https://nephora.kz/sitemap.xml\n', 'text/plain; charset=utf-8');
+  if (p === '/robots.txt') return send(res, 200, 'User-agent: *\nAllow: /$\nAllow: /bottle\nAllow: /woman\nAllow: /nephora-logo\nAllow: /p/\nAllow: /stati\nDisallow: /admin\nDisallow: /pbx-setup.sh\nDisallow: /phone\nDisallow: /kviz\nDisallow: /api/\nDisallow: /tv\nDisallow: /group\nDisallow: /b/\nDisallow: /office\nDisallow: /zavod\nDisallow: /ai\nDisallow: /tvpair/\nDisallow: /game\nDisallow: /g\nDisallow: /lead\nDisallow: /lm/\nSitemap: https://nephora.kz/sitemap.xml\n', 'text/plain; charset=utf-8');
   if (p === '/sitemap.xml') return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>https://nephora.kz/</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority><image:image><image:loc>https://nephora.kz/p/hero.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/studio.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/woman.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/g1.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/g2.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/g3.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/g4.jpg</image:loc></image:image></url><url><loc>https://nephora.kz/stati</loc><changefreq>weekly</changefreq><priority>0.7</priority></url><url><loc>https://nephora.kz/stati/travy-dlya-pochek</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority><image:image><image:loc>https://nephora.kz/p/studio.jpg</image:loc></image:image></url><url><loc>https://nephora.kz/stati/kak-podderzhat-zdorove-pochek</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority><image:image><image:loc>https://nephora.kz/p/g2.jpg</image:loc></image:image></url><url><loc>https://nephora.kz/stati/bad-dlya-pochek-kak-vybrat</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority><image:image><image:loc>https://nephora.kz/p/g1.jpg</image:loc></image:image></url></urlset>`, 'application/xml; charset=utf-8');
   // публичная главная страница nephora.kz — о продукте (на казахском); кабинет — /admin
   if (p === '/' || p === '/index.html') return file(res, 'site.html');
@@ -1292,6 +1309,11 @@ async function handle(req, res) {
   // WhatsApp-лиды по дням: сколько написало, сколько новых/повторных, с какого номера, что в CRM (сделка, стадия, менеджер, сумма)
   if (p === '/api/admin/activity') { const q = url.searchParams, c = ctx(); return send(res, 200, ACT.activity(c, AN.allowedUids(c, scope, { sector: q.get('sector') || '' }), cfg, q.get('day') || C.todayKey(cfg.settings.tz), { gap: Math.max(5, Math.min(120, +q.get('gap') || 20)) })); }
   if (p === '/api/admin/fromadmin') return send(res, 200, fromAdmin(url.searchParams, scope));
+  if (p === '/api/admin/lm/link') {
+    if (req.method === 'POST') { if (!isOwner) return send(res, 403, { error: 'Только владелец' }); await store.set('lm:tokens', null); }
+    const t = lmTokens(), u = k => `https://${req.headers.host}/lm/${t[k]}`;
+    return send(res, 200, { all: u('all'), 0: u('0'), 1: u('1') });
+  }
   if (p === '/api/admin/lm') return send(res, 200, leadMgr(url.searchParams, scope));
   if (p === '/api/admin/wz/leads') return send(res, 200, waLeads(url.searchParams, scope, isOwner));
   if (p === '/api/admin/wz/report') {
