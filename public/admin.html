@@ -860,6 +860,7 @@ pages.lm = async () => {
     <div class="lmseg">${[['day', 'День'], ['month', 'Месяц']].map(([k, n]) => `<button data-per="${k}" class="${LM.per === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     <div class="lmseg">${LM_H.map((h, n) => `<button data-sl="${n + 1}" class="${LM.slot === n + 1 ? 'on' : ''}">${h[0]}<small>${h[1]}</small>${isToday && nowSl === n + 1 ? '<i class="now"></i>' : ''}</button>`).join('')}<button data-sl="0" class="${!LM.slot ? 'on' : ''}">Все<small>за ${LM.per === 'month' ? 'месяц' : 'день'}</small></button></div>
     <span style="flex:1"></span><button class="btn l s" id="lmSort">${LM.sort === 'rank' ? '↕ По лидам' : '↕ По списку'}</button><button class="btn l s" id="lmCopy">📋 Отчёт</button></div>
+    ${F.sector ? `<div class="warn" style="margin:10px 0 0;display:flex;align-items:center;gap:10px;justify-content:space-between">Сейчас выбран один сектор — показаны только его менеджеры.<button class="btn s" id="lmAllSec">Показать все секторы</button></div>` : ''}
     <p class="hint" style="margin:10px 0 0">Только «Новая сделка»: сделки, которые лидменеджер передал менеджеру (смена ответственного в Bitrix24). Время — когда передал. Нажмите на менеджера — список сделок со временем.${R.firstLog ? ' Журнал ведётся с ' + new Date(R.firstLog + 'T12:00:00Z').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' }) + '.' : ''}</p></div>
   <div class="lmk">
     <div class="card"><div class="lb">Всего лидов · ${esc(ttl)}${LM.slot ? ' · ' + LM.slot + ' период' : ''}</div><b class="num">${cur.length}</b></div>
@@ -893,6 +894,7 @@ pages.lm = async () => {
     if (!x.hidden && !x.dataset.done) { x.dataset.done = 1; const its = cur.filter(z => z.uid === r.dataset.lu && z.sector === r.dataset.lsec);
       x.innerHTML = its.map(z => `<div><span class="num" style="width:100px;color:#6b7186">${LM.per === 'month' ? dt(z.at) : tm(z.at)}</span><span style="flex:1">${link(z.id)} ${esc(z.t)}</span><small>${esc(z.st || '')}</small></div>`).join('') || '<div class="empty">Нет сделок</div>'; } });
   const go = () => pages.lm();
+  if ($('#lmAllSec')) $('#lmAllSec').onclick = () => { setSector(''); go(); };
   $('#lmD').onchange = () => { LM.day = $('#lmD').value || S.today; go(); };
   $('#lmP').onclick = () => { LM.day = LM.per === 'month' ? addD(LM.day.slice(0, 8) + '01', -1).slice(0, 8) + '01' : addD(LM.day, -1); go(); };
   $('#lmN').onclick = () => { LM.day = LM.per === 'month' ? addD(LM.day.slice(0, 8) + '01', 32).slice(0, 8) + '01' : addD(LM.day, 1); if (LM.day > S.today) LM.day = S.today; go(); };
