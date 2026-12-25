@@ -184,7 +184,7 @@ const LEAD_MGRS = [
 ];
 function leadMgr(q, scope) {
   const c = ctx(), today = C.todayKey(cfg.settings.tz), M = C.monthRange(today);
-  const from = q.get('from') || M.from, to = q.get('to') || today, base = bx.portal();
+  const from = q.get('from') || today, to = q.get('to') || today, base = bx.portal(); // по умолчанию — сегодня
   const allowed = AN.allowedUids(c, scope, {}), secOf = C.sectorMap(c);
   const b = cfg.boards.find(x => x.active) || cfg.boards[0] || {}, off = new Set((b.offSectors || []).map(String));
   const used = new Set(c.users.filter(u => u.active).map(u => secOf[u.id]).filter(Boolean).map(String));
@@ -205,6 +205,9 @@ function leadMgr(q, scope) {
       if (x.e !== 'deal' || x.from !== L.uid || x.to === L.uid) continue;
       const dk = day(x.at); if (dk < from || dk > to) continue;
       const d = wh.byId('deal', x.id); if (d && d.cat !== '0') continue; // только общая (первичная) воронка
+      // только «Новая сделка»: передача из стадии «Новая» (журнал пишет стадию с 25.12);
+      // для старых записей без стадии — сделка передана не позже 2 суток после создания (свежая заявка, а не перекидка базы)
+      if (x.fst != null ? !(x.fst === 'NEW' || (x.st === 'NEW' && !x.fst)) : !(d && d.cr && new Date(x.at) - new Date(d.cr) < 2 * 864e5)) continue;
       if (seen.has(x.id)) continue; seen.add(x.id);
       rows.push({ x, d, dk, sec: secOf[x.to] || '' });
     }

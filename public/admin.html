@@ -807,7 +807,7 @@ pages.fromAdmin = async () => {
 // «Лидменеджер»: сколько новых сделок каждый лид-менеджер передал менеджерам (смена ответственного)
 const LM = { from: '', to: '' };
 pages.lm = async () => {
-  if (!LM.from) { const t = S.today; LM.from = t.slice(0, 8) + '01'; LM.to = t; }
+  if (!LM.from) { LM.from = S.today; LM.to = S.today; } // по умолчанию — сегодня
   $('#view').innerHTML = '<div class="card"><div class="empty">Загрузка…</div></div>';
   let R; try { R = await api(`/api/admin/lm?from=${LM.from}&to=${LM.to}`); } catch (e) { $('#view').innerHTML = `<div class="warn">${esc(e.message)}</div>`; return; }
   const dt = v => new Date(v).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Almaty' });
@@ -835,7 +835,7 @@ pages.lm = async () => {
       ${x.waitingList.length ? `<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600;color:#DC2626">Ждут распределения (${x.waitingList.length})</summary>${x.waitingList.map(d => `<div class="lr"><div class="n"><b>${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">#${d.id}</a>` : '#' + d.id} ${esc(d.t)}</b><small>создана ${dt(d.cr)}</small></div></div>`).join('')}</details>` : ''}
     </div>`;
   $('#view').innerHTML = `
-    <div class="card"><div class="chd"><div><h3>Лидменеджеры <small class="hint" style="display:block">передача новых сделок менеджерам</small></h3><p>Считаются сделки общей воронки, которые лид-менеджер передал менеджеру (смена ответственного). Каждая сделка — один раз. Диас отвечает за Gold, Hunter и Volki, Абду — за остальные секторы.${R.firstLog ? ` Журнал передач ведётся с ${dd(R.firstLog)}.` : ''}</p></div></div>
+    <div class="card"><div class="chd"><div><h3>Лидменеджеры <small class="hint" style="display:block">передача новых сделок менеджерам</small></h3><p>Считаются только сделки из стадии «Новая сделка» общей воронки, которые лид-менеджер передал менеджеру (смена ответственного). Каждая сделка — один раз. Диас отвечает за Gold, Hunter и Volki, Абду — за остальные секторы.${R.firstLog ? ` Журнал передач ведётся с ${dd(R.firstLog)}.` : ''}</p></div></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
         <input class="in" type="date" id="lmF" value="${LM.from}" style="width:160px"> — <input class="in" type="date" id="lmT" value="${LM.to}" style="width:160px">
         ${quick.map(([n, a, b]) => `<button class="btn l s" data-lm="${a}|${b}">${n}</button>`).join('')}</div></div>
