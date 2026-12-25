@@ -231,7 +231,7 @@ function leadMgr(q, scope) {
       bySector: Object.values(bySec).sort((a, z) => z.cnt - a.cnt),
       managers: Object.values(byMgr).sort((a, z) => z.cnt - a.cnt),
       days: byDay, byStage: Object.entries(byStage).sort((a, z) => z[1] - a[1]).slice(0, 10),
-      log: rows.slice(-6000).reverse().filter(r => allowed.has(r.x.to)).map(r => ({ id: r.x.id, uid: r.x.to, to: nm(r.x.to), sector: secName[r.sec] || '', at: r.x.at, t: mask(r.x.t), st: r.d ? stName(r.d.st) : '', wrong: !L.secs.includes(r.sec) })), portal: base,
+      log: rows.slice(-6000).reverse().filter(r => allowed.has(r.x.to)).map(r => ({ id: r.x.id, uid: r.x.to, by: r.x.by && r.x.by !== L.uid ? nm(r.x.by) : '', to: nm(r.x.to), sector: secName[r.sec] || '', at: r.x.at, t: mask(r.x.t), st: r.d ? stName(r.d.st) : '', wrong: !L.secs.includes(r.sec) })), portal: base,
       waitingList: waiting.sort((a, z) => String(z.cr).localeCompare(String(a.cr))).slice(0, 100).map(d => ({ id: d.id, t: mask(d.t), cr: d.cr, url: base ? `${base}/crm/deal/details/${d.id}/` : '' })) };
   });
   const firstLog = all.length ? day(all[0].at) : '';
