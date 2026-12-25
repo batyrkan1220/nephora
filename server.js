@@ -6,6 +6,7 @@
 // ENV: BITRIX_WEBHOOK, DASH_PASSWORD, DATABASE_URL, ANTHROPIC_API_KEY, PORT
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const game = require('./lib/game');
+const lead = require('./lib/lead');
 const store = require('./lib/store');
 const bx = require('./lib/bitrix');
 const C = require('./lib/calc');
@@ -586,7 +587,7 @@ function readBody(req, limit = 4e6) {
     req.on('end', () => ok(b)); req.on('error', fail);
   });
 }
-const loginPage = err => `<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Safa портал</title>
+const loginPage = (err, next = '') => `<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Safa портал</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#EEF0F7;font-family:Inter,system-ui,sans-serif;color:#151827;padding:20px}
 form{background:#fff;padding:36px 32px 28px;border-radius:24px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px -30px rgba(75,79,232,.35)}
@@ -595,7 +596,7 @@ form{background:#fff;padding:36px 32px 28px;border-radius:24px;width:min(380px,1
 input{font:inherit;font-size:15px;padding:14px 15px;border:1.5px solid #E4E6F0;border-radius:12px;outline:none;background:#F7F8FC}input:focus{border-color:#4B4FE8;background:#fff}
 button{font:inherit;font-size:15px;font-weight:600;padding:14px;border:0;border-radius:12px;background:#4B4FE8;color:#fff;cursor:pointer;margin-top:4px}button:hover{background:#3F43D6}
 .e{color:#DC2626;font-size:14px;background:#FEF2F2;padding:10px 12px;border-radius:10px}.n{font-size:12.5px;color:#8A8FA8;text-align:center;margin-top:6px}</style>
-<form method="post" action="/login"><div class="lg"><i><svg viewBox="0 0 24 24" fill="#fff"><path d="M13.5 2L5 13.5h6L10 22l9-12.5h-6.2z"/></svg></i><div><b>Safa портал</b><span>Вход в систему</span></div></div>
+<form method="post" action="/login">${/^\/[a-z]/i.test(next) && !next.startsWith('//') ? `<input type="hidden" name="next" value="${next.replace(/[^\w\/-]/g, '')}">` : ''}<div class="lg"><i><svg viewBox="0 0 24 24" fill="#fff"><path d="M13.5 2L5 13.5h6L10 22l9-12.5h-6.2z"/></svg></i><div><b>Safa портал</b><span>Вход в систему</span></div></div>
 ${err ? '<div class="e">Неверный email или пароль</div>' : ''}
 <input name="login" type="text" inputmode="email" placeholder="Email" autocomplete="username" autocapitalize="none" autofocus required>
 <input type="password" name="password" placeholder="Пароль" autocomplete="current-password" required><button>Войти</button>
@@ -671,7 +672,7 @@ async function handle(req, res) {
   if (p === '/api/game/join' && req.method === 'POST') { let b = {}; try { b = JSON.parse(await readBody(req, 2e3) || '{}'); } catch {} return send(res, 200, game.join(b.name, b.token)); }
   if (p === '/api/game/style' && req.method === 'POST') { let b = {}; try { b = JSON.parse(await readBody(req, 500) || '{}'); } catch {} return send(res, 200, game.style(String(b.t || ''), b.car, b.color)); }
   if (p === '/api/game/tap' && req.method === 'POST') { let b = {}; try { b = JSON.parse(await readBody(req, 500) || '{}'); } catch {} return send(res, 200, game.tap(String(b.t || ''), b.n, b.seq, b.sid)); }
-  if (p === '/robots.txt') return send(res, 200, 'User-agent: *\nAllow: /$\nAllow: /bottle\nAllow: /woman\nAllow: /nephora-logo\nAllow: /p/\nAllow: /stati\nDisallow: /admin\nDisallow: /pbx-setup.sh\nDisallow: /phone\nDisallow: /kviz\nDisallow: /api/\nDisallow: /tv\nDisallow: /group\nDisallow: /b/\nDisallow: /office\nDisallow: /zavod\nDisallow: /ai\nDisallow: /tvpair/\nDisallow: /game\nDisallow: /g\nSitemap: https://nephora.kz/sitemap.xml\n', 'text/plain; charset=utf-8');
+  if (p === '/robots.txt') return send(res, 200, 'User-agent: *\nAllow: /$\nAllow: /bottle\nAllow: /woman\nAllow: /nephora-logo\nAllow: /p/\nAllow: /stati\nDisallow: /admin\nDisallow: /pbx-setup.sh\nDisallow: /phone\nDisallow: /kviz\nDisallow: /api/\nDisallow: /tv\nDisallow: /group\nDisallow: /b/\nDisallow: /office\nDisallow: /zavod\nDisallow: /ai\nDisallow: /tvpair/\nDisallow: /game\nDisallow: /g\nDisallow: /lead\nSitemap: https://nephora.kz/sitemap.xml\n', 'text/plain; charset=utf-8');
   if (p === '/sitemap.xml') return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>https://nephora.kz/</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority><image:image><image:loc>https://nephora.kz/p/hero.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/studio.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/woman.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/g1.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/g2.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/g3.jpg</image:loc></image:image><image:image><image:loc>https://nephora.kz/p/g4.jpg</image:loc></image:image></url><url><loc>https://nephora.kz/stati</loc><changefreq>weekly</changefreq><priority>0.7</priority></url><url><loc>https://nephora.kz/stati/travy-dlya-pochek</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority><image:image><image:loc>https://nephora.kz/p/studio.jpg</image:loc></image:image></url><url><loc>https://nephora.kz/stati/kak-podderzhat-zdorove-pochek</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority><image:image><image:loc>https://nephora.kz/p/g2.jpg</image:loc></image:image></url><url><loc>https://nephora.kz/stati/bad-dlya-pochek-kak-vybrat</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority><image:image><image:loc>https://nephora.kz/p/g1.jpg</image:loc></image:image></url></urlset>`, 'application/xml; charset=utf-8');
   // публичная главная страница nephora.kz — о продукте (на казахском); кабинет — /admin
   if (p === '/' || p === '/index.html') return file(res, 'site.html');
@@ -847,8 +848,9 @@ async function handle(req, res) {
   if (p === '/login' && req.method === 'POST') {
     const q = new URLSearchParams(await readBody(req, 1e4));
     const u = auth.login(q.get('login'), q.get('password'));
-    if (!u) { await new Promise(r => setTimeout(r, 600)); return send(res, 401, loginPage(true), 'text/html; charset=utf-8'); }
-    res.writeHead(302, { 'Set-Cookie': [auth.cookieFor(u), 'lb=; Path=/; Max-Age=0'], Location: '/admin' });
+    const nx = String(q.get('next') || ''), go = /^\/[a-z][\w\/-]*$/i.test(nx) ? nx : '/admin';
+    if (!u) { await new Promise(r => setTimeout(r, 600)); return send(res, 401, loginPage(true, go === '/admin' ? '' : go), 'text/html; charset=utf-8'); }
+    res.writeHead(302, { 'Set-Cookie': [auth.cookieFor(u), 'lb=; Path=/; Max-Age=0'], Location: go });
     return res.end();
   }
   if (p === '/logout') {
@@ -857,7 +859,16 @@ async function handle(req, res) {
   const user = auth.fromReq(req);
   if (!user) {
     if (p.startsWith('/api/')) return send(res, 401, { error: 'unauthorized' });
-    return send(res, 200, loginPage(false), 'text/html; charset=utf-8');
+    return send(res, 200, loginPage(false, /^\/lead\/?$/i.test(p) ? '/lead' : ''), 'text/html; charset=utf-8');
+  }
+  // «Учёт лидов»: страница, данные, история, live-поток и изменения (вход обязателен — в истории видно, кто менял)
+  if (/^\/lead\/?$/i.test(p)) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(path.join(PUB, 'lead.html'))); }
+  if (p === '/api/lead') return send(res, 200, { ...lead.state(url.searchParams.get('m')), me: { name: user.name } });
+  if (p === '/api/lead/log') return send(res, 200, { log: lead.log(url.searchParams.get('scope')) });
+  if (p === '/api/lead/stream') return lead.stream(req, res);
+  if (p === '/api/lead/op' && req.method === 'POST') {
+    try { return send(res, 200, await lead.apply(JSON.parse(await readBody(req, 1e4) || '{}'), user)); }
+    catch (e) { return send(res, 400, { error: e.message }); }
   }
   // пока данные из базы грузятся после перезапуска (несколько секунд) — отчёты ждут, а не отдают пустоту
   if (p.startsWith('/api/admin/') && p !== '/api/admin/state') await wh.ready();
@@ -1503,6 +1514,7 @@ async function handle(req, res) {
   await store.set('config', cfg);
   loadSnap();
   await game.attach(store).catch(e => console.error('game: attach failed', e.message));
+  lead.attach(store);
   http.createServer((req, res) => handle(req, res).catch(e => {
     console.error(e); if (!res.headersSent) send(res, 500, { error: String(e.message || e) });
   })).listen(PORT, () => console.log('Leaderboard on :' + PORT));
